@@ -7,8 +7,11 @@
 # `-- --up-to=NN` tests the project as it stands after step NN: that is how
 # tools/check_projects.sh tests each solutions/step-NN/ folder. Without it the
 # project counts as finished, so tests that end at a step are skipped.
+# `-- --report=<file>` also writes each result line to that file as it comes:
+# that is how tests/run_tests.tscn shows them on screen.
 # Every script outside tests/ must also compile, whether a test uses it or not.
 # Run: godot --headless --path <project> --script res://tests/run_tests.gd [-- --up-to=NN]
+#      [--report=<file>]
 extends SceneTree
 
 const TEST_DIR := "res://tests"
@@ -16,6 +19,7 @@ const TEST_DIR := "res://tests"
 var _passed: int = 0
 var _failed: int = 0
 var _pending: int = 0
+var _report_file: FileAccess = null
 
 
 func _initialize() -> void:
@@ -29,6 +33,8 @@ func _run() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--up-to="):
 			up_to = arg.trim_prefix("--up-to=").to_int()
+		elif arg.begins_with("--report="):
+			_report_file = FileAccess.open(arg.trim_prefix("--report="), FileAccess.WRITE)
 	var numbered := RegEx.create_from_string("^test_s(\\d\\d)_(?:s(\\d\\d)_)?")
 	for path: String in _scripts("res://"):
 		var script := load(path) as Script
@@ -66,20 +72,31 @@ func _run() -> void:
 			var outcome: Variant = await suite.call(test_name)
 			_report(test_name, outcome if outcome is String else "crashed (script error, no result)")
 		suite.free()
-	print("%d passed, %d failed, %d pending" % [_passed, _failed, _pending])
+	_say("%d passed, %d failed, %d pending" % [_passed, _failed, _pending])
+	if _report_file:
+		_report_file.close()
 	quit(1 if _failed > 0 else 0)
 
 
 func _report(test_name: String, result: String) -> void:
 	if result == "":
 		_passed += 1
-		print("PASS ", test_name)
+		_say("PASS " + test_name)
 	elif result.begins_with("PENDING"):
 		_pending += 1
-		print("PENDING ", test_name, ": ", result.trim_prefix("PENDING").strip_edges())
+		_say("PENDING %s: %s" % [test_name, result.trim_prefix("PENDING").strip_edges()])
 	else:
 		_failed += 1
-		print("FAIL ", test_name, ": ", result)
+		_say("FAIL %s: %s" % [test_name, result])
+
+
+# Prints a line, and writes it to the report file if there is one. Each line
+# is flushed at once, so a screen reading the file sees it straight away.
+func _say(line: String) -> void:
+	print(line)
+	if _report_file:
+		_report_file.store_line(line)
+		_report_file.flush()
 
 
 # Every .gd file under dir, sorted, leaving out tests/, hidden folders such as

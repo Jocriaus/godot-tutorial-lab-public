@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT
+extends Control
+
+const WORLD_SCENE := "res://scenes/world.tscn"
+## How long the screen takes to fade to black before the game starts.
+const FADE_TIME := 0.25
+
+@onready var _menu: MenuButtons = $Menu
+@onready var _new_game: Button = $Menu/NewGame
+@onready var _continue: Button = $Menu/Continue
+@onready var _options_button: Button = $Menu/Options
+@onready var _quit: Button = $Menu/Quit
+@onready var _options: OptionsScreen = $Options
+@onready var _slot_picker: SlotPicker = $SlotPicker
+
+# Whether the slot picker is open for New Game (true) or Continue (false).
+var _for_new_game := true
+
+
+func _ready() -> void:
+	_new_game.pressed.connect(_open_slot_picker.bind(true))
+	_continue.pressed.connect(_open_slot_picker.bind(false))
+	_slot_picker.chosen.connect(_on_slot_chosen)
+	_slot_picker.closed.connect(_on_slot_picker_closed)
+	_options_button.pressed.connect(_options.open)
+	_options.closed.connect(_options_button.grab_focus)
+	_quit.pressed.connect(_on_quit_pressed)
+	_menu.set_button_enabled(_continue, Game.has_any_save())
+	_menu.focus_first()
+
+
+func _open_slot_picker(for_new_game: bool) -> void:
+	_for_new_game = for_new_game
+	_slot_picker.open(for_new_game)
+
+
+func _on_slot_picker_closed() -> void:
+	(_new_game if _for_new_game else _continue).grab_focus()
+
+
+func _on_slot_chosen(slot: int) -> void:
+	if _for_new_game:
+		Game.new_run(slot)
+	elif not Game.load_run(slot):
+		_continue.grab_focus()
+		return
+	# Stop the menu so a second press can't start the game twice.
+	_menu.process_mode = Node.PROCESS_MODE_DISABLED
+	var fade := create_tween()
+	fade.tween_property(self, "modulate", Color.BLACK, FADE_TIME)
+	await fade.finished
+	get_tree().change_scene_to_file(WORLD_SCENE)
+
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()

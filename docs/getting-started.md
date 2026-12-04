@@ -29,13 +29,12 @@ You build each game in your own new project: step 1 of every lesson shows how
 to create it. The course's own projects are for playing the finished game and
 for comparing when a checkpoint fails. Open them, but don't edit them.
 
-Each finished game is its own Godot project in `projects/`, for example
-`projects/01-input-lab/`. Each step's solution, such as
-`projects/01-input-lab/solutions/step-04/`, is a project too, and opens the
-same way.
+Each step's solution is a Godot project of its own: for example
+`projects/01-input-lab/solutions/step-04/` is the game as it stands after step
+4, and the last step's folder, `solutions/step-18/`, is the finished game.
 
 1. In the Project Manager, click **Import**.
-2. Browse to the game's folder and select its `project.godot` file.
+2. Browse to the solution's folder and select its `project.godot` file.
 3. Click **Import** (or **Import & Edit**).
 
 The first time a project opens, Godot imports its images and sounds. This

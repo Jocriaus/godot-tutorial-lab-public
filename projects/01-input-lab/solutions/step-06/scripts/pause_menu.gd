@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: MIT
+extends CanvasLayer
+## The pause menu. Its Process Mode is Always, so it keeps working while the
+## rest of the game is paused.
+
+const TITLE_SCENE := "res://scenes/title.tscn"
+
+@onready var _menu: MenuButtons = $Dim/Panel/Menu
+@onready var _resume: Button = $Dim/Panel/Menu/Resume
+@onready var _return_to_title: Button = $Dim/Panel/Menu/ReturnToTitle
+
+
+func _ready() -> void:
+	hide()
+	_resume.pressed.connect(close)
+	_return_to_title.pressed.connect(_on_return_to_title_pressed)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		if visible:
+			close()
+		else:
+			open()
+		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+## Pauses the game and shows the menu.
+func open() -> void:
+	show()
+	get_tree().paused = true
+	_menu.focus_first()
+
+
+## Hides the menu and lets the game run again.
+func close() -> void:
+	hide()
+	get_tree().paused = false
+
+
+func _on_return_to_title_pressed() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(TITLE_SCENE)

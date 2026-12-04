@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/toast.gd" id="1_toast"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pad_connected.wav" id="3_chime"]
+
+[node name="Toast" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_toast")
+
+[node name="Row" type="HBoxContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -24.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+alignment = 1
+
+[node name="Panel" type="PanelContainer" parent="Row"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Message" type="Label" parent="Row/Panel"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Controller connected"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Chime" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_chime")
+bus = &"SFX"

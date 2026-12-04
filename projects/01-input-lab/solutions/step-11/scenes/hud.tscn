@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="3_icons"]
+
+[sub_resource type="AtlasTexture" id="parcel_icon"]
+atlas = ExtResource("3_icons")
+region = Rect2(0, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="clock_icon"]
+atlas = ExtResource("3_icons")
+region = Rect2(12, 0, 12, 12)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Bar" type="PanelContainer" parent="."]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = 4.0
+theme = ExtResource("2_theme")
+
+[node name="Rows" type="VBoxContainer" parent="Bar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Counts" type="HBoxContainer" parent="Bar/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ClockIcon" type="TextureRect" parent="Bar/Rows/Counts"]
+layout_mode = 2
+texture = SubResource("clock_icon")
+stretch_mode = 3
+
+[node name="Time" type="Label" parent="Bar/Rows/Counts"]
+layout_mode = 2
+text = "3:00"
+vertical_alignment = 1
+
+[node name="ParcelIcon" type="TextureRect" parent="Bar/Rows/Counts"]
+layout_mode = 2
+texture = SubResource("parcel_icon")
+stretch_mode = 3
+
+[node name="Delivered" type="Label" parent="Bar/Rows/Counts"]
+layout_mode = 2
+text = "Delivered 0/8"
+vertical_alignment = 1
+
+[node name="Carried" type="HBoxContainer" parent="Bar/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 1

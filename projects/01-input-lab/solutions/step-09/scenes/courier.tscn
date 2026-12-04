@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/courier.gd" id="1_courier"]
+[ext_resource type="Texture2D" path="res://assets/art/town_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_courier_p1_0bas_body_v01.tres" id="3_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_courier_p1_1out_cour_v01.tres" id="4_uniform"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_courier_p1_4har_crop_v01.tres" id="5_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_courier_p1_5hat_ccap_v01.tres" id="6_cap"]
+
+[sub_resource type="RectangleShape2D" id="feet"]
+size = Vector2(10, 6)
+
+[node name="Courier" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_courier")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 16)
+
+[node name="Body" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_body")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Uniform" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("4_uniform")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Hair" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("5_hair")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Cap" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("6_cap")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Feet" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("feet")
+
+[node name="Camera" type="Camera2D" parent="."]
