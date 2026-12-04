@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: MIT
+# Runs the tests in every tests/test_*.gd. Exit code 0 means pass.
+# Each test file extends Node. Each test is a method named test_sNN_<what>,
+# where NN is the lesson step that makes it pass, or test_sNN_sMM_<what> for
+# something true only from step NN to step MM. Each is declared `-> Variant`
+# and returns "" for a pass, "PENDING <why>", or a failure message; it may await.
+# `-- --up-to=NN` tests the project as it stands after step NN: that is how
+# tools/check_projects.sh tests each solutions/step-NN/ folder. Without it the
+# project counts as finished, so tests that end at a step are skipped.
+# Every script outside tests/ must also compile, whether a test uses it or not.
+# Run: godot --headless --path <project> --script res://tests/run_tests.gd [-- --up-to=NN]
+extends SceneTree
+
+const TEST_DIR := "res://tests"
+
+var _passed: int = 0
+var _failed: int = 0
+var _pending: int = 0
+
+
+func _initialize() -> void:
+	# The root viewport joins the tree only after _initialize returns, and
+	# nodes added before that never get _ready, so run the tests one step later.
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var up_to: int = 99
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--up-to="):
+			up_to = arg.trim_prefix("--up-to=").to_int()
+	var numbered := RegEx.create_from_string("^test_s(\\d\\d)_(?:s(\\d\\d)_)?")
+	for path: String in _scripts("res://"):
+		var script := load(path) as Script
+		if script == null or not script.can_instantiate():
+			_report("compile %s" % path, "does not compile (see the SCRIPT ERROR above)")
+	for path: String in _test_files():
+		var script := load(path) as Script
+		if script == null or not script.can_instantiate():
+			_report(path.get_file(), "does not load (script error?)")
+			continue
+		var suite := script.new() as Node
+		if suite == null:
+			_report(path.get_file(), "must extend Node")
+			continue
+		root.add_child(suite)
+		for method: Dictionary in script.get_script_method_list():
+			var test_name: String = method["name"]
+			if not test_name.begins_with("test_"):
+				continue
+			var found := numbered.search(test_name)
+			if found == null:
+				_report(test_name, "name it test_sNN_<what>, NN being the step that makes it pass")
+				continue
+			var first := found.get_string(1).to_int()
+			var last := found.get_string(2).to_int() if found.get_string(2) != "" else 99
+			if first > up_to or up_to > last:
+				continue
+			# A test that hits a script error returns its type's default, so a
+			# crashed `-> String` test would return "" and pass. A crashed
+			# `-> Variant` test returns null, which counts as a failure.
+			var returns: Dictionary = method["return"]
+			if returns["type"] != TYPE_NIL or not (returns["usage"] & PROPERTY_USAGE_NIL_IS_VARIANT):
+				_report(test_name, "declare it '-> Variant' so a crash can't pass")
+				continue
+			var outcome: Variant = await suite.call(test_name)
+			_report(test_name, outcome if outcome is String else "crashed (script error, no result)")
+		suite.free()
+	print("%d passed, %d failed, %d pending" % [_passed, _failed, _pending])
+	quit(1 if _failed > 0 else 0)
+
+
+func _report(test_name: String, result: String) -> void:
+	if result == "":
+		_passed += 1
+		print("PASS ", test_name)
+	elif result.begins_with("PENDING"):
+		_pending += 1
+		print("PENDING ", test_name, ": ", result.trim_prefix("PENDING").strip_edges())
+	else:
+		_failed += 1
+		print("FAIL ", test_name, ": ", result)
+
+
+# Every .gd file under dir, sorted, leaving out tests/, hidden folders such as
+# .godot/, and any folder with a .gdignore (Godot skips those too).
+func _scripts(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	if FileAccess.file_exists(dir.path_join(".gdignore")):
+		return out
+	for f in DirAccess.get_files_at(dir):
+		if f.get_extension() == "gd":
+			out.append(dir.path_join(f))
+	for sub in DirAccess.get_directories_at(dir):
+		var path := dir.path_join(sub)
+		if path != TEST_DIR and not sub.begins_with("."):
+			out.append_array(_scripts(path))
+	out.sort()
+	return out
+
+
+# The test_*.gd files in tests/, sorted.
+func _test_files() -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(TEST_DIR):
+		if f.begins_with("test_") and f.get_extension() == "gd":
+			out.append("%s/%s" % [TEST_DIR, f])
+	out.sort()
+	return out
