@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wisp.gd" id="1_wisp"]
+[ext_resource type="SpriteFrames" path="res://assets/art/garden_effects.tres" id="2_effects"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_wisp.wav" id="3_sound"]
+[ext_resource type="Shader" path="res://shaders/glow.gdshader" id="4_glow"]
+[ext_resource type="Texture2D" path="res://shaders/glow_gradient.tres" id="5_gradient"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wisp"]
+radius = 6.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+shader = ExtResource("4_glow")
+shader_parameter/tint = Color(0.45, 1, 0.9, 1)
+shader_parameter/strength = 0.8
+shader_parameter/bands = 4.0
+
+[node name="Wisp" type="Area2D" groups=["wisps"]]
+script = ExtResource("1_wisp")
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_glow")
+position = Vector2(0, -10)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("5_gradient")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_effects")
+animation = &"wisp"
+offset = Vector2(0, -10)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_wisp")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_sound")
+bus = &"SFX"

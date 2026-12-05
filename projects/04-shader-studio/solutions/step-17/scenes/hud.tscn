@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="3_icons"]
+[ext_resource type="Shader" path="res://shaders/meter.gdshader" id="4_meter"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_light"]
+atlas = ExtResource("3_icons")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_spirit"]
+atlas = ExtResource("3_icons")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_meter"]
+shader = ExtResource("4_meter")
+shader_parameter/progress = 1.0
+shader_parameter/width = 64.0
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Strip" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+
+[node name="Bar" type="ColorRect" parent="Strip"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.09, 0.15, 1)
+
+[node name="LightIcon" type="TextureRect" parent="Strip"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 20.0
+offset_bottom = 18.0
+texture = SubResource("AtlasTexture_light")
+
+[node name="Frame" type="NinePatchRect" parent="Strip"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 6.0
+offset_right = 88.0
+offset_bottom = 14.0
+texture = ExtResource("3_icons")
+region_rect = Rect2(64, 0, 16, 8)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Fill" type="NinePatchRect" parent="Strip"]
+material = SubResource("ShaderMaterial_meter")
+layout_mode = 0
+offset_left = 24.0
+offset_top = 6.0
+offset_right = 88.0
+offset_bottom = 14.0
+texture = ExtResource("3_icons")
+region_rect = Rect2(64, 8, 16, 8)
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="SpiritIcon" type="TextureRect" parent="Strip"]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 2.0
+offset_right = 266.0
+offset_bottom = 18.0
+texture = SubResource("AtlasTexture_spirit")
+
+[node name="Count" type="Label" parent="Strip"]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 3.0
+offset_right = 316.0
+offset_bottom = 17.0
+text = "0/12"

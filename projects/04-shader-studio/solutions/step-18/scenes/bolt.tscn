@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bolt.gd" id="1_bolt"]
+[ext_resource type="SpriteFrames" path="res://assets/art/garden_effects.tres" id="2_effects"]
+
+[node name="Bolt" type="AnimatedSprite2D"]
+z_index = 1
+sprite_frames = ExtResource("2_effects")
+animation = &"zap"
+script = ExtResource("1_bolt")

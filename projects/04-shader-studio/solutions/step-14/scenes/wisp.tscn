@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/wisp.gd" id="1_wisp"]
+[ext_resource type="SpriteFrames" path="res://assets/art/garden_effects.tres" id="2_effects"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_wisp.wav" id="3_sound"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wisp"]
+radius = 6.0
+
+[node name="Wisp" type="Area2D" groups=["wisps"]]
+script = ExtResource("1_wisp")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_effects")
+animation = &"wisp"
+offset = Vector2(0, -10)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_wisp")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_sound")
+bus = &"SFX"

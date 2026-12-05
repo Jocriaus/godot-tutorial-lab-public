@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bearer.gd" id="1_bearer"]
+[ext_resource type="Texture2D" path="res://assets/art/garden_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_bearer_0bas_body_v01.tres" id="3_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_bearer_1out_robe_v01.tres" id="4_robe"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_bearer_4har_hair_v01.tres" id="5_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_bearer_5hat_shat_v01.tres" id="6_hat"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_bearer_6tla_lant_v01.tres" id="7_lantern"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_zap.wav" id="8_zap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_target.wav" id="9_target"]
+[ext_resource type="Shader" path="res://shaders/glow.gdshader" id="10_glow"]
+[ext_resource type="Texture2D" path="res://shaders/glow_gradient.tres" id="11_gradient"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_feet"]
+radius = 3.0
+height = 10.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+shader = ExtResource("10_glow")
+shader_parameter/tint = Color(1, 0.8, 0.35, 1)
+shader_parameter/strength = 1.0
+shader_parameter/bands = 4.0
+
+[node name="Bearer" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_bearer")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(32, 0, 32, 16)
+
+[node name="Glow" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_glow")
+position = Vector2(0, -10)
+texture = ExtResource("11_gradient")
+
+[node name="Body" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_body")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Robe" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("4_robe")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Hair" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("5_hair")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Hat" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("6_hat")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Lantern" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("7_lantern")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_feet")
+
+[node name="ZapSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_zap")
+bus = &"SFX"
+
+[node name="TargetSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_target")
+bus = &"SFX"

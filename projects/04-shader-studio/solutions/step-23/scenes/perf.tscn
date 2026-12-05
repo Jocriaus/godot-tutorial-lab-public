@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/perf.gd" id="1_perf"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+
+[node name="Perf" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_perf")
+
+[node name="Text" type="Label" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -30.0
+offset_right = 160.0
+offset_bottom = -2.0
+grow_vertical = 0
+theme = ExtResource("2_theme")
+text = "0 FPS  0.0 ms"
+vertical_alignment = 2
