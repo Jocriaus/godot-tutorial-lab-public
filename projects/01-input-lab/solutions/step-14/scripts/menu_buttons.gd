@@ -16,7 +16,8 @@ const MOVE_SOUND: AudioStream = preload("res://assets/audio/ui_move.wav")
 const CONFIRM_SOUND: AudioStream = preload("res://assets/audio/ui_confirm.wav")
 const BACK_SOUND: AudioStream = preload("res://assets/audio/ui_back.wav")
 
-var _sound := AudioStreamPlayer.new()
+# Made once the menu is ready, so a menu that never joins the tree makes none.
+@onready var _sound := AudioStreamPlayer.new()
 var _focused: Control = null
 var _slides: Dictionary[Control, Tween] = {}
 

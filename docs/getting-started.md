@@ -20,8 +20,7 @@ on Windows. Other 4.x versions may differ in small ways, so use 4.7.2.
 Checkpoint: double-click `Godot_v4.7.2-stable_win64.exe`. The **Project
 Manager** opens.
 
-`[SCREENSHOT TODO: docs/img/getting-started/project-manager.png — the empty
-Project Manager. Highlight the Import button.]`
+![The Project Manager of a new install: "You don't have any projects yet" in the middle, and the Import button at the top left boxed](img/getting-started/manager-start.png)
 
 ## 2. Open a course project
 
@@ -47,15 +46,14 @@ that you opened 4.7.2: **Help > About Godot** shows the version.
 
 ## 3. A short tour of the editor
 
-`[SCREENSHOT TODO: docs/img/getting-started/editor-tour.png — the editor with
-projects/01-input-lab open. Number the five areas below.]`
+![The editor with the finished Input Lab open on its town, five areas boxed and numbered: 1 the Scene dock at the top left, 2 the FileSystem dock below it, 3 the 2D view in the middle, 4 the Inspector on the right, 5 the Output panel along the bottom](img/getting-started/editor-tour.png)
 
 1. **Scene dock** (top left): the nodes in the scene you are editing, as a
    tree. Everything in a Godot game is a node, and scenes are trees of nodes.
 2. **FileSystem dock** (bottom left): the project's files. `res://` means "the
    project folder".
-3. **Viewport** (centre): where you see and arrange the scene. The tabs above it
-   switch between 2D, 3D and Script.
+3. **Viewport** (centre): where you see and arrange the scene. The buttons at
+   the top of the window switch it between 2D, 3D, Script and Game.
 4. **Inspector** (right): the properties of the selected node. Most lesson steps
    tell you exact Inspector values.
 5. **Bottom panel**: Output shows `print()` messages and errors. Debugger
@@ -78,9 +76,14 @@ Export templates turn a project into a Windows build. Every game exports for
 Windows; Web, Android and Linux come later in an optional appendix.
 
 1. Open **Editor > Manage Export Templates**.
-2. Click **Download and Install**. Godot fetches the 4.7.2 templates.
+2. If the bottom of the window says "Offline mode, some functionality is not
+   available.", click **Go Online**.
+3. Under **Available Templates**, open **Desktop > Windows**, tick **Windows
+   x86_64**, then click **Install Selected Templates** at the top. Godot
+   downloads only what you ticked.
 
-Checkpoint: the dialog shows **4.7.2.stable** as installed.
+Checkpoint: when the download ends, **Windows x86_64** shows under
+**Installed Templates**. Game 01's step 17 has a picture of this window.
 
 ## When something goes wrong
 
@@ -90,5 +93,6 @@ Checkpoint: the dialog shows **4.7.2.stable** as installed.
 | The game window is black or tiny | Check **Project > Project Settings > Display > Window**. Each lesson lists the exact values. |
 | Pixel art looks blurry | **Project Settings > Rendering > Textures > Canvas Textures > Default Texture Filter** should be **Nearest**. |
 | Red errors in Output | Read the first one: it names the file and line. Each lesson step lists the most likely error and its fix. |
+| VS Code says `Class "MenuButtons" hides a global script class` in a `solutions/step-XX/` file | Nothing is wrong. The Godot extension checks the file against the game's main project, which declares the same class. Each solution folder is a project of its own and runs fine when you open it in Godot. |
 
 Next: [GDScript basics](gdscript-basics.md).
