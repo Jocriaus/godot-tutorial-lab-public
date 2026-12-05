@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/wave_data.gd" id="1_wave"]
+[ext_resource type="Script" path="res://scripts/turret_data.gd" id="5_data"]
+[ext_resource type="Resource" path="res://data/turret_red.tres" id="2_red"]
+[ext_resource type="Resource" path="res://data/turret_blue.tres" id="3_blue"]
+
+[resource]
+script = ExtResource("1_wave")
+turrets = Array[ExtResource("5_data")]([ExtResource("3_blue"), ExtResource("2_red")])
+markers = Array[StringName]([&"BalconyRight", &"PitLeft"])

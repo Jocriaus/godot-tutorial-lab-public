@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/art/tex_grass.tres" id="1_grass"]
+[ext_resource type="Material" path="res://assets/art/tex_brick.tres" id="2_brick"]
+[ext_resource type="Material" path="res://assets/art/tex_dirt.tres" id="3_dirt"]
+[ext_resource type="Material" path="res://assets/art/tex_hedge.tres" id="4_hedge"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+ground_bottom_color = Color(0.301961, 0.419608, 0.25098, 1)
+ground_horizon_color = Color(0.54902, 0.65098, 0.501961, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.5
+
+[sub_resource type="BoxMesh" id="ground_mesh"]
+size = Vector3(160, 1, 160)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(160, 1, 160)
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+size = Vector3(25, 4, 1)
+
+[sub_resource type="BoxShape3D" id="wall_shape"]
+size = Vector3(25, 4, 1)
+
+[sub_resource type="BoxMesh" id="hedge_mesh"]
+size = Vector3(1, 2, 50)
+
+[sub_resource type="BoxShape3D" id="hedge_shape"]
+size = Vector3(1, 2, 50)
+
+[sub_resource type="BoxMesh" id="rail_bed_mesh"]
+size = Vector3(16, 0.04, 2)
+
+[node name="Yard" type="Node3D"]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -35, 0)
+light_energy = 0.75
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, -20)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("ground_mesh")
+material_override = ExtResource("1_grass")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("ground_shape")
+
+[node name="Wall" type="StaticBody3D" parent="."]
+position = Vector3(0, 2, -45)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall"]
+mesh = SubResource("wall_mesh")
+material_override = ExtResource("2_brick")
+
+[node name="Shape" type="CollisionShape3D" parent="Wall"]
+shape = SubResource("wall_shape")
+
+[node name="RailBed" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.02, 0)
+mesh = SubResource("rail_bed_mesh")
+material_override = ExtResource("3_dirt")
+
+[node name="HedgeLeft" type="StaticBody3D" parent="."]
+position = Vector3(-12, 1, -20)
+
+[node name="Mesh" type="MeshInstance3D" parent="HedgeLeft"]
+mesh = SubResource("hedge_mesh")
+material_override = ExtResource("4_hedge")
+
+[node name="Shape" type="CollisionShape3D" parent="HedgeLeft"]
+shape = SubResource("hedge_shape")
+
+[node name="HedgeRight" type="StaticBody3D" parent="."]
+position = Vector3(12, 1, -20)
+
+[node name="Mesh" type="MeshInstance3D" parent="HedgeRight"]
+mesh = SubResource("hedge_mesh")
+material_override = ExtResource("4_hedge")
+
+[node name="Shape" type="CollisionShape3D" parent="HedgeRight"]
+shape = SubResource("hedge_shape")

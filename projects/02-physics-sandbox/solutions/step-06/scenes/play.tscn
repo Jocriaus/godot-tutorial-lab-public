@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/play.gd" id="1_play"]
+[ext_resource type="PackedScene" path="res://scenes/yard.tscn" id="2_yard"]
+[ext_resource type="PackedScene" path="res://scenes/crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" path="res://scenes/cart.tscn" id="4_cart"]
+[ext_resource type="Script" path="res://scripts/follow_camera.gd" id="5_camera"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_workshop.wav" id="6_music"]
+[ext_resource type="PackedScene" path="res://shell/pause_menu.tscn" id="7_pause"]
+
+[node name="Play" type="Node3D"]
+script = ExtResource("1_play")
+
+[node name="Yard" parent="." instance=ExtResource("2_yard")]
+
+[node name="Crate" parent="." instance=ExtResource("3_crate")]
+position = Vector3(4, 12, 0)
+
+[node name="Cart" parent="." instance=ExtResource("4_cart")]
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+position = Vector3(0, 3, 7)
+rotation_degrees = Vector3(-14, 0, 0)
+script = ExtResource("5_camera")
+target = NodePath("../Cart")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_music")
+autoplay = true
+bus = &"Music"
+
+[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]

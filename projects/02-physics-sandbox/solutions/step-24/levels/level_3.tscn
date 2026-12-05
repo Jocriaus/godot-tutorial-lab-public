@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball_stone.tscn" id="2_stone"]
+[ext_resource type="PackedScene" path="res://scenes/ball_glider.tscn" id="3_glider"]
+[ext_resource type="PackedScene" path="res://scenes/ball_rubber.tscn" id="4_rubber"]
+[ext_resource type="Material" path="res://assets/art/tex_brick.tres" id="5_brick"]
+[ext_resource type="Material" path="res://assets/art/tex_planks.tres" id="6_planks"]
+[ext_resource type="PackedScene" path="res://scenes/stone_block.tscn" id="7_block"]
+[ext_resource type="PackedScene" path="res://scenes/ice_block.tscn" id="8_ice"]
+[ext_resource type="PackedScene" path="res://scenes/target.tscn" id="9_target"]
+
+[sub_resource type="BoxMesh" id="front_mesh"]
+size = Vector3(5, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="front_shape"]
+size = Vector3(5, 4, 0.4)
+
+[sub_resource type="BoxMesh" id="roof_mesh"]
+size = Vector3(5, 0.3, 3.2)
+
+[sub_resource type="BoxShape3D" id="roof_shape"]
+size = Vector3(5, 0.3, 3.2)
+
+[sub_resource type="BoxMesh" id="bank_mesh"]
+size = Vector3(8, 6, 1)
+
+[sub_resource type="BoxShape3D" id="bank_shape"]
+size = Vector3(8, 6, 1)
+
+[node name="Level3" type="Node3D"]
+script = ExtResource("1_level")
+ammo = Array[PackedScene]([ExtResource("2_stone"), ExtResource("3_glider"), ExtResource("4_rubber")])
+
+[node name="House" type="Node3D" parent="."]
+position = Vector3(0, 0, -12)
+
+[node name="FrontWall" type="StaticBody3D" parent="House"]
+position = Vector3(0, 2, 2)
+
+[node name="Mesh" type="MeshInstance3D" parent="House/FrontWall"]
+mesh = SubResource("front_mesh")
+material_override = ExtResource("5_brick")
+
+[node name="Shape" type="CollisionShape3D" parent="House/FrontWall"]
+shape = SubResource("front_shape")
+
+[node name="Roof" type="StaticBody3D" parent="House"]
+position = Vector3(0, 4.15, 0.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="House/Roof"]
+mesh = SubResource("roof_mesh")
+material_override = ExtResource("6_planks")
+
+[node name="Shape" type="CollisionShape3D" parent="House/Roof"]
+shape = SubResource("roof_shape")
+
+[node name="Stone" parent="House" instance=ExtResource("7_block")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Ice" parent="House" instance=ExtResource("8_ice")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Target" parent="House" instance=ExtResource("9_target")]
+position = Vector3(0, 2.5, 0)
+
+[node name="BankWall" type="StaticBody3D" parent="."]
+position = Vector3(0, 3, -17.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="BankWall"]
+mesh = SubResource("bank_mesh")
+material_override = ExtResource("5_brick")
+
+[node name="Shape" type="CollisionShape3D" parent="BankWall"]
+shape = SubResource("bank_shape")
+
+[node name="TowerCamera" type="Camera3D" parent="." groups=["tower_view"]]
+position = Vector3(11, 3.5, -13.5)
+rotation_degrees = Vector3(-10, 90, 0)

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball_stone.tscn" id="2_stone"]
+[ext_resource type="PackedScene" path="res://scenes/ball_glider.tscn" id="3_glider"]
+[ext_resource type="PackedScene" path="res://scenes/stone_block.tscn" id="4_block"]
+[ext_resource type="PackedScene" path="res://scenes/crate.tscn" id="5_crate"]
+[ext_resource type="PackedScene" path="res://scenes/target.tscn" id="6_target"]
+
+[node name="Level2" type="Node3D"]
+script = ExtResource("1_level")
+ammo = Array[PackedScene]([ExtResource("2_stone"), ExtResource("3_glider")])
+
+[node name="NearTower" type="Node3D" parent="."]
+position = Vector3(0, 0, -15)
+
+[node name="Stone1" parent="NearTower" instance=ExtResource("4_block")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Stone2" parent="NearTower" instance=ExtResource("4_block")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Stone3" parent="NearTower" instance=ExtResource("4_block")]
+position = Vector3(0, 2.5, 0)
+
+[node name="Target" parent="NearTower" instance=ExtResource("6_target")]
+position = Vector3(0, 3.5, 0)
+
+[node name="FarTower" type="Node3D" parent="."]
+position = Vector3(0, 0, -36)
+
+[node name="Crate1" parent="FarTower" instance=ExtResource("5_crate")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Crate2" parent="FarTower" instance=ExtResource("5_crate")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Crate3" parent="FarTower" instance=ExtResource("5_crate")]
+position = Vector3(0, 2.5, 0)
+
+[node name="Target" parent="FarTower" instance=ExtResource("6_target")]
+position = Vector3(0, 3.5, 0)
+
+[node name="TowerCamera" type="Camera3D" parent="." groups=["tower_view"]]
+position = Vector3(18, 6, -25.5)
+rotation_degrees = Vector3(-15, 90, 0)

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/tex_crate.png" id="1_texture"]
+
+[sub_resource type="BoxMesh" id="mesh"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_texture = ExtResource("1_texture")
+texture_filter = 0
+uv1_triplanar = true
+uv1_offset = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxShape3D" id="shape"]
+
+[node name="Crate" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 15
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+material_override = SubResource("material")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")

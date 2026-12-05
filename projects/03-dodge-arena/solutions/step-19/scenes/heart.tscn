@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/heart.gd" id="1_heart"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/arena_effects.tres" id="3_effects"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_heart"]
+radius = 6.0
+
+[node name="Heart" type="Area2D"]
+collision_layer = 256
+collision_mask = 2
+script = ExtResource("1_heart")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 16)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_effects")
+animation = &"heart"
+autoplay = "heart"
+offset = Vector2(0, -8)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_heart")

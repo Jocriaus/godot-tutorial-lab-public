@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="3_icons"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="4_hint"]
+
+[sub_resource type="AtlasTexture" id="shot_icon"]
+atlas = ExtResource("3_icons")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="power_frame"]
+atlas = ExtResource("3_icons")
+region = Rect2(64, 0, 16, 8)
+
+[sub_resource type="AtlasTexture" id="power_fill"]
+atlas = ExtResource("3_icons")
+region = Rect2(64, 8, 16, 8)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Bar" type="PanelContainer" parent="."]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = 4.0
+theme = ExtResource("2_theme")
+
+[node name="Counts" type="HBoxContainer" parent="Bar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ShotIcon" type="TextureRect" parent="Bar/Counts"]
+layout_mode = 2
+texture = SubResource("shot_icon")
+stretch_mode = 3
+
+[node name="Shots" type="Label" parent="Bar/Counts"]
+layout_mode = 2
+text = "Shots 0"
+vertical_alignment = 1
+
+[node name="Power" type="TextureProgressBar" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -22.0
+offset_right = 48.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+max_value = 1.0
+step = 0.0
+nine_patch_stretch = true
+stretch_margin_left = 3
+stretch_margin_top = 3
+stretch_margin_right = 3
+stretch_margin_bottom = 3
+texture_under = SubResource("power_frame")
+texture_progress = SubResource("power_fill")
+
+[node name="FireHint" parent="." instance=ExtResource("4_hint")]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -12.0
+offset_right = 48.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = ExtResource("2_theme")
+alignment = 1
+action = &"fire"
+text = "Hold to throw"
+
+[node name="CameraHint" parent="." instance=ExtResource("4_hint")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -100.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = 18.0
+grow_horizontal = 0
+theme = ExtResource("2_theme")
+alignment = 2
+action = &"camera"
+text = "Tower view"
+
+[node name="Banner" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -50.0
+offset_top = 28.0
+offset_right = 50.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+
+[node name="Text" type="Label" parent="Banner"]
+layout_mode = 2
+text = "Level clear"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ammo" type="HBoxContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -20.0
+offset_right = 100.0
+offset_bottom = -4.0
+grow_vertical = 0
+theme = ExtResource("2_theme")
+theme_override_constants/separation = 3
+
+[node name="Icon" type="TextureRect" parent="Ammo"]
+layout_mode = 2
+stretch_mode = 3
+
+[node name="NextHint" parent="Ammo" instance=ExtResource("4_hint")]
+layout_mode = 2
+action = &"next_ammo"
+text = "Next ball"

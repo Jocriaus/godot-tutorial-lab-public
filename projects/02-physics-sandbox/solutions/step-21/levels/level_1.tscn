@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/crate.tscn" id="1_crate"]
+[ext_resource type="PackedScene" path="res://scenes/target.tscn" id="2_target"]
+[ext_resource type="Script" path="res://scripts/level.gd" id="3_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball_stone.tscn" id="4_stone"]
+
+[node name="Level1" type="Node3D"]
+script = ExtResource("3_level")
+ammo = Array[PackedScene]([ExtResource("4_stone")])
+
+[node name="Tower" type="Node3D" parent="."]
+position = Vector3(0, 0, -18)
+
+[node name="Crate1" parent="Tower" instance=ExtResource("1_crate")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Crate2" parent="Tower" instance=ExtResource("1_crate")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Crate3" parent="Tower" instance=ExtResource("1_crate")]
+position = Vector3(0, 2.5, 0)
+
+[node name="Target" parent="Tower" instance=ExtResource("2_target")]
+position = Vector3(0, 3.5, 0)
+
+[node name="TowerCamera" type="Camera3D" parent="." groups=["tower_view"]]
+position = Vector3(5, 3, -13)
+rotation_degrees = Vector3(-8, 45, 0)

@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball_stone.tscn" id="2_stone"]
+[ext_resource type="PackedScene" path="res://scenes/ball_glider.tscn" id="3_glider"]
+[ext_resource type="PackedScene" path="res://scenes/ball_rubber.tscn" id="4_rubber"]
+[ext_resource type="Material" path="res://assets/art/tex_hedge.tres" id="5_hedge"]
+[ext_resource type="Material" path="res://assets/art/tex_planks.tres" id="6_planks"]
+[ext_resource type="Material" path="res://assets/art/tex_bark.tres" id="7_bark"]
+[ext_resource type="Material" path="res://assets/art/tex_iron.tres" id="8_iron"]
+[ext_resource type="PackedScene" path="res://scenes/crate.tscn" id="9_crate"]
+[ext_resource type="PackedScene" path="res://scenes/target.tscn" id="10_target"]
+
+[sub_resource type="BoxMesh" id="hedge_mesh"]
+size = Vector3(10, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="hedge_shape"]
+size = Vector3(10, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+size = Vector3(2.8, 3.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(2.8, 3.8, 0.2)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+size = Vector3(0.3, 6.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="post_shape"]
+size = Vector3(0.3, 6.5, 0.3)
+
+[sub_resource type="BoxMesh" id="beam_mesh"]
+size = Vector3(4.7, 0.3, 0.3)
+
+[sub_resource type="BoxShape3D" id="beam_shape"]
+size = Vector3(4.7, 0.3, 0.3)
+
+[sub_resource type="CylinderMesh" id="log_mesh"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 2.6
+
+[sub_resource type="CylinderShape3D" id="log_shape"]
+height = 2.6
+radius = 0.3
+
+[sub_resource type="BoxMesh" id="chain_mesh"]
+size = Vector3(0.08, 3.55, 0.08)
+
+[node name="Level4" type="Node3D"]
+script = ExtResource("1_level")
+ammo = Array[PackedScene]([ExtResource("2_stone"), ExtResource("3_glider"), ExtResource("4_rubber")])
+
+[node name="HedgeLeft" type="StaticBody3D" parent="."]
+position = Vector3(-6.5, 2, -16)
+
+[node name="Mesh" type="MeshInstance3D" parent="HedgeLeft"]
+mesh = SubResource("hedge_mesh")
+material_override = ExtResource("5_hedge")
+
+[node name="Shape" type="CollisionShape3D" parent="HedgeLeft"]
+shape = SubResource("hedge_shape")
+
+[node name="HedgeRight" type="StaticBody3D" parent="."]
+position = Vector3(6.5, 2, -16)
+
+[node name="Mesh" type="MeshInstance3D" parent="HedgeRight"]
+mesh = SubResource("hedge_mesh")
+material_override = ExtResource("5_hedge")
+
+[node name="Shape" type="CollisionShape3D" parent="HedgeRight"]
+shape = SubResource("hedge_shape")
+
+[node name="Gate" type="RigidBody3D" parent="."]
+position = Vector3(0, 2, -16)
+collision_layer = 2
+collision_mask = 15
+mass = 8.0
+angular_damp = 1.0
+
+[node name="Mesh" type="MeshInstance3D" parent="Gate"]
+mesh = SubResource("gate_mesh")
+material_override = ExtResource("6_planks")
+
+[node name="Shape" type="CollisionShape3D" parent="Gate"]
+shape = SubResource("gate_shape")
+
+[node name="Hinge" type="HingeJoint3D" parent="."]
+position = Vector3(1.4, 2, -16)
+rotation_degrees = Vector3(-90, 0, 0)
+node_a = NodePath("../HedgeRight")
+node_b = NodePath("../Gate")
+angular_limit/enable = true
+angular_limit/upper = 1.745329
+angular_limit/lower = 0.0
+
+[node name="Tower" type="Node3D" parent="."]
+position = Vector3(0, 0, -20)
+
+[node name="Crate1" parent="Tower" instance=ExtResource("9_crate")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Crate2" parent="Tower" instance=ExtResource("9_crate")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Target" parent="Tower" instance=ExtResource("10_target")]
+position = Vector3(0, 2.5, 0)
+
+[node name="Frame" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -19)
+
+[node name="PostLeft" type="MeshInstance3D" parent="Frame"]
+position = Vector3(-2.2, 3.25, 0)
+mesh = SubResource("post_mesh")
+material_override = ExtResource("7_bark")
+
+[node name="PostLeftShape" type="CollisionShape3D" parent="Frame"]
+position = Vector3(-2.2, 3.25, 0)
+shape = SubResource("post_shape")
+
+[node name="PostRight" type="MeshInstance3D" parent="Frame"]
+position = Vector3(2.2, 3.25, 0)
+mesh = SubResource("post_mesh")
+material_override = ExtResource("7_bark")
+
+[node name="PostRightShape" type="CollisionShape3D" parent="Frame"]
+position = Vector3(2.2, 3.25, 0)
+shape = SubResource("post_shape")
+
+[node name="Beam" type="MeshInstance3D" parent="Frame"]
+position = Vector3(0, 6.5, 0)
+mesh = SubResource("beam_mesh")
+material_override = ExtResource("7_bark")
+
+[node name="BeamShape" type="CollisionShape3D" parent="Frame"]
+position = Vector3(0, 6.5, 0)
+shape = SubResource("beam_shape")
+
+[node name="Log" type="RigidBody3D" parent="."]
+position = Vector3(0, 2.5, -19)
+collision_layer = 2
+collision_mask = 15
+mass = 4.0
+linear_damp = 0.5
+
+[node name="Mesh" type="MeshInstance3D" parent="Log"]
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("log_mesh")
+material_override = ExtResource("7_bark")
+
+[node name="Shape" type="CollisionShape3D" parent="Log"]
+rotation_degrees = Vector3(0, 0, 90)
+shape = SubResource("log_shape")
+
+[node name="Chain" type="MeshInstance3D" parent="Log"]
+position = Vector3(0, 2.075, 0)
+mesh = SubResource("chain_mesh")
+material_override = ExtResource("8_iron")
+
+[node name="Pin" type="PinJoint3D" parent="."]
+position = Vector3(0, 6.35, -19)
+node_a = NodePath("../Frame")
+node_b = NodePath("../Log")
+
+[node name="TowerCamera" type="Camera3D" parent="." groups=["tower_view"]]
+position = Vector3(-5, 8, -12)
+rotation_degrees = Vector3(-35, -36, 0)

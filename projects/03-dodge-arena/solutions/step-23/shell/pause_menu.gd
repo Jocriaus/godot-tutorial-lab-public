@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: MIT
+class_name PauseMenu
+extends CanvasLayer
+## The pause menu: Resume, Options, Save and Return to Title. Put one in the
+## game's scene. Its Process Mode is Always, so it keeps working while the
+## rest of the game is paused. Save writes the run to its slot through Saves.
+
+const TITLE_SCENE := "res://shell/title.tscn"
+
+@onready var _menu: MenuButtons = $Dim/Panel/Menu
+@onready var _heading: Label = $Dim/Panel/Menu/Heading
+@onready var _resume: Button = $Dim/Panel/Menu/Resume
+@onready var _options_button: Button = $Dim/Panel/Menu/Options
+@onready var _save: Button = $Dim/Panel/Menu/Save
+@onready var _return_to_title: Button = $Dim/Panel/Menu/ReturnToTitle
+@onready var _options: OptionsScreen = $Options
+
+
+func _ready() -> void:
+	hide()
+	_resume.pressed.connect(close)
+	_options_button.pressed.connect(_options.open)
+	_options.closed.connect(_options_button.grab_focus)
+	_save.pressed.connect(_on_save_pressed)
+	_return_to_title.pressed.connect(_on_return_to_title_pressed)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		if visible:
+			close()
+		# Already paused by something else, such as the end screen: Resume
+		# would set the game running behind it, so the menu stays shut.
+		elif not get_tree().paused:
+			open()
+		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+
+## Pauses the game and shows the menu, under a heading that says why.
+func open(heading := "Paused") -> void:
+	_heading.text = heading
+	show()
+	get_tree().paused = true
+	_menu.focus_first()
+
+
+## Hides the menu and lets the game run again.
+func close() -> void:
+	hide()
+	get_tree().paused = false
+
+
+# Says in the heading whether the save worked.
+func _on_save_pressed() -> void:
+	_heading.text = "Saved" if Saves.save_run() == OK else "Save failed"
+
+
+func _on_return_to_title_pressed() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(TITLE_SCENE)

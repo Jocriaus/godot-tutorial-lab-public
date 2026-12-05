@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/ball_stone.tscn" id="2_stone"]
+[ext_resource type="PackedScene" path="res://scenes/ball_glider.tscn" id="3_glider"]
+[ext_resource type="PackedScene" path="res://scenes/ball_rubber.tscn" id="4_rubber"]
+[ext_resource type="Material" path="res://assets/art/tex_hedge.tres" id="5_hedge"]
+[ext_resource type="Material" path="res://assets/art/tex_planks.tres" id="6_planks"]
+[ext_resource type="PackedScene" path="res://scenes/crate.tscn" id="7_crate"]
+[ext_resource type="PackedScene" path="res://scenes/target.tscn" id="8_target"]
+[ext_resource type="PackedScene" path="res://scenes/stone_block.tscn" id="9_block"]
+[ext_resource type="PackedScene" path="res://scenes/ice_block.tscn" id="10_ice"]
+
+[sub_resource type="BoxMesh" id="long_hedge_mesh"]
+size = Vector3(6.5, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="long_hedge_shape"]
+size = Vector3(6.5, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="short_hedge_mesh"]
+size = Vector3(2, 4, 0.6)
+
+[sub_resource type="BoxShape3D" id="short_hedge_shape"]
+size = Vector3(2, 4, 0.6)
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+size = Vector3(2.8, 3.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(2.8, 3.8, 0.2)
+
+[node name="Level5" type="Node3D"]
+script = ExtResource("1_level")
+ammo = Array[PackedScene]([ExtResource("2_stone"), ExtResource("3_glider"), ExtResource("4_rubber")])
+
+[node name="RailCrate" parent="." instance=ExtResource("7_crate")]
+position = Vector3(2.5, 3, 0)
+
+[node name="HedgeLeft" type="StaticBody3D" parent="."]
+position = Vector3(-8.25, 2, -16)
+
+[node name="Mesh" type="MeshInstance3D" parent="HedgeLeft"]
+mesh = SubResource("long_hedge_mesh")
+material_override = ExtResource("5_hedge")
+
+[node name="Shape" type="CollisionShape3D" parent="HedgeLeft"]
+shape = SubResource("long_hedge_shape")
+
+[node name="HedgeRight" type="StaticBody3D" parent="."]
+position = Vector3(-1, 2, -16)
+
+[node name="Mesh" type="MeshInstance3D" parent="HedgeRight"]
+mesh = SubResource("short_hedge_mesh")
+material_override = ExtResource("5_hedge")
+
+[node name="Shape" type="CollisionShape3D" parent="HedgeRight"]
+shape = SubResource("short_hedge_shape")
+
+[node name="Gate" type="RigidBody3D" parent="."]
+position = Vector3(-3.5, 2, -16)
+collision_layer = 2
+collision_mask = 15
+mass = 8.0
+angular_damp = 1.0
+
+[node name="Mesh" type="MeshInstance3D" parent="Gate"]
+mesh = SubResource("gate_mesh")
+material_override = ExtResource("6_planks")
+
+[node name="Shape" type="CollisionShape3D" parent="Gate"]
+shape = SubResource("gate_shape")
+
+[node name="Hinge" type="HingeJoint3D" parent="."]
+position = Vector3(-2.1, 2, -16)
+rotation_degrees = Vector3(-90, 0, 0)
+node_a = NodePath("../HedgeRight")
+node_b = NodePath("../Gate")
+angular_limit/enable = true
+angular_limit/upper = 1.745329
+angular_limit/lower = 0.0
+
+[node name="GateTower" type="Node3D" parent="."]
+position = Vector3(-3.5, 0, -20)
+
+[node name="Crate1" parent="GateTower" instance=ExtResource("7_crate")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Crate2" parent="GateTower" instance=ExtResource("7_crate")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Target" parent="GateTower" instance=ExtResource("8_target")]
+position = Vector3(0, 2.5, 0)
+
+[node name="IceTower" type="Node3D" parent="."]
+position = Vector3(4.5, 0, -14)
+
+[node name="Stone" parent="IceTower" instance=ExtResource("9_block")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Ice" parent="IceTower" instance=ExtResource("10_ice")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Target" parent="IceTower" instance=ExtResource("8_target")]
+position = Vector3(0, 2.5, 0)
+
+[node name="TowerCamera" type="Camera3D" parent="." groups=["tower_view"]]
+position = Vector3(0, 9, -6)
+rotation_degrees = Vector3(-40, 0, 0)

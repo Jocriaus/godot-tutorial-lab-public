@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/arena_shadows.png" id="1_shadows"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_props_day.png" id="2_props"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pillar"]
+radius = 7.0
+
+[node name="Pillar" type="StaticBody2D"]
+collision_mask = 0
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("1_shadows")
+region_enabled = true
+region_rect = Rect2(64, 0, 32, 16)
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_props")
+offset = Vector2(0, -16)
+region_enabled = true
+region_rect = Rect2(144, 96, 48, 48)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("CircleShape2D_pillar")

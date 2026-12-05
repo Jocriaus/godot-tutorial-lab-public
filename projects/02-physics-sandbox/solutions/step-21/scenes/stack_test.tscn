@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stack_test.gd" id="1_stack"]
+[ext_resource type="PackedScene" path="res://scenes/yard.tscn" id="2_yard"]
+[ext_resource type="PackedScene" path="res://scenes/crate.tscn" id="3_crate"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="4_theme"]
+
+[node name="StackTest" type="Node3D"]
+script = ExtResource("1_stack")
+
+[node name="Yard" parent="." instance=ExtResource("2_yard")]
+
+[node name="Stack" type="Node3D" parent="."]
+position = Vector3(0, 0, -4)
+
+[node name="Crate1" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 0.5, 0)
+
+[node name="Crate2" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 1.5, 0)
+
+[node name="Crate3" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 2.5, 0)
+
+[node name="Crate4" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 3.5, 0)
+
+[node name="Crate5" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 4.5, 0)
+
+[node name="Crate6" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 5.5, 0)
+
+[node name="Crate7" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 6.5, 0)
+
+[node name="Crate8" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 7.5, 0)
+
+[node name="Crate9" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 8.5, 0)
+
+[node name="Crate10" parent="Stack" instance=ExtResource("3_crate")]
+position = Vector3(0, 9.5, 0)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(4, 6, 7)
+rotation_degrees = Vector3(-5, 20, 0)
+current = true
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Hud"]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 4.0
+offset_bottom = 4.0
+theme = ExtResource("4_theme")
+
+[node name="Readout" type="Label" parent="Hud/Panel"]
+layout_mode = 2
+text = "Jolt Physics
+Settling... 0.00 s
+Top crate 9.500 m (placed 9.5)"

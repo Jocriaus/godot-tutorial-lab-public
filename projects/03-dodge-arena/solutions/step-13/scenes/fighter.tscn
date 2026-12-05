@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fighter.gd" id="1_fighter"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_fighter_0bas_body_v01.tres" id="3_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_fighter_1out_gear_v01.tres" id="4_outfit"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_fighter_4har_tail_v01.tres" id="5_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_fighter_5hat_band_v01.tres" id="6_band"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_fighter_6tla_wbat_v01.tres" id="7_bat"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="8_hurtbox"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hurt.wav" id="9_hurt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_knocked_out.wav" id="10_out"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_dodge.wav" id="11_dodge"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_feet"]
+radius = 3.0
+height = 10.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
+radius = 5.0
+
+[node name="Fighter" type="CharacterBody2D" groups=["fighter"]]
+collision_layer = 2
+collision_mask = 525
+motion_mode = 1
+script = ExtResource("1_fighter")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(32, 0, 32, 16)
+
+[node name="Body" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_body")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Outfit" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("4_outfit")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Hair" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("5_hair")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Band" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("6_band")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Bat" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("7_bat")
+animation = &"idle_down"
+offset = Vector2(0, -12)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_feet")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("8_hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_hurt")
+
+[node name="HurtSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_hurt")
+bus = &"SFX"
+
+[node name="KnockedOutSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("10_out")
+bus = &"SFX"
+
+[node name="DodgeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_dodge")
+bus = &"SFX"

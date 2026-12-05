@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/breakable.gd" id="1_breakable"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_shadows.png" id="2_shadows"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_props_day.png" id="3_props"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_break.wav" id="4_break"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shape"]
+size = Vector2(16, 10)
+
+[node name="Crate" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_breakable")
+hits = 3
+frame_whole = 12
+frame_cracked = 13
+frame_broken = 14
+debris = &"debris_crate"
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(64, 0, 32, 16)
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("3_props")
+offset = Vector2(0, -16)
+hframes = 6
+vframes = 4
+frame = 12
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_shape")
+
+[node name="BreakSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_break")
+bus = &"SFX"

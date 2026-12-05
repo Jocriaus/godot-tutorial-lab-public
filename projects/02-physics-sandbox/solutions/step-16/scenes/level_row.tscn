@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level_row.gd" id="1_row"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="2_icons"]
+
+[sub_resource type="AtlasTexture" id="star_full"]
+atlas = ExtResource("2_icons")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="star_empty"]
+atlas = ExtResource("2_icons")
+region = Rect2(16, 16, 16, 16)
+
+[node name="LevelRow" type="HBoxContainer"]
+theme_override_constants/separation = 4
+script = ExtResource("1_row")
+star_full = SubResource("star_full")
+star_empty = SubResource("star_empty")
+
+[node name="Button" type="Button" parent="."]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1  Level"
+alignment = 0
+
+[node name="Stars" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Star1" type="TextureRect" parent="Stars"]
+layout_mode = 2
+texture = SubResource("star_empty")
+stretch_mode = 5
+
+[node name="Star2" type="TextureRect" parent="Stars"]
+layout_mode = 2
+texture = SubResource("star_empty")
+stretch_mode = 5
+
+[node name="Star3" type="TextureRect" parent="Stars"]
+layout_mode = 2
+texture = SubResource("star_empty")
+stretch_mode = 5
+
+[node name="Best" type="Label" parent="."]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "Best 1"

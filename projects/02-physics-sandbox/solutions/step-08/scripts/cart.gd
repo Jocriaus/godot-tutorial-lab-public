@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: MIT
+class_name Cart
+extends CharacterBody3D
+## The catapult cart. move_left and move_right roll it along the rail, and
+## aim_up and aim_down tilt its arm. Holding fire charges a shot, and letting
+## go throws the ball in the cup.
+
+## Emitted when a ball leaves the cup.
+signal launched(ball: Ball)
+## Emitted when the thrown ball has settled, just before the next is loaded.
+signal shot_over
+## Emitted while fire is held, with the power from 0 to 1, and with 0 again
+## when the ball leaves.
+signal power_changed(power: float)
+
+## How long the arm takes to swing up and throw, in seconds.
+const SWING_TIME := 0.15
+## How far the arm winds back at full power, in degrees.
+const WIND_BACK := 30.0
+## The longest a shot can last, in seconds, even if the ball never stops.
+const MAX_SHOT_TIME := 6.0
+
+## Rolling speed, in metres per second.
+@export var speed := 4.0
+## The arm's lowest and highest angle above level, in degrees.
+@export var min_angle := 20.0
+@export var max_angle := 70.0
+## How fast the arm tilts, in degrees per second.
+@export var aim_speed := 40.0
+## The ball the cart throws.
+@export var ball_scene: PackedScene
+## The impulse a full-power throw gives the ball, in newton-seconds.
+@export var max_impulse := 50.0
+## How long fire must be held for full power, in seconds.
+@export var charge_time := 1.2
+
+## The arm's angle above level, in degrees.
+var angle := 45.0
+## The power of the shot being charged, from 0 to 1.
+var power := 0.0
+
+# The ball waiting in the cup, or null while a shot is in the air.
+var _ball: Ball = null
+var _charging := false
+var _swinging := false
+
+@onready var _arm: Node3D = $Arm
+@onready var _cup: Node3D = $Arm/Cup
+
+
+func _ready() -> void:
+	_arm.rotation_degrees.x = angle
+	load_ball()
+
+
+## Puts a new ball in the cup, ready to throw. Frozen, it rides along with
+## the cup and ignores gravity.
+func load_ball() -> void:
+	_ball = ball_scene.instantiate() as Ball
+	_ball.freeze = true
+	_cup.add_child(_ball)
+	_ball.position = Vector3(0, 0.3, 0)
+	_ball.add_collision_exception_with(self)
+
+
+func _physics_process(delta: float) -> void:
+	# Along the rail only: the cart never moves up, down or forward.
+	velocity = Vector3(Input.get_axis(&"move_left", &"move_right") * speed, 0.0, 0.0)
+	move_and_slide()
+	if _swinging:
+		return
+	var tilt := Input.get_axis(&"aim_down", &"aim_up")
+	angle = clampf(angle + tilt * aim_speed * delta, min_angle, max_angle)
+	if _ball != null:
+		_charge(delta)
+	# Charging winds the arm back, ready to swing.
+	_arm.rotation_degrees.x = angle - WIND_BACK * power
+
+
+# Fills the power while fire is held, and throws when it is let go, with the
+# power the bar showed.
+func _charge(delta: float) -> void:
+	if Input.is_action_just_pressed(&"fire"):
+		_charging = true
+	if not _charging:
+		return
+	if not Input.is_action_pressed(&"fire"):
+		_charging = false
+		if power > 0.0:
+			_swing()
+		return
+	power = minf(1.0, power + delta / charge_time)
+	power_changed.emit(power)
+
+
+# One tween runs the whole shot: the arm swings up to the aim angle, lets the
+# ball go, waits for the ball to settle (at most MAX_SHOT_TIME), then loads
+# the next ball.
+func _swing() -> void:
+	_swinging = true
+	var swing := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	swing.tween_property(_arm, "rotation_degrees:x", angle, SWING_TIME) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	swing.tween_callback(_release)
+	swing.tween_await(_ball.settled).set_timeout(MAX_SHOT_TIME)
+	swing.tween_callback(_end_shot)
+
+
+# The ball leaves the cup along the arm, with the charged power.
+func _release() -> void:
+	var ball := _ball
+	_ball = null
+	_swinging = false
+	# Out of the cup and into the yard, where it stays after it lands.
+	ball.reparent(get_parent())
+	var direction := -_arm.global_basis.z
+	ball.launch(direction * power * max_impulse)
+	power = 0.0
+	power_changed.emit(power)
+	launched.emit(ball)
+
+
+func _end_shot() -> void:
+	shot_over.emit()
+	load_ball()

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="1_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/yard.tscn" id="2_yard"]
+
+[node name="Backdrop" type="Node3D"]
+script = ExtResource("1_backdrop")
+
+[node name="Yard" parent="." instance=ExtResource("2_yard")]
+
+[node name="Pivot" type="Node3D" parent="."]
+position = Vector3(0, 0, -15)
+
+[node name="Camera" type="Camera3D" parent="Pivot"]
+position = Vector3(0, 7, 20)
+rotation_degrees = Vector3(-18, 0, 0)

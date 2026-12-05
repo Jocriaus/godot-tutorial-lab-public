@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/effect.gd" id="1_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/arena_effects.tres" id="2_effects"]
+
+[node name="Effect" type="AnimatedSprite2D"]
+sprite_frames = ExtResource("2_effects")
+animation = &"spark"
+offset = Vector2(0, -10)
+script = ExtResource("1_effect")

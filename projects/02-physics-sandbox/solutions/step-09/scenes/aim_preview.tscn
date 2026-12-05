@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/aim_preview.gd" id="1_preview"]
+
+[sub_resource type="StandardMaterial3D" id="dot_material"]
+shading_mode = 0
+albedo_color = Color(0.988235, 0.945098, 0.470588, 1)
+
+[sub_resource type="SphereMesh" id="dot_mesh"]
+material = SubResource("dot_material")
+radius = 0.06
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("dot_material")
+inner_radius = 0.3
+outer_radius = 0.38
+rings = 16
+ring_segments = 6
+
+[node name="AimPreview" type="Node3D"]
+top_level = true
+visible = false
+script = ExtResource("1_preview")
+dot_mesh = SubResource("dot_mesh")
+ring_mesh = SubResource("ring_mesh")

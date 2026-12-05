@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/art/tex_ice_block.tres" id="1_ice"]
+
+[sub_resource type="PhysicsMaterial" id="ice"]
+friction = 0.05
+
+[sub_resource type="BoxMesh" id="mesh"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+
+[node name="IceBlock" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 15
+mass = 2.0
+physics_material_override = SubResource("ice")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+material_override = ExtResource("1_ice")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")

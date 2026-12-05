@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/turret.gd" id="1_turret"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/arena_turret_red.tres" id="3_red"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_shoot.wav" id="4_shoot"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="5_hurtbox"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_turret_hit.wav" id="6_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_turret_down.wav" id="7_down"]
+[ext_resource type="Resource" path="res://data/turret_red.tres" id="8_red"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_laser.png" id="9_laser"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_laser_warn.wav" id="10_warn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_laser.wav" id="11_beam"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_base"]
+radius = 8.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_shot"]
+radius = 3.0
+
+[node name="Turret" type="StaticBody2D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_turret")
+data = ExtResource("8_red")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 1)
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(64, 0, 32, 16)
+
+[node name="Base" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_red")
+animation = &"base"
+offset = Vector2(0, -10)
+
+[node name="Head" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_red")
+animation = &"head"
+frame = 2
+offset = Vector2(0, -10)
+
+[node name="Flash" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("3_red")
+animation = &"flash"
+
+[node name="Muzzle" type="Marker2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
+shape = SubResource("CircleShape2D_base")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -1)
+shape = SubResource("CircleShape2D_base")
+
+[node name="Sight" type="RayCast2D" parent="."]
+target_position = Vector2(0, 50)
+
+[node name="Fit" type="ShapeCast2D" parent="."]
+shape = SubResource("CircleShape2D_shot")
+target_position = Vector2(0, 50)
+
+[node name="Laser" type="RayCast2D" parent="."]
+enabled = false
+target_position = Vector2(0, 400)
+collision_mask = 17
+collide_with_areas = true
+
+[node name="Warning" type="Line2D" parent="."]
+visible = false
+z_index = 1
+width = 1.0
+default_color = Color(0.9490196, 0.49411765, 0.4509804, 1)
+
+[node name="Beam" type="Line2D" parent="."]
+visible = false
+z_index = 1
+texture_repeat = 2
+width = 8.0
+texture = ExtResource("9_laser")
+texture_mode = 1
+
+[node name="FireTimer" type="Timer" parent="."]
+wait_time = 1.4
+autostart = true
+
+[node name="ShootSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_shoot")
+bus = &"SFX"
+
+[node name="HitSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_hit")
+bus = &"SFX"
+
+[node name="DownSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_down")
+bus = &"SFX"
+
+[node name="WarnSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_warn")
+bus = &"SFX"
+
+[node name="LaserSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_beam")
+bus = &"SFX"

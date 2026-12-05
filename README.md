@@ -14,6 +14,8 @@ controller.
 3. Pick a lesson:
 
 - [01 Input Lab](projects/01-input-lab/README.md)
+- [02 Physics Sandbox](projects/02-physics-sandbox/README.md)
+- [03 Dodge Arena](projects/03-dodge-arena/README.md)
 
 ## How a lesson works
 

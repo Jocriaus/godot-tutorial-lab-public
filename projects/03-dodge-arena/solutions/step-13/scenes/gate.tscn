@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gate.gd" id="1_gate"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_props_day.png" id="2_props"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bar"]
+size = Vector2(40, 5)
+
+[node name="Gate" type="AnimatableBody2D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_gate")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_props")
+region_enabled = true
+region_rect = Rect2(0, 144, 48, 48)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_bar")
+one_way_collision = true
+one_way_collision_direction = Vector2(0, -1)

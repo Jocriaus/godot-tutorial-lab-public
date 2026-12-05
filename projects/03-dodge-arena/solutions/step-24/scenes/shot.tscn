@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/shot.gd" id="1_shot"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/arena_shots.tres" id="3_shots"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_shot"]
+radius = 3.0
+
+[node name="Shot" type="Area2D"]
+collision_layer = 64
+collision_mask = 17
+script = ExtResource("1_shot")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(96, 0, 32, 16)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_shots")
+animation = &"enemy"
+autoplay = "enemy"
+offset = Vector2(0, -10)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_shot")

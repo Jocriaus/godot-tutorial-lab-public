@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/turret.gd" id="1_turret"]
+[ext_resource type="Texture2D" path="res://assets/art/arena_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/arena_turret_red.tres" id="3_red"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_shoot.wav" id="4_shoot"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="5_hurtbox"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_turret_hit.wav" id="6_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_turret_down.wav" id="7_down"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_base"]
+radius = 8.0
+
+[node name="Turret" type="StaticBody2D"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_turret")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 1)
+texture = ExtResource("2_shadows")
+region_enabled = true
+region_rect = Rect2(64, 0, 32, 16)
+
+[node name="Base" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_red")
+animation = &"base"
+offset = Vector2(0, -10)
+
+[node name="Head" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_red")
+animation = &"head"
+frame = 2
+offset = Vector2(0, -10)
+
+[node name="Flash" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("3_red")
+animation = &"flash"
+
+[node name="Muzzle" type="Marker2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
+shape = SubResource("CircleShape2D_base")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("5_hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -1)
+shape = SubResource("CircleShape2D_base")
+
+[node name="FireTimer" type="Timer" parent="."]
+wait_time = 1.4
+autostart = true
+
+[node name="ShootSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_shoot")
+bus = &"SFX"
+
+[node name="HitSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_hit")
+bus = &"SFX"
+
+[node name="DownSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_down")
+bus = &"SFX"

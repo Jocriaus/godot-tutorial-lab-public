@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/target.gd" id="1_target"]
+[ext_resource type="Material" path="res://assets/art/tex_target.tres" id="2_target"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_target_down.wav" id="3_down"]
+
+[sub_resource type="BoxMesh" id="mesh"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+
+[node name="Target" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 15
+script = ExtResource("1_target")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+material_override = ExtResource("2_target")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="DownSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_down")
+bus = &"SFX"
