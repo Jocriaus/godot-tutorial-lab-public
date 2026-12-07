@@ -470,6 +470,9 @@ extends VBoxContainer
 ## A column of menu buttons that the keyboard, a controller and the mouse all
 ## reach. The focused button slides right, the mouse moves the focus, and the
 ## focus wraps from the last button to the first, skipping disabled buttons.
+## While the mouse is in use nothing is picked out for the player: a button
+## lights only when the pointer is on it. The first key or controller press
+## after that picks out the menu's first button.
 
 ## How far the focused button slides right, in pixels.
 const SLIDE := 4.0
@@ -484,6 +487,10 @@ const BACK_SOUND: AudioStream = preload("res://assets/audio/ui_back.wav")
 @onready var _sound := AudioStreamPlayer.new()
 var _focused: Button = null
 var _slides: Dictionary[Button, Tween] = {}
+# True after the mouse was the last thing used, in any menu.
+static var _mouse_in_use := false
+# The menu the player is in: the one that last took the focus.
+static var _current: MenuButtons = null
 
 
 func _ready() -> void:
@@ -497,13 +504,49 @@ func _ready() -> void:
 	_link_focus()
 
 
-## Focuses the first button that isn't disabled, without the move sound.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		# Every menu hears this: each takes the focus off its own buttons.
+		_mouse_in_use = true
+		_drop_focus((event as InputEventMouse).global_position)
+		return
+	# Only the menu the player is in answers the keyboard or a controller,
+	# so the flag the menus share changes once.
+	if _current != self or not _mouse_in_use:
+		return
+	var stick := event as InputEventJoypadMotion
+	if not (event is InputEventKey or event is InputEventJoypadButton
+			or (stick != null and absf(stick.axis_value) > 0.5)):
+		return
+	_mouse_in_use = false
+	# Back on the keyboard or a controller with nothing picked out: this
+	# press picks out the first button and does nothing else.
+	if is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null and event.is_pressed():
+		focus_first()
+		get_viewport().set_input_as_handled()
+
+
+## Makes this the menu the player is in, and focuses its first button that
+## isn't disabled, without the move sound. While the mouse is in use it
+## focuses nothing.
 func focus_first() -> void:
+	_current = self
 	_focused = null
+	if _mouse_in_use:
+		_drop_focus(get_global_mouse_position())
+		return
 	for button in _buttons():
 		if not button.disabled:
 			button.grab_focus()
 			return
+
+
+# Takes the focus off this menu's buttons, unless the pointer, which is at
+# `pointer`, is on one.
+func _drop_focus(pointer: Vector2) -> void:
+	for button in _buttons():
+		if button.has_focus() and not button.get_global_rect().has_point(pointer):
+			button.release_focus()
 
 
 ## Enables or disables a button, and adds it to or takes it out of the focus
@@ -538,6 +581,7 @@ func _link_focus() -> void:
 
 
 func _on_focus_entered(button: Button) -> void:
+	_current = self
 	if _focused != null and _focused != button:
 		_play(MOVE_SOUND)
 	_focused = button
@@ -605,7 +649,10 @@ func _on_quit_pressed() -> void:
 `ui_down` (the arrows, the d-pad and the left stick) move it to the button
 named in `focus_neighbor_top` or `focus_neighbor_bottom`, and `ui_accept`
 presses it, so the keyboard and a controller share one highlight; pointing
-the mouse at a button gives it the focus too. Godot 4.7.2 still lets a
+the mouse at a button gives it the focus too. A player using the mouse
+doesn't want a button picked out for them, so `_input()` takes the focus
+away whenever the mouse moves off the buttons, and the next key or
+controller press picks out the first button again without pressing it. Godot 4.7.2 still lets a
 disabled button take the focus, so `_link_focus` sets its **Focus Mode** to
 None and links the enabled buttons around it, wrapping at the ends. The
 VBoxContainer decides where each button sits, so moving a button's position
@@ -629,8 +676,10 @@ yellow and nudged right.
   opens. Close the window; step 6 adds a way back.
 - **Controller:** the d-pad and the left stick move the highlight the same
   way, and **A** presses the button.
-- **Mouse:** point at **Quit**: it takes the highlight. Click it and the game
-  closes.
+- **Mouse:** move the mouse: the highlight leaves New Game, and no button
+  is framed. Press **Down**: New Game is framed again, and that press does
+  nothing else. Point at **Quit**: it takes the highlight. Click it and the
+  game closes.
 
 ![The title screen: the Input Lab logo above New Game, framed in yellow and nudged right, then Continue and Options in grey and Quit](../../docs/img/01/step-05-game.png)
 
@@ -987,6 +1036,9 @@ extends VBoxContainer
 ## focused slider lights its grabber instead), the mouse moves the focus, and
 ## the focus wraps from the last item to the first, skipping disabled buttons.
 ## Other children, such as labels, are left alone.
+## While the mouse is in use nothing is picked out for the player: an item
+## lights only when the pointer is on it. The first key or controller press
+## after that picks out the menu's first item.
 
 ## How far the focused button slides right, in pixels.
 const SLIDE := 4.0
@@ -1001,6 +1053,10 @@ const BACK_SOUND: AudioStream = preload("res://assets/audio/ui_back.wav")
 @onready var _sound := AudioStreamPlayer.new()
 var _focused: Control = null
 var _slides: Dictionary[Control, Tween] = {}
+# True after the mouse was the last thing used, in any menu.
+static var _mouse_in_use := false
+# The menu the player is in: the one that last took the focus.
+static var _current: MenuButtons = null
 
 
 func _ready() -> void:
@@ -1016,13 +1072,49 @@ func _ready() -> void:
 	_link_focus()
 
 
-## Focuses the first item that isn't disabled, without the move sound.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		# Every menu hears this: each takes the focus off its own items.
+		_mouse_in_use = true
+		_drop_focus((event as InputEventMouse).global_position)
+		return
+	# Only the menu the player is in answers the keyboard or a controller,
+	# so the flag the menus share changes once.
+	if _current != self or not _mouse_in_use:
+		return
+	var stick := event as InputEventJoypadMotion
+	if not (event is InputEventKey or event is InputEventJoypadButton
+			or (stick != null and absf(stick.axis_value) > 0.5)):
+		return
+	_mouse_in_use = false
+	# Back on the keyboard or a controller with nothing picked out: this
+	# press picks out the first item and does nothing else.
+	if is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null and event.is_pressed():
+		focus_first()
+		get_viewport().set_input_as_handled()
+
+
+## Makes this the menu the player is in, and focuses its first item that
+## isn't disabled, without the move sound. While the mouse is in use it
+## focuses nothing.
 func focus_first() -> void:
+	_current = self
 	_focused = null
+	if _mouse_in_use:
+		_drop_focus(get_global_mouse_position())
+		return
 	for item in _items():
 		if not _is_disabled(item):
 			item.grab_focus()
 			return
+
+
+# Takes the focus off this menu's items, unless the pointer, which is at
+# `pointer`, is on one.
+func _drop_focus(pointer: Vector2) -> void:
+	for item in _items():
+		if item.has_focus() and not item.get_global_rect().has_point(pointer):
+			item.release_focus()
 
 
 ## Enables or disables a button, and adds it to or takes it out of the focus
@@ -1062,6 +1154,7 @@ func _link_focus() -> void:
 
 
 func _on_focus_entered(item: Control) -> void:
+	_current = self
 	if _focused != null and _focused != item:
 		_play(MOVE_SOUND)
 	_focused = item
@@ -4906,14 +4999,14 @@ window early. The same tests also run from a command line:
 `godot --headless --path <your project folder> --script
 res://tests/run_tests.gd`.
 
-**Screenshot:** ![The test screen after the run: "84 passed, 0 failed, 0 pending" at the top, then a list of green PASS lines ending with test_s15_reset_to_defaults and test_s17_windows_export_preset, a scroll bar on the right, and "Up and Down: scroll    Escape or B: quit" at the bottom](../../docs/img/01/step-18-game.png)
+**Screenshot:** ![The test screen after the run: "85 passed, 0 failed, 0 pending" at the top, then a list of green PASS lines ending with test_s15_reset_to_defaults and test_s17_windows_export_preset, a scroll bar on the right, and "Up and Down: scroll    Escape or B: quit" at the bottom](../../docs/img/01/step-18-game.png)
 
 **Checkpoint:** with `run_tests.tscn` open, press **F6** (Run Current
 Scene).
 
 - The top line counts the seconds, "Running the tests... 12 s", and PASS
   lines appear one after another for about half a minute.
-- At the end the top line reads **84 passed, 0 failed, 0 pending**, and
+- At the end the top line reads **85 passed, 0 failed, 0 pending**, and
   every line is a green PASS.
 - Press **Up** and **Down**, or the D-pad or the stick, to scroll the list.
   Press **Escape**, or **B** on a controller, to close the window.

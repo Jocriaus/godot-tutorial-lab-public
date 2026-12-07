@@ -483,8 +483,49 @@ func test_s05_mouse_moves_focus() -> Variant:
 	get_viewport().push_input(motion, true)
 	await get_tree().process_frame
 	var err := _expect_focus(quit_button, "after pointing the mouse at Quit")
+	await _back_to_keys()
 	_close(title)
 	return err
+
+
+# While the mouse is in use the menu picks nothing out; the first key press
+# after that picks out the first button, and does not press it.
+func test_s05_mouse_leaves_the_menu_unfocused() -> Variant:
+	if not ResourceLoader.exists(TITLE_SCENE):
+		return "%s is missing" % TITLE_SCENE
+	var title := await _open_title()
+	var new_game := title.get_node("Menu/NewGame") as Button
+	var at_start := new_game.has_focus()
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(2, 2)
+	motion.global_position = Vector2(2, 2)
+	get_viewport().push_input(motion, true)
+	await get_tree().process_frame
+	var with_mouse := get_viewport().gui_get_focus_owner()
+	await _back_to_keys()
+	var with_keys := new_game.has_focus()
+	var still_title := is_instance_valid(title) and title.is_inside_tree()
+	_close(title)
+	if not at_start:
+		return "before any input, New Game should have the focus"
+	if with_mouse != null:
+		return "after the mouse moved, %s still has the focus; nothing should" % with_mouse.name
+	if not with_keys or not still_title:
+		return "the first key press after the mouse must focus New Game and press nothing"
+	return ""
+
+
+# A key press and release, which tells the menus the mouse is no longer in
+# use. The menus share that knowledge, so a test that moves the mouse ends
+# with this.
+func _back_to_keys() -> void:
+	for pressed: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_DOWN
+		key.keycode = KEY_DOWN
+		key.pressed = pressed
+		get_viewport().push_input(key, true)
+		await get_tree().process_frame
 
 
 # Step 8 puts the slot picker between New Game and the world.

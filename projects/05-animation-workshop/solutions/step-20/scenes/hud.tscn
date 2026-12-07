@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="3_icons"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coin"]
+atlas = ExtResource("3_icons")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_clock"]
+atlas = ExtResource("3_icons")
+region = Rect2(32, 0, 16, 16)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Strip" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="CoinIcon" type="TextureRect" parent="Strip"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 20.0
+offset_bottom = 18.0
+texture = SubResource("AtlasTexture_coin")
+
+[node name="Coins" type="Label" parent="Strip"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 3.0
+offset_right = 80.0
+offset_bottom = 17.0
+text = "0/24"
+
+[node name="ClockIcon" type="TextureRect" parent="Strip"]
+layout_mode = 0
+offset_left = 254.0
+offset_top = 2.0
+offset_right = 270.0
+offset_bottom = 18.0
+texture = SubResource("AtlasTexture_clock")
+
+[node name="Time" type="Label" parent="Strip"]
+layout_mode = 0
+offset_left = 274.0
+offset_top = 3.0
+offset_right = 316.0
+offset_bottom = 17.0
+text = "0:00"

@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/runner.gd" id="1_runner"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="2_1ty2h"]
+[ext_resource type="Texture2D" path="res://assets/art/char_runner_p1_0bas_body_v01.png" id="3_psb0v"]
+[ext_resource type="Texture2D" path="res://assets/art/char_runner_p1_1out_wear_v01.png" id="4_fleup"]
+[ext_resource type="Texture2D" path="res://assets/art/char_runner_p1_4har_hair_v01.png" id="5_kvgrs"]
+[ext_resource type="Texture2D" path="res://assets/art/char_runner_p1_5hat_pcap_v01.png" id="6_kipg6"]
+[ext_resource type="AnimationLibrary" path="res://scenes/runner_animations.tres" id="7_6pma3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_runner"]
+size = Vector2(8, 22)
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1ty2h"]
+animation = &"fall"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_psb0v"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fleup"]
+animation = &"jump"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kvgrs"]
+animation = &"land"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kipg6"]
+animation = &"push"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6pma3"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_t7yc6"]
+animation = &"run_to_walk"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8tiqd"]
+animation = &"walk"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w3jpt"]
+animation = &"walk_to_run"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_6744h"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_qsegn"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_duug7"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_seeiu"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_yj2fr"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wcd6e"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_qx2gs"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_uqwss"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_vqjn7"]
+states/Start/position = Vector2(0, 100)
+states/End/position = Vector2(790, 100)
+states/fall/node = SubResource("AnimationNodeAnimation_1ty2h")
+states/fall/position = Vector2(470, 300)
+states/idle/node = SubResource("AnimationNodeAnimation_psb0v")
+states/idle/position = Vector2(150, 100)
+states/jump/node = SubResource("AnimationNodeAnimation_fleup")
+states/jump/position = Vector2(310, 300)
+states/land/node = SubResource("AnimationNodeAnimation_kvgrs")
+states/land/position = Vector2(630, 300)
+states/push/node = SubResource("AnimationNodeAnimation_kipg6")
+states/push/position = Vector2(150, 300)
+states/run/node = SubResource("AnimationNodeAnimation_6pma3")
+states/run/position = Vector2(630, 100)
+states/run_to_walk/node = SubResource("AnimationNodeAnimation_t7yc6")
+states/run_to_walk/position = Vector2(470, 200)
+states/walk/node = SubResource("AnimationNodeAnimation_8tiqd")
+states/walk/position = Vector2(310, 100)
+states/walk_to_run/node = SubResource("AnimationNodeAnimation_w3jpt")
+states/walk_to_run/position = Vector2(470, 0)
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_6744h"), "idle", "walk", SubResource("AnimationNodeStateMachineTransition_qsegn"), "walk", "idle", SubResource("AnimationNodeStateMachineTransition_duug7"), "walk", "walk_to_run", SubResource("AnimationNodeStateMachineTransition_seeiu"), "run", "run_to_walk", SubResource("AnimationNodeStateMachineTransition_yj2fr"), "walk_to_run", "run", SubResource("AnimationNodeStateMachineTransition_wcd6e"), "run_to_walk", "walk", SubResource("AnimationNodeStateMachineTransition_qx2gs"), "land", "idle", SubResource("AnimationNodeStateMachineTransition_uqwss")]
+
+[node name="Runner" type="CharacterBody2D" unique_id=1265217440 groups=["runner"]]
+script = ExtResource("1_runner")
+
+[node name="Doll" type="Node2D" parent="." unique_id=854416491]
+script = ExtResource("2_1ty2h")
+
+[node name="Body" type="Sprite2D" parent="Doll" unique_id=1441730151]
+texture = ExtResource("3_psb0v")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Wear" type="Sprite2D" parent="Doll" unique_id=722387500]
+texture = ExtResource("4_fleup")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Hair" type="Sprite2D" parent="Doll" unique_id=1650953295]
+texture = ExtResource("5_kvgrs")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Cap" type="Sprite2D" parent="Doll" unique_id=88873184]
+texture = ExtResource("6_kipg6")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=718128034]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_runner")
+
+[node name="Steps" type="AudioStreamPlayer" parent="." unique_id=1939769819]
+bus = &"SFX"
+
+[node name="Animator" type="AnimationPlayer" parent="." unique_id=852007525]
+libraries/ = ExtResource("7_6pma3")
+
+[node name="Tree" type="AnimationTree" parent="." unique_id=114016419]
+callback_mode_process = 0
+tree_root = SubResource("AnimationNodeStateMachine_vqjn7")
+anim_player = NodePath("../Animator")

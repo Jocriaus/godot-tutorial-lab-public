@@ -214,7 +214,6 @@ player can bind them again.
    | `move_down` | S, Down | Left stick down (Joypad Axis 1, +), D-pad Down |
    | `zap` | J | X, the left face button (Joypad Button 2) |
    | `next_target` | K | Right shoulder (Joypad Button 10) |
-
    | `pause` | Escape | Start (Joypad Button 6) |
 
 2. Set **Deadzone** to `0.25` on the four move actions. Leave the other

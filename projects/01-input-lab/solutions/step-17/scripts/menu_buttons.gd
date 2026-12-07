@@ -6,6 +6,9 @@ extends VBoxContainer
 ## focused slider lights its grabber instead), the mouse moves the focus, and
 ## the focus wraps from the last item to the first, skipping disabled buttons.
 ## Other children, such as labels, are left alone.
+## While the mouse is in use nothing is picked out for the player: an item
+## lights only when the pointer is on it. The first key or controller press
+## after that picks out the menu's first item.
 
 ## How far the focused button slides right, in pixels.
 const SLIDE := 4.0
@@ -20,6 +23,10 @@ const BACK_SOUND: AudioStream = preload("res://assets/audio/ui_back.wav")
 @onready var _sound := AudioStreamPlayer.new()
 var _focused: Control = null
 var _slides: Dictionary[Control, Tween] = {}
+# True after the mouse was the last thing used, in any menu.
+static var _mouse_in_use := false
+# The menu the player is in: the one that last took the focus.
+static var _current: MenuButtons = null
 
 
 func _ready() -> void:
@@ -35,13 +42,49 @@ func _ready() -> void:
 	_link_focus()
 
 
-## Focuses the first item that isn't disabled, without the move sound.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		# Every menu hears this: each takes the focus off its own items.
+		_mouse_in_use = true
+		_drop_focus((event as InputEventMouse).global_position)
+		return
+	# Only the menu the player is in answers the keyboard or a controller,
+	# so the flag the menus share changes once.
+	if _current != self or not _mouse_in_use:
+		return
+	var stick := event as InputEventJoypadMotion
+	if not (event is InputEventKey or event is InputEventJoypadButton
+			or (stick != null and absf(stick.axis_value) > 0.5)):
+		return
+	_mouse_in_use = false
+	# Back on the keyboard or a controller with nothing picked out: this
+	# press picks out the first item and does nothing else.
+	if is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null and event.is_pressed():
+		focus_first()
+		get_viewport().set_input_as_handled()
+
+
+## Makes this the menu the player is in, and focuses its first item that
+## isn't disabled, without the move sound. While the mouse is in use it
+## focuses nothing.
 func focus_first() -> void:
+	_current = self
 	_focused = null
+	if _mouse_in_use:
+		_drop_focus(get_global_mouse_position())
+		return
 	for item in _items():
 		if not _is_disabled(item):
 			item.grab_focus()
 			return
+
+
+# Takes the focus off this menu's items, unless the pointer, which is at
+# `pointer`, is on one.
+func _drop_focus(pointer: Vector2) -> void:
+	for item in _items():
+		if item.has_focus() and not item.get_global_rect().has_point(pointer):
+			item.release_focus()
 
 
 ## Enables or disables a button, and adds it to or takes it out of the focus
@@ -81,6 +124,7 @@ func _link_focus() -> void:
 
 
 func _on_focus_entered(item: Control) -> void:
+	_current = self
 	if _focused != null and _focused != item:
 		_play(MOVE_SOUND)
 	_focused = item

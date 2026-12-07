@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/door.gd" id="1_la1wf"]
+[ext_resource type="Texture2D" path="res://assets/art/workshop_props.png" id="2_18pbm"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_latch.wav" id="3_q5w8r"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_door.wav" id="4_t58dd"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ju5n0"]
+size = Vector2(24, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kgbum"]
+size = Vector2(56, 36)
+
+[sub_resource type="Animation" id="Animation_pg2b6"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_ey00f"]
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.52, 0.6),
+"transitions": PackedFloat32Array(0.3, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(0.2, 1), Vector2(0.3, 1), Vector2(0.25, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.52, 0.6),
+"transitions": PackedFloat32Array(0.3, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(-9.6, 0), Vector2(-8.4, 0), Vector2(-9, 0)]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.3),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_let_through"
+}]
+}
+tracks/3/type = "audio"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sound")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"clips": [{
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("3_q5w8r")
+}, {
+"end_offset": 0.0,
+"start_offset": 0.0,
+"stream": ExtResource("4_t58dd")
+}],
+"times": PackedFloat32Array(0, 0.1)
+}
+tracks/3/use_blend = true
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_4ayau"]
+_data = {
+&"RESET": SubResource("Animation_pg2b6"),
+&"open": SubResource("Animation_ey00f")
+}
+
+[node name="Door" type="StaticBody2D" unique_id=1691609348 groups=["doors"]]
+script = ExtResource("1_la1wf")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1774267873]
+texture = ExtResource("2_18pbm")
+offset = Vector2(0, -20)
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 48)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=278548763]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_ju5n0")
+
+[node name="Reach" type="Area2D" parent="." unique_id=1418106587]
+
+[node name="Shape" type="CollisionShape2D" parent="Reach" unique_id=1250298985]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_kgbum")
+
+[node name="Player" type="AnimationPlayer" parent="." unique_id=539458391]
+libraries/ = SubResource("AnimationLibrary_4ayau")
+
+[node name="Sound" type="AudioStreamPlayer" parent="." unique_id=1350617914]
+bus = &"SFX"

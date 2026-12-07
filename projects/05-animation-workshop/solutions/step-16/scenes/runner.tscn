@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/runner.gd" id="1_runner"]
+[ext_resource type="SpriteFrames" path="res://scenes/runner_body_frames.tres" id="2_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_runner_1out_wear_v01.tres" id="3_wear"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_runner_4har_hair_v01.tres" id="4_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_runner_5hat_pcap_v01.tres" id="5_cap"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_runner"]
+size = Vector2(8, 22)
+
+[node name="Runner" type="CharacterBody2D" groups=["runner"]]
+script = ExtResource("1_runner")
+
+[node name="Doll" type="Node2D" parent="."]
+
+[node name="Body" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("2_body")
+animation = &"idle"
+offset = Vector2(0, -12)
+
+[node name="Wear" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("3_wear")
+animation = &"idle"
+offset = Vector2(0, -12)
+
+[node name="Hair" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("4_hair")
+animation = &"idle"
+offset = Vector2(0, -12)
+
+[node name="Cap" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("5_cap")
+animation = &"idle"
+offset = Vector2(0, -12)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_runner")
+
+[node name="Steps" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"

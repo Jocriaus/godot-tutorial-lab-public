@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bell.gd" id="1_bell"]
+[ext_resource type="SpriteFrames" path="res://assets/art/workshop_bell.tres" id="2_frames"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_bell.wav" id="3_sound"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bell"]
+size = Vector2(24, 28)
+
+[node name="Bell" type="Area2D"]
+script = ExtResource("1_bell")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+process_mode = 3
+sprite_frames = ExtResource("2_frames")
+animation = &"still"
+offset = Vector2(0, -24)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_bell")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("3_sound")
+bus = &"SFX"

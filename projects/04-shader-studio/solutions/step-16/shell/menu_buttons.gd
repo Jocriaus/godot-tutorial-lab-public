@@ -48,7 +48,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
 		# Every menu hears this: each takes the focus off its own items.
 		_mouse_in_use = true
-		_drop_focus()
+		_drop_focus((event as InputEventMouse).global_position)
 		return
 	# Only the menu the player is in answers the keyboard or a controller,
 	# so the flag the menus share changes once.
@@ -73,7 +73,7 @@ func focus_first() -> void:
 	_current = self
 	_focused = null
 	if _mouse_in_use:
-		_drop_focus()
+		_drop_focus(get_global_mouse_position())
 		return
 	for item in _items():
 		if not _is_disabled(item):
@@ -81,10 +81,11 @@ func focus_first() -> void:
 			return
 
 
-# Takes the focus off this menu's items, unless the pointer is on one.
-func _drop_focus() -> void:
+# Takes the focus off this menu's items, unless the pointer, which is at
+# `pointer`, is on one.
+func _drop_focus(pointer: Vector2) -> void:
 	for item in _items():
-		if item.has_focus() and not item.get_global_rect().has_point(get_global_mouse_position()):
+		if item.has_focus() and not item.get_global_rect().has_point(pointer):
 			item.release_focus()
 
 

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/crate.gd" id="1_crate"]
+[ext_resource type="Texture2D" path="res://assets/art/workshop_props.png" id="2_props"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_crate"]
+size = Vector2(20, 20)
+
+[node name="Crate" type="CharacterBody2D" groups=["crates"]]
+script = ExtResource("1_crate")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_props")
+offset = Vector2(0, -20)
+region_enabled = true
+region_rect = Rect2(48, 0, 48, 48)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_crate")
