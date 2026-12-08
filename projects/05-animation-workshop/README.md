@@ -2028,7 +2028,12 @@ animations first.
 4. **The player.** Add an **AnimationPlayer** child of `Runner` named
    `Animator`. In the Animation panel choose **Animation > Manage
    Animations...**, click **Load Library** and pick
-   `scenes/runner_animations.tres`. Its nine animations appear.
+   `scenes/runner_animations.tres`. Its nine animations appear under a
+   row named `runner_animations`, which makes their full names
+   `runner_animations/walk` and so on. The code calls them plain `walk`,
+   so make it the player's main library: double-click
+   `runner_animations`, delete the name, and press **Enter**. The row
+   now reads **[Global]**. Click **OK**.
 5. **Look at walk.** Choose `walk` in the Animation panel: two tracks,
    `Doll:page` and `Doll:cell`, with a key on each frame's start, and a
    Call Method track with `_footstep` at 0 and 0.405, the two contact frames.
