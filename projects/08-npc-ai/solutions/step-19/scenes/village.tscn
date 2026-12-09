@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village.gd" id="1_village"]
+[ext_resource type="PackedScene" path="res://scenes/map.tscn" id="2_map"]
+[ext_resource type="PackedScene" path="res://scenes/messenger.tscn" id="3_messenger"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="4_rig"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_village.wav" id="5_music"]
+[ext_resource type="PackedScene" path="res://shell/pause_menu.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="7_guard"]
+[ext_resource type="Script" path="res://scripts/route_point.gd" id="8_point"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="9_theme"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="10_hint"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="11_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="12_icons"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_lose.wav" id="13_lose"]
+[ext_resource type="PackedScene" path="res://shell/end_screen.tscn" id="14_end"]
+[ext_resource type="Script" path="res://scripts/recipient.gd" id="15_recipient"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_caught.wav" id="16_caught"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_win.wav" id="17_win"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_bell.wav" id="18_bell"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_clock"]
+atlas = ExtResource("12_icons")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sun"]
+atlas = ExtResource("12_icons")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_moon"]
+atlas = ExtResource("12_icons")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_letter"]
+atlas = ExtResource("12_icons")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_letter_done"]
+atlas = ExtResource("12_icons")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_caught"]
+atlas = ExtResource("12_icons")
+region = Rect2(80, 0, 16, 16)
+
+[node name="Village" type="Node3D"]
+script = ExtResource("1_village")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+
+[node name="Messenger" parent="." instance=ExtResource("3_messenger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+
+[node name="Guard" parent="." node_paths=PackedStringArray("route") instance=ExtResource("7_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3.5)
+route = NodePath("../MarketRoute")
+
+[node name="MarketRoute" type="Node3D" parent="."]
+
+[node name="SouthEast" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3.5)
+script = ExtResource("8_point")
+
+[node name="NorthEast" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 0, -7.5)
+script = ExtResource("8_point")
+wait = 2.0
+look_round = true
+
+[node name="NorthWest" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -7.5)
+script = ExtResource("8_point")
+
+[node name="SouthWest" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0, 3.5)
+script = ExtResource("8_point")
+wait = 3.0
+look_round = true
+
+[node name="ManorGuard" parent="." node_paths=PackedStringArray("route") instance=ExtResource("7_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -21)
+route = NodePath("../ManorRoute")
+lantern = true
+
+[node name="ManorRoute" type="Node3D" parent="."]
+
+[node name="WestBack" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.5, 0, -21)
+script = ExtResource("8_point")
+wait = 2.0
+look_round = true
+
+[node name="WestFront" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -14.6)
+script = ExtResource("8_point")
+
+[node name="EastFront" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -14.6)
+script = ExtResource("8_point")
+
+[node name="EastBack" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.5, 0, -21)
+script = ExtResource("8_point")
+wait = 2.0
+look_round = true
+
+[node name="BakerDoor" type="Marker3D" parent="." groups=["recipients"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -4)
+script = ExtResource("15_recipient")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+script = ExtResource("4_rig")
+target = NodePath("../Messenger")
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 14.142, 14.142)
+fov = 40.0
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_music")
+autoplay = true
+bus = &"Music"
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("11_hud")
+letter_icon = SubResource("AtlasTexture_letter")
+letter_done_icon = SubResource("AtlasTexture_letter_done")
+sun_icon = SubResource("AtlasTexture_sun")
+moon_icon = SubResource("AtlasTexture_moon")
+
+[node name="Fade" type="ColorRect" parent="Hud"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Clock" type="PanelContainer" parent="Hud"]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 76.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme = ExtResource("9_theme")
+
+[node name="Row" type="HBoxContainer" parent="Hud/Clock"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Hud/Clock/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_clock")
+
+[node name="Time" type="Label" parent="Hud/Clock/Row"]
+layout_mode = 2
+text = "08:00"
+vertical_alignment = 1
+
+[node name="Sky" type="TextureRect" parent="Hud/Clock/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_sun")
+
+[node name="Status" type="PanelContainer" parent="Hud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -56.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 30.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("9_theme")
+
+[node name="Row" type="HBoxContainer" parent="Hud/Status"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Letter" type="TextureRect" parent="Hud/Status/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_letter")
+
+[node name="Caught" type="TextureRect" parent="Hud/Status/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_caught")
+
+[node name="Catches" type="Label" parent="Hud/Status/Row"]
+layout_mode = 2
+text = "0"
+vertical_alignment = 1
+
+[node name="Prompt" type="PanelContainer" parent="Hud"]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -76.0
+offset_top = -46.0
+offset_right = -6.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("9_theme")
+
+[node name="Deliver" parent="Hud/Prompt" instance=ExtResource("10_hint")]
+visible = false
+layout_mode = 2
+text = "Deliver"
+
+[node name="Hide" parent="Hud/Prompt" instance=ExtResource("10_hint")]
+layout_mode = 2
+text = "Hide"
+
+[node name="ComeOut" parent="Hud/Prompt" instance=ExtResource("10_hint")]
+visible = false
+layout_mode = 2
+text = "Come out"
+
+[node name="Bell" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18_bell")
+bus = &"SFX"
+
+[node name="CaughtSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("16_caught")
+bus = &"SFX"
+
+[node name="LoseSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("13_lose")
+bus = &"SFX"
+
+[node name="WinSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("17_win")
+bus = &"SFX"
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+
+[node name="EndScreen" parent="." instance=ExtResource("14_end")]

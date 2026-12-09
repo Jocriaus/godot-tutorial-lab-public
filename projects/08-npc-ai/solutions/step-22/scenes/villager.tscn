@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/villager.gd" id="1_villager"]
+[ext_resource type="Texture2D" path="res://assets/art/village_shadows.png" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="3_doll"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_0bas_body_v01.tres" id="4_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_apro_v01.tres" id="5_outfit"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_crop_v01.tres" id="6_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/village_emotes.tres" id="7_emotes"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_door.wav" id="8_door"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_5hat_strw_v01.tres" id="9_hat"]
+[ext_resource type="Script" path="res://scripts/bt/bt_selector.gd" id="10_selector"]
+[ext_resource type="Script" path="res://scripts/bt/bt_sequence.gd" id="11_sequence"]
+[ext_resource type="Script" path="res://scripts/villager_brain/chase_nearby.gd" id="12_chase"]
+[ext_resource type="Script" path="res://scripts/villager_brain/step_aside.gd" id="13_aside"]
+[ext_resource type="Script" path="res://scripts/villager_brain/is_activity.gd" id="14_is_activity"]
+[ext_resource type="Script" path="res://scripts/villager_brain/walk_to_place.gd" id="15_walk"]
+[ext_resource type="Script" path="res://scripts/villager_brain/do_activity.gd" id="16_do"]
+[ext_resource type="Script" path="res://scripts/villager_brain/wander.gd" id="17_wander"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 1.4
+
+[node name="Villager" type="CharacterBody3D" groups=["villagers"]]
+collision_layer = 4
+script = ExtResource("1_villager")
+body = ExtResource("4_body")
+outfit = ExtResource("5_outfit")
+hair = ExtResource("6_hair")
+hat = ExtResource("9_hat")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.06, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+pixel_size = 0.05
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 16)
+
+[node name="Doll" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.414, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("3_doll")
+
+[node name="Body" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.0
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("4_body")
+animation = &"idle_down"
+
+[node name="Outfit" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.01
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("5_outfit")
+animation = &"idle_down"
+
+[node name="Hair" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.02
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("6_hair")
+animation = &"idle_down"
+
+[node name="Hat" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.03
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("9_hat")
+animation = &"idle_down"
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 0.5
+path_height_offset = 0.5
+avoidance_enabled = true
+radius = 0.4
+
+[node name="Emote" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+visible = false
+cast_shadow = 0
+pixel_size = 0.003
+billboard = 1
+no_depth_test = true
+fixed_size = true
+texture_filter = 0
+render_priority = 10
+sprite_frames = ExtResource("7_emotes")
+animation = &"question"
+
+[node name="Door" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+stream = ExtResource("8_door")
+bus = &"SFX"
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("10_selector")
+
+[node name="Flee" type="Node" parent="Brain"]
+script = ExtResource("11_sequence")
+
+[node name="ChaseNearby" type="Node" parent="Brain/Flee"]
+script = ExtResource("12_chase")
+
+[node name="StepAside" type="Node" parent="Brain/Flee"]
+script = ExtResource("13_aside")
+
+[node name="FollowSchedule" type="Node" parent="Brain"]
+script = ExtResource("11_sequence")
+
+[node name="IsActivity" type="Node" parent="Brain/FollowSchedule"]
+script = ExtResource("14_is_activity")
+activities = PackedStringArray("work", "chat", "home")
+
+[node name="WalkToPlace" type="Node" parent="Brain/FollowSchedule"]
+script = ExtResource("15_walk")
+
+[node name="DoActivity" type="Node" parent="Brain/FollowSchedule"]
+script = ExtResource("16_do")
+
+[node name="Wander" type="Node" parent="Brain"]
+script = ExtResource("17_wander")

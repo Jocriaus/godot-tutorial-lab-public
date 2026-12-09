@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guard.gd" id="1_guard"]
+[ext_resource type="Texture2D" path="res://assets/art/village_shadows.png" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="3_doll"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_0bas_body_v01.tres" id="4_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_tabd_v01.tres" id="5_tabard"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_5hat_helm_v01.tres" id="6_helmet"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_6tla_sper_v01.tres" id="7_spear"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_7tlb_lant_v01.tres" id="8_lantern"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cone"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[node name="Guard" type="CharacterBody3D"]
+collision_layer = 4
+script = ExtResource("1_guard")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.06, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+pixel_size = 0.05
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 16)
+
+[node name="Doll" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.414, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("3_doll")
+
+[node name="Body" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.0
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("4_body")
+animation = &"idle_down"
+
+[node name="Outfit" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.01
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("5_tabard")
+animation = &"idle_down"
+
+[node name="Hat" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.02
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("6_helmet")
+animation = &"idle_down"
+
+[node name="Spear" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.03
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("7_spear")
+animation = &"idle_down"
+
+[node name="Lantern" type="AnimatedSprite3D" parent="Doll"]
+visible = false
+sorting_offset = 0.04
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("8_lantern")
+animation = &"idle_down"
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+target_desired_distance = 0.5
+path_height_offset = 0.5
+
+[node name="Wait" type="Timer" parent="."]
+one_shot = true
+
+[node name="Sight" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Sight"]
+
+[node name="Ray" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+enabled = false
+
+[node name="Cone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_cone")

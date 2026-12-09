@@ -20,6 +20,7 @@ controller.
 - [05 Animation Workshop](projects/05-animation-workshop/README.md)
 - [06 State Machine Hero](projects/06-state-machine-hero/README.md)
 - [07 Signals and Event Bus](projects/07-signals-event-bus/README.md)
+- [08 NPC AI](projects/08-npc-ai/README.md)
 
 ## How a lesson works
 

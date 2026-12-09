@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village.gd" id="1_village"]
+[ext_resource type="PackedScene" path="res://scenes/map.tscn" id="2_map"]
+[ext_resource type="PackedScene" path="res://scenes/messenger.tscn" id="3_messenger"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="4_rig"]
+
+[node name="Village" type="Node3D"]
+script = ExtResource("1_village")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+
+[node name="Messenger" parent="." instance=ExtResource("3_messenger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+script = ExtResource("4_rig")
+target = NodePath("../Messenger")
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 14.142, 14.142)
+fov = 40.0

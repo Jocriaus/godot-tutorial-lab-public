@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="1_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/map.tscn" id="2_map"]
+
+[node name="Backdrop" type="Node3D"]
+script = ExtResource("1_backdrop")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+
+[node name="Pivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="Camera" type="Camera3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 0.848048, 0.529919, 0, -0.529919, 0.848048, 0, 12, 20)
+fov = 40.0

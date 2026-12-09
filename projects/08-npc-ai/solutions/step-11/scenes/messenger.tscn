@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/messenger.gd" id="1_messenger"]
+[ext_resource type="Texture2D" path="res://assets/art/village_shadows.png" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="3_doll"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_0bas_body_v02.tres" id="4_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_tunc_v01.tres" id="5_tunic"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_2clo_stch_v01.tres" id="6_satchel"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_crop_v01.tres" id="7_hair"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.3
+height = 1.4
+
+[node name="Messenger" type="CharacterBody3D"]
+collision_layer = 2
+script = ExtResource("1_messenger")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.06, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+pixel_size = 0.05
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 16)
+
+[node name="Doll" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.414, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("3_doll")
+
+[node name="Body" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.0
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("4_body")
+animation = &"idle_down"
+
+[node name="Outfit" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.01
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("5_tunic")
+animation = &"idle_down"
+
+[node name="Satchel" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.02
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("6_satchel")
+animation = &"idle_down"
+
+[node name="Hair" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.03
+cast_shadow = 0
+offset = Vector2(0, 12)
+pixel_size = 0.05
+billboard = 2
+shaded = true
+texture_filter = 0
+sprite_frames = ExtResource("7_hair")
+animation = &"idle_down"

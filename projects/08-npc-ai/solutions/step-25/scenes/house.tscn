@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/tex_plaster.png" id="1_plaster"]
+[ext_resource type="Material" path="res://assets/art/tex_thatch.tres" id="2_thatch"]
+[ext_resource type="Material" path="res://assets/art/tex_door.tres" id="3_door"]
+[ext_resource type="Material" path="res://assets/art/tex_window.tres" id="4_window"]
+[ext_resource type="Material" path="res://assets/art/tex_window_lit.tres" id="5_window_lit"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_walls"]
+size = Vector3(6, 3, 5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plaster"]
+albedo_texture = ExtResource("1_plaster")
+roughness = 0.95
+uv1_offset = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+texture_filter = 0
+
+[sub_resource type="PrismMesh" id="PrismMesh_roof"]
+size = Vector3(5.6, 1.8, 6.6)
+
+[sub_resource type="QuadMesh" id="QuadMesh_door"]
+size = Vector2(1, 2)
+
+[sub_resource type="QuadMesh" id="QuadMesh_window"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_walls"]
+size = Vector3(6, 3, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pool"]
+size = Vector3(6, 3, 3)
+
+[node name="House" type="StaticBody3D"]
+
+[node name="Walls" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_walls")
+material_override = SubResource("StandardMaterial3D_plaster")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 3.9, 0)
+mesh = SubResource("PrismMesh_roof")
+material_override = ExtResource("2_thatch")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.51)
+mesh = SubResource("QuadMesh_door")
+material_override = ExtResource("3_door")
+
+[node name="WindowLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.6, 2.51)
+mesh = SubResource("QuadMesh_window")
+material_override = ExtResource("4_window")
+
+[node name="WindowRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.6, 2.51)
+mesh = SubResource("QuadMesh_window")
+material_override = ExtResource("4_window")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_walls")
+
+[node name="Lit" type="Area3D" parent="." groups=["night_lights"]]
+visible = false
+collision_layer = 0
+collision_mask = 2
+
+[node name="WindowLeft" type="MeshInstance3D" parent="Lit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.6, 2.52)
+mesh = SubResource("QuadMesh_window")
+material_override = ExtResource("5_window_lit")
+
+[node name="WindowRight" type="MeshInstance3D" parent="Lit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.6, 2.52)
+mesh = SubResource("QuadMesh_window")
+material_override = ExtResource("5_window_lit")
+
+[node name="Light" type="AreaLight3D" parent="Lit"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.6, 2.6)
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 3.0
+area_size = Vector2(4.6, 1)
+
+[node name="Pool" type="CollisionShape3D" parent="Lit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+shape = SubResource("BoxShape3D_pool")

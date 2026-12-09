@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/art/tex_planks.tres" id="1_planks"]
+[ext_resource type="Material" path="res://assets/art/tex_awning.tres" id="2_awning"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_counter"]
+size = Vector3(2.4, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_post"]
+size = Vector3(0.12, 2.2, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_awning"]
+size = Vector3(2.6, 0.05, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_counter"]
+size = Vector3(2.4, 1, 1)
+
+[node name="Stall" type="StaticBody3D"]
+
+[node name="Counter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BoxMesh_counter")
+material_override = ExtResource("1_planks")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 1.1, -0.44)
+mesh = SubResource("BoxMesh_post")
+material_override = ExtResource("1_planks")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 1.1, -0.44)
+mesh = SubResource("BoxMesh_post")
+material_override = ExtResource("1_planks")
+
+[node name="Awning" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 2.05, 0.15)
+mesh = SubResource("BoxMesh_awning")
+material_override = ExtResource("2_awning")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_counter")

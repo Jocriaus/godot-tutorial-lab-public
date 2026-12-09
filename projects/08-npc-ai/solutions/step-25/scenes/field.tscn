@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/art/tex_field.tres" id="1_field"]
+[ext_resource type="Material" path="res://assets/art/tex_planks.tres" id="2_planks"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_crops"]
+size = Vector3(10, 0.04, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_long"]
+size = Vector3(10, 0.12, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_short"]
+size = Vector3(0.08, 0.12, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_long"]
+size = Vector3(10, 1, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_short"]
+size = Vector3(0.1, 1, 5)
+
+[node name="Field" type="StaticBody3D"]
+
+[node name="Crops" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_crops")
+material_override = ExtResource("1_field")
+
+[node name="RailNorthLow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -3.5)
+mesh = SubResource("BoxMesh_rail_long")
+material_override = ExtResource("2_planks")
+
+[node name="RailNorthHigh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, -3.5)
+mesh = SubResource("BoxMesh_rail_long")
+material_override = ExtResource("2_planks")
+
+[node name="RailEastLow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.4, -1)
+mesh = SubResource("BoxMesh_rail_short")
+material_override = ExtResource("2_planks")
+
+[node name="RailEastHigh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.85, -1)
+mesh = SubResource("BoxMesh_rail_short")
+material_override = ExtResource("2_planks")
+
+[node name="FenceNorth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -3.5)
+shape = SubResource("BoxShape3D_long")
+
+[node name="FenceEast" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, -1)
+shape = SubResource("BoxShape3D_short")

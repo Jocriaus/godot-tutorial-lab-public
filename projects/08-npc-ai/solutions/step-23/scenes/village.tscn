@@ -1,0 +1,524 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village.gd" id="1_village"]
+[ext_resource type="PackedScene" path="res://scenes/map.tscn" id="2_map"]
+[ext_resource type="PackedScene" path="res://scenes/messenger.tscn" id="3_messenger"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="4_rig"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_village.wav" id="5_music"]
+[ext_resource type="PackedScene" path="res://shell/pause_menu.tscn" id="6_pause"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="7_guard"]
+[ext_resource type="Script" path="res://scripts/route_point.gd" id="8_point"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="9_theme"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="10_hint"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="11_hud"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="12_icons"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_lose.wav" id="13_lose"]
+[ext_resource type="PackedScene" path="res://shell/end_screen.tscn" id="14_end"]
+[ext_resource type="Script" path="res://scripts/recipient.gd" id="15_recipient"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_caught.wav" id="16_caught"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_win.wav" id="17_win"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_bell.wav" id="18_bell"]
+[ext_resource type="PackedScene" path="res://scenes/villager.tscn" id="19_villager"]
+[ext_resource type="Script" path="res://scripts/schedule.gd" id="20_schedule"]
+[ext_resource type="Script" path="res://scripts/schedule_entry.gd" id="21_entry"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_0bas_body_v01.tres" id="22_body_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_apro_v01.tres" id="23_apro_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_crop_v01.tres" id="24_crop_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_0bas_body_v02.tres" id="25_body_v02"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_smck_v01.tres" id="26_smck_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_crop_v02.tres" id="27_crop_v02"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_5hat_strw_v01.tres" id="28_strw_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_0bas_body_v03.tres" id="29_body_v03"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_drss_v01.tres" id="30_drss_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_bunn_v01.tres" id="31_bunn_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_5hat_kerc_v01.tres" id="32_kerc_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_apro_v02.tres" id="33_apro_v02"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_tail_v01.tres" id="34_tail_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_5hat_kerc_v02.tres" id="35_kerc_v02"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_drss_v02.tres" id="36_drss_v02"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_long_v01.tres" id="37_long_v01"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_smck_v02.tres" id="38_smck_v02"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_crop_v03.tres" id="39_crop_v03"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_smck_v03.tres" id="40_smck_v03"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_long_v02.tres" id="41_long_v02"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_1out_drss_v03.tres" id="42_drss_v03"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_folk_4har_bunn_v02.tres" id="43_bunn_v02"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_clock"]
+atlas = ExtResource("12_icons")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sun"]
+atlas = ExtResource("12_icons")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_moon"]
+atlas = ExtResource("12_icons")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_letter"]
+atlas = ExtResource("12_icons")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_letter_done"]
+atlas = ExtResource("12_icons")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_caught"]
+atlas = ExtResource("12_icons")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="Resource" id="Resource_baker_1"]
+script = ExtResource("21_entry")
+hour = 7.0
+place = &"BakerStall"
+
+[sub_resource type="Resource" id="Resource_baker_2"]
+script = ExtResource("21_entry")
+hour = 15.0
+place = &"BakerHome"
+activity = "home"
+
+[sub_resource type="Resource" id="Resource_baker"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_baker_1"), SubResource("Resource_baker_2")])
+
+[sub_resource type="Resource" id="Resource_miller_1"]
+script = ExtResource("21_entry")
+hour = 7.0
+place = &"Mill"
+
+[sub_resource type="Resource" id="Resource_miller_2"]
+script = ExtResource("21_entry")
+hour = 12.0
+place = &"InnYard"
+activity = "chat"
+
+[sub_resource type="Resource" id="Resource_miller_3"]
+script = ExtResource("21_entry")
+hour = 13.0
+place = &"Mill"
+
+[sub_resource type="Resource" id="Resource_miller_4"]
+script = ExtResource("21_entry")
+hour = 18.0
+place = &"MillerHome"
+activity = "home"
+
+[sub_resource type="Resource" id="Resource_miller"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_miller_1"), SubResource("Resource_miller_2"), SubResource("Resource_miller_3"), SubResource("Resource_miller_4")])
+
+[sub_resource type="Resource" id="Resource_housekeeper_1"]
+script = ExtResource("21_entry")
+place = &"Well"
+activity = "chat"
+
+[sub_resource type="Resource" id="Resource_housekeeper_2"]
+script = ExtResource("21_entry")
+hour = 11.0
+place = &"FruitFront"
+activity = "chat"
+
+[sub_resource type="Resource" id="Resource_housekeeper_3"]
+script = ExtResource("21_entry")
+hour = 14.0
+place = &"BakerFront"
+activity = "chat"
+
+[sub_resource type="Resource" id="Resource_housekeeper_4"]
+script = ExtResource("21_entry")
+hour = 18.0
+place = &"ManorKitchen"
+
+[sub_resource type="Resource" id="Resource_housekeeper"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_housekeeper_1"), SubResource("Resource_housekeeper_2"), SubResource("Resource_housekeeper_3"), SubResource("Resource_housekeeper_4")])
+
+[sub_resource type="Resource" id="Resource_fruit_seller_1"]
+script = ExtResource("21_entry")
+hour = 7.0
+place = &"FruitStall"
+
+[sub_resource type="Resource" id="Resource_fruit_seller_2"]
+script = ExtResource("21_entry")
+hour = 19.0
+place = &"EastHome"
+activity = "home"
+
+[sub_resource type="Resource" id="Resource_fruit_seller"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_fruit_seller_1"), SubResource("Resource_fruit_seller_2")])
+
+[sub_resource type="Resource" id="Resource_cloth_seller_1"]
+script = ExtResource("21_entry")
+place = &"ClothStall"
+
+[sub_resource type="Resource" id="Resource_cloth_seller_2"]
+script = ExtResource("21_entry")
+hour = 17.0
+place = &"Well"
+activity = "chat"
+
+[sub_resource type="Resource" id="Resource_cloth_seller_3"]
+script = ExtResource("21_entry")
+hour = 20.0
+place = &"WestHome"
+activity = "home"
+
+[sub_resource type="Resource" id="Resource_cloth_seller"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_cloth_seller_1"), SubResource("Resource_cloth_seller_2"), SubResource("Resource_cloth_seller_3")])
+
+[sub_resource type="Resource" id="Resource_farmer_1"]
+script = ExtResource("21_entry")
+hour = 6.0
+place = &"Field"
+
+[sub_resource type="Resource" id="Resource_farmer_2"]
+script = ExtResource("21_entry")
+hour = 12.0
+place = &"InnBench"
+activity = "chat"
+
+[sub_resource type="Resource" id="Resource_farmer_3"]
+script = ExtResource("21_entry")
+hour = 13.0
+place = &"Field"
+
+[sub_resource type="Resource" id="Resource_farmer_4"]
+script = ExtResource("21_entry")
+hour = 19.0
+place = &"FieldHome"
+activity = "home"
+
+[sub_resource type="Resource" id="Resource_farmer"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_farmer_1"), SubResource("Resource_farmer_2"), SubResource("Resource_farmer_3"), SubResource("Resource_farmer_4")])
+
+[sub_resource type="Resource" id="Resource_farmhand_1"]
+script = ExtResource("21_entry")
+hour = 7.0
+place = &"Barn"
+
+[sub_resource type="Resource" id="Resource_farmhand_2"]
+script = ExtResource("21_entry")
+hour = 16.0
+place = &"Field"
+
+[sub_resource type="Resource" id="Resource_farmhand_3"]
+script = ExtResource("21_entry")
+hour = 21.0
+place = &"InnYard"
+activity = "chat"
+
+[sub_resource type="Resource" id="Resource_farmhand_4"]
+script = ExtResource("21_entry")
+hour = 23.0
+place = &"FieldHome"
+activity = "home"
+
+[sub_resource type="Resource" id="Resource_farmhand"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_farmhand_1"), SubResource("Resource_farmhand_2"), SubResource("Resource_farmhand_3"), SubResource("Resource_farmhand_4")])
+
+[sub_resource type="Resource" id="Resource_innkeeper_1"]
+script = ExtResource("21_entry")
+hour = 7.0
+place = &"InnDoor"
+
+[sub_resource type="Resource" id="Resource_innkeeper_2"]
+script = ExtResource("21_entry")
+hour = 22.0
+place = &"InnDoor"
+activity = "home"
+
+[sub_resource type="Resource" id="Resource_innkeeper_3"]
+script = ExtResource("21_entry")
+hour = 14.0
+place = &"InnYard"
+activity = "wander"
+
+[sub_resource type="Resource" id="Resource_innkeeper_4"]
+script = ExtResource("21_entry")
+hour = 17.0
+place = &"InnDoor"
+
+[sub_resource type="Resource" id="Resource_innkeeper"]
+script = ExtResource("20_schedule")
+entries = Array[ExtResource("21_entry")]([SubResource("Resource_innkeeper_1"), SubResource("Resource_innkeeper_3"), SubResource("Resource_innkeeper_4"), SubResource("Resource_innkeeper_2")])
+
+[node name="Village" type="Node3D"]
+script = ExtResource("1_village")
+
+[node name="Map" parent="." instance=ExtResource("2_map")]
+
+[node name="Messenger" parent="." instance=ExtResource("3_messenger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+
+[node name="Guard" parent="." node_paths=PackedStringArray("route") instance=ExtResource("7_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3.5)
+route = NodePath("../MarketRoute")
+
+[node name="MarketRoute" type="Node3D" parent="."]
+
+[node name="SouthEast" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3.5)
+script = ExtResource("8_point")
+
+[node name="NorthEast" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 0, -7.5)
+script = ExtResource("8_point")
+wait = 2.0
+look_round = true
+
+[node name="NorthWest" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -7.5)
+script = ExtResource("8_point")
+
+[node name="SouthWest" type="Marker3D" parent="MarketRoute"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0, 3.5)
+script = ExtResource("8_point")
+wait = 3.0
+look_round = true
+
+[node name="ManorGuard" parent="." node_paths=PackedStringArray("route") instance=ExtResource("7_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -21)
+route = NodePath("../ManorRoute")
+lantern = true
+
+[node name="ManorRoute" type="Node3D" parent="."]
+
+[node name="WestBack" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.5, 0, -21)
+script = ExtResource("8_point")
+wait = 2.0
+look_round = true
+
+[node name="WestFront" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -14.6)
+script = ExtResource("8_point")
+
+[node name="EastFront" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -14.6)
+script = ExtResource("8_point")
+
+[node name="EastBack" type="Marker3D" parent="ManorRoute"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.5, 0, -21)
+script = ExtResource("8_point")
+wait = 2.0
+look_round = true
+
+[node name="Villagers" type="Node3D" parent="."]
+
+[node name="Baker" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -7.2)
+person = "baker"
+schedule = SubResource("Resource_baker")
+body = ExtResource("22_body_v01")
+outfit = ExtResource("23_apro_v01")
+hair = ExtResource("24_crop_v01")
+hat = null
+
+[node name="Miller" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, -4.5)
+person = "miller"
+schedule = SubResource("Resource_miller")
+body = ExtResource("25_body_v02")
+outfit = ExtResource("26_smck_v01")
+hair = ExtResource("27_crop_v02")
+hat = ExtResource("28_strw_v01")
+
+[node name="Housekeeper" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -2)
+person = "housekeeper"
+schedule = SubResource("Resource_housekeeper")
+body = ExtResource("29_body_v03")
+outfit = ExtResource("30_drss_v01")
+hair = ExtResource("31_bunn_v01")
+hat = ExtResource("32_kerc_v01")
+
+[node name="FruitSeller" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -7.2)
+person = "fruit_seller"
+schedule = SubResource("Resource_fruit_seller")
+body = ExtResource("25_body_v02")
+outfit = ExtResource("33_apro_v02")
+hair = ExtResource("34_tail_v01")
+hat = ExtResource("35_kerc_v02")
+
+[node name="ClothSeller" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 1)
+person = "cloth_seller"
+schedule = SubResource("Resource_cloth_seller")
+body = ExtResource("22_body_v01")
+outfit = ExtResource("36_drss_v02")
+hair = ExtResource("37_long_v01")
+hat = null
+
+[node name="Farmer" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 20.5)
+person = "farmer"
+schedule = SubResource("Resource_farmer")
+body = ExtResource("29_body_v03")
+outfit = ExtResource("38_smck_v02")
+hair = ExtResource("39_crop_v03")
+hat = ExtResource("28_strw_v01")
+
+[node name="Farmhand" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -3)
+person = "farmhand"
+schedule = SubResource("Resource_farmhand")
+body = ExtResource("22_body_v01")
+outfit = ExtResource("40_smck_v03")
+hair = ExtResource("41_long_v02")
+hat = null
+
+[node name="Innkeeper" parent="Villagers" instance=ExtResource("19_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 18)
+person = "innkeeper"
+schedule = SubResource("Resource_innkeeper")
+body = ExtResource("25_body_v02")
+outfit = ExtResource("42_drss_v03")
+hair = ExtResource("43_bunn_v02")
+hat = null
+
+[node name="BakerDoor" type="Marker3D" parent="." groups=["recipients"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -4)
+script = ExtResource("15_recipient")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+script = ExtResource("4_rig")
+target = NodePath("../Messenger")
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 14.142, 14.142)
+fov = 40.0
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_music")
+autoplay = true
+bus = &"Music"
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("11_hud")
+letter_icon = SubResource("AtlasTexture_letter")
+letter_done_icon = SubResource("AtlasTexture_letter_done")
+sun_icon = SubResource("AtlasTexture_sun")
+moon_icon = SubResource("AtlasTexture_moon")
+
+[node name="Fade" type="ColorRect" parent="Hud"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Clock" type="PanelContainer" parent="Hud"]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 76.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme = ExtResource("9_theme")
+
+[node name="Row" type="HBoxContainer" parent="Hud/Clock"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Hud/Clock/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_clock")
+
+[node name="Time" type="Label" parent="Hud/Clock/Row"]
+layout_mode = 2
+text = "08:00"
+vertical_alignment = 1
+
+[node name="Sky" type="TextureRect" parent="Hud/Clock/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_sun")
+
+[node name="Status" type="PanelContainer" parent="Hud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -56.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 30.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("9_theme")
+
+[node name="Row" type="HBoxContainer" parent="Hud/Status"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Letter" type="TextureRect" parent="Hud/Status/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_letter")
+
+[node name="Caught" type="TextureRect" parent="Hud/Status/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_caught")
+
+[node name="Catches" type="Label" parent="Hud/Status/Row"]
+layout_mode = 2
+text = "0"
+vertical_alignment = 1
+
+[node name="Prompt" type="PanelContainer" parent="Hud"]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -76.0
+offset_top = -46.0
+offset_right = -6.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("9_theme")
+
+[node name="Deliver" parent="Hud/Prompt" instance=ExtResource("10_hint")]
+visible = false
+layout_mode = 2
+text = "Deliver"
+
+[node name="Hide" parent="Hud/Prompt" instance=ExtResource("10_hint")]
+layout_mode = 2
+text = "Hide"
+
+[node name="ComeOut" parent="Hud/Prompt" instance=ExtResource("10_hint")]
+visible = false
+layout_mode = 2
+text = "Come out"
+
+[node name="Bell" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18_bell")
+bus = &"SFX"
+
+[node name="CaughtSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("16_caught")
+bus = &"SFX"
+
+[node name="LoseSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("13_lose")
+bus = &"SFX"
+
+[node name="WinSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("17_win")
+bus = &"SFX"
+
+[node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+
+[node name="EndScreen" parent="." instance=ExtResource("14_end")]

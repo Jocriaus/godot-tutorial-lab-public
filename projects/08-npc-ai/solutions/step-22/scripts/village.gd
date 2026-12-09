@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: MIT
+extends Node3D
+## The village: the scene the game plays in. It holds the map, the messenger,
+## the guards and their patrol routes, the camera, the HUD and the menus. The
+## messenger starts at the run's safe spot, and a save records the safe spot
+## nearest to them. While the village plays, the clock runs, the light
+## follows it and a bell rings each hour; at midnight the run is lost. A guard
+## who catches the messenger sends them back to the inn, an hour later.
+## Delivering the letter wins.
+
+## How long the end's jingle plays before the end screen opens, in seconds.
+const END_WAIT := 1.5
+## How long a catch's jingle plays before the screen goes black, in seconds.
+const CATCH_WAIT := 1.0
+
+@onready var _map: Map = $Map
+@onready var _messenger: Messenger = $Messenger
+@onready var _rig: Node3D = $CameraRig
+@onready var _hud: Hud = $Hud
+@onready var _bell: AudioStreamPlayer = $Bell
+@onready var _caught_sound: AudioStreamPlayer = $CaughtSound
+@onready var _lose_sound: AudioStreamPlayer = $LoseSound
+@onready var _win_sound: AudioStreamPlayer = $WinSound
+@onready var _end_screen: EndScreen = $EndScreen
+
+
+func _ready() -> void:
+	Saves.saving.connect(_on_saving)
+	Game.hour_changed.connect(_on_hour_changed)
+	Events.letter_delivered.connect(_on_letter_delivered)
+	for guard: Guard in get_tree().get_nodes_in_group(&"guards"):
+		guard.caught.connect(_on_caught)
+	_messenger.prompt_changed.connect(_hud.show_prompt)
+	_map.show_hour(Game.hour())
+	_hud.show_time(Game.hour())
+	_hud.show_letter(Game.all_delivered())
+	_hud.show_catches(Game.caught())
+	var spot := _find_spot(Game.spot())
+	if spot != null:
+		_messenger.global_position = spot.global_position
+		_rig.global_position = spot.global_position
+	print("NPC AI ready: slot %d, %s, caught %d, %d letters delivered, at the %s" % [
+			Saves.slot, Game.clock_text(Game.hour()), Game.caught(), Game.letters().size(),
+			Game.spot()])
+
+
+# The clock runs while the village does: paused, neither moves.
+func _process(delta: float) -> void:
+	Game.pass_time(delta)
+	_map.show_hour(Game.hour())
+	_hud.show_time(Game.hour())
+
+
+# The safe spot with this name: a Marker3D in the safe_spots group.
+func _find_spot(spot_name: StringName) -> Node3D:
+	for spot: Node3D in get_tree().get_nodes_in_group(&"safe_spots"):
+		if spot.name == spot_name:
+			return spot
+	return null
+
+
+# Just before a save: the safe spot nearest the messenger is where Continue
+# will put them.
+func _on_saving() -> void:
+	var nearest: Node3D = null
+	var best := INF
+	for spot: Node3D in get_tree().get_nodes_in_group(&"safe_spots"):
+		var distance := spot.global_position.distance_to(_messenger.global_position)
+		if distance < best:
+			best = distance
+			nearest = spot
+	if nearest != null:
+		Game.set_spot(nearest.name)
+
+
+# The bell rings the hour. Midnight, with the letter still in the satchel,
+# loses the run.
+func _on_hour_changed(hour: int) -> void:
+	if hour >= Game.MIDNIGHT:
+		_end_run(_lose_sound, "Midnight", "The surprise is spoiled.")
+	else:
+		_bell.play()
+
+
+# The messenger handed over a letter. With every letter delivered, the run is
+# won.
+func _on_letter_delivered(person: String) -> void:
+	Game.deliver(person)
+	_hud.show_letter(Game.all_delivered())
+	if Game.all_delivered():
+		_end_run(_win_sound, "Delivered", "The baker has the invitation, and the surprise is safe.")
+
+
+# Ends the run: everything stops, a jingle plays, then the end screen, which
+# leads back to the title.
+func _end_run(jingle: AudioStreamPlayer, heading: String, message: String) -> void:
+	# Paused, the guards, the messenger, the clock and the music all stand
+	# still, and the pause menu stays shut, so a run that is over can't be
+	# saved. The jingle's Process Mode is Always, so it plays all the same,
+	# and a timer from create_timer() runs while paused too.
+	get_tree().paused = true
+	jingle.play()
+	await get_tree().create_timer(END_WAIT).timeout
+	_end_screen.open(heading, message)
+
+
+# A guard caught the messenger. It costs an hour, and past 23:00 that hour is
+# midnight, which ends the run. Otherwise the messenger stands still while the
+# jingle plays, the screen goes black, and it clears on them back at the inn.
+func _on_caught(_body: Node3D) -> void:
+	Game.add_catch()
+	_hud.show_catches(Game.caught())
+	Game.pass_time(Game.HOUR_SECONDS)
+	if Game.hour() >= Game.MIDNIGHT:
+		return
+	_messenger.hold(true)
+	_caught_sound.play()
+	# This timer pauses with the game, as the HUD's fade does.
+	await get_tree().create_timer(CATCH_WAIT, false).timeout
+	await _hud.fade(true)
+	var inn := _find_spot(&"Inn")
+	_messenger.global_position = inn.global_position
+	_rig.global_position = inn.global_position
+	await _hud.fade(false)
+	_messenger.hold(false)

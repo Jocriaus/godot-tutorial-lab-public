@@ -1,0 +1,294 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/art/tex_grass.tres" id="1_grass"]
+[ext_resource type="Material" path="res://assets/art/tex_road.tres" id="2_road"]
+[ext_resource type="PackedScene" path="res://scenes/house.tscn" id="3_house"]
+[ext_resource type="PackedScene" path="res://scenes/hall.tscn" id="4_hall"]
+[ext_resource type="PackedScene" path="res://scenes/wall.tscn" id="5_wall"]
+[ext_resource type="PackedScene" path="res://scenes/hedge.tscn" id="6_hedge"]
+[ext_resource type="PackedScene" path="res://scenes/well.tscn" id="7_well"]
+[ext_resource type="PackedScene" path="res://scenes/stall.tscn" id="8_stall"]
+[ext_resource type="Material" path="res://assets/art/tex_hedge.tres" id="9_hedge"]
+[ext_resource type="Material" path="res://assets/art/tex_cobbles.tres" id="10_cobbles"]
+[ext_resource type="Material" path="res://assets/art/tex_water.tres" id="11_water"]
+[ext_resource type="Material" path="res://assets/art/tex_planks.tres" id="12_planks"]
+[ext_resource type="PackedScene" path="res://scenes/barn.tscn" id="13_barn"]
+[ext_resource type="PackedScene" path="res://scenes/haystack.tscn" id="14_haystack"]
+[ext_resource type="PackedScene" path="res://scenes/barrel.tscn" id="15_barrel"]
+[ext_resource type="PackedScene" path="res://scenes/field.tscn" id="16_field"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+ground_bottom_color = Color(0.301961, 0.419608, 0.25098, 1)
+ground_horizon_color = Color(0.54902, 0.65098, 0.501961, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_village"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+ambient_light_source = 3
+ambient_light_energy = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(64, 1, 48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(64, 1, 48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_road"]
+size = Vector3(3, 0.04, 39)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hedge_long"]
+size = Vector3(64, 1.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hedge_long"]
+size = Vector3(64, 1.5, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hedge_side"]
+size = Vector3(1, 1.5, 46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hedge_side"]
+size = Vector3(1, 1.5, 46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_road_east"]
+size = Vector3(11, 0.04, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_square"]
+size = Vector3(16, 0.06, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_water"]
+size = Vector3(3, 0.04, 21.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_water"]
+size = Vector3(3, 1, 21.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+size = Vector3(5, 0.06, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail"]
+size = Vector3(5, 0.8, 0.15)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_village"]
+vertices = PackedVector3Array(-30.25, 0.5, -13, -28, 0.5, -13, -27.75, 0.5, -13.75, -30.25, 0.5, -22.25, -23.25, 0.5, -13.75, -23.25, 0.5, -22.25, -19.25, 0.5, -9, -19.25, 0.5, -7.75, -18, 0.5, -7.5, -14.75, 0.5, -7.5, -17.75, 0.5, -6.25, -15, 0.5, -6, -12.75, 0.5, -12.25, -12.75, 0.5, -22.25, -21.75, 0.5, -22.25, -21.75, 0.5, -12.5, -20.75, 0.5, -9.5, -10.75, 0.5, -7.5, -10.75, 0.5, -12, -3.5, 0.5, -13.75, -3.5, 0.5, -15.25, -5.5, 0.5, -15.5, -11, 0.5, -13.75, -5.5, 0.5, -22.25, -11, 0.5, -22.25, 11, 0.5, -17.5, 12.25, 0.5, -17.75, 12.25, 0.5, -18.5, 11, 0.5, -18.75, 11, 0.5, -22.25, 5.75, 0.5, -22.25, 5.75, 0.5, -15.75, 5.25, 0.5, -15.25, 3.5, 0.5, -15.25, 3.5, 0.5, -13.75, 11, 0.5, -13.75, 13.25, 0.5, -17.5, 13.25, 0.5, -19, 13, 0.5, -12.5, 19.5, 0.5, -12.5, 19.5, 0.5, -22.25, 13.25, 0.5, -22.25, 23.25, 0.5, -0.75, 21.5, 0.5, -0.75, 21.5, 0.5, 1, 23.75, 0.5, 1.25, 30.5, 0.5, 22.5, 30.5, 0.5, -22.25, 23.75, 0.5, -1.25, 23.75, 0.5, -22.25, 23.75, 0.5, 22.5, 2, 0.5, -13.75, -1.5, 0.5, -13.5, -2, 0.5, -6.5, -2.5, 0.5, -5, -1, 0.5, -3.5, 0.75, 0.5, -3.5, 3.25, 0.5, -5.25, 3.25, 0.5, -6.75, 1.75, 0.5, -12.25, -1.5, 0.5, -12.5, -2.75, 0.5, -12, 5, 0.5, -7, 5, 0.5, -12, -2.75, 0.5, -7, -27.75, 0.5, -12.25, -30.25, 0.5, -7.75, -27, 0.5, -7.5, -21.5, 0.5, -9, -21.25, 0.5, -7.5, 6.25, 0.5, 2.5, 5.25, 0.5, 2.75, 5.25, 0.5, 4.5, 9, 0.5, 4.5, 19.5, 0.5, 1.25, 19.5, 0.5, -1, 6.75, 0.5, -5, 6.25, 0.5, -0.5, 12.5, 0.5, -12, 5, 0.5, -4.75, 5, 0.5, -2.5, 6, 0.5, -2, 9.25, 0.5, 6.25, 19.5, 0.5, 6, 6.75, 0.5, -6.75, -8.75, 0.5, -5.75, -6.75, 0.5, -5.75, -6.5, 0.5, -7, -9, 0.5, -7.5, -27, 0.5, 2.5, -26.5, 0.5, 1.75, -27.5, 0.5, 1.5, -30.25, 0.5, 2.75, -27.5, 0.5, -7.25, -18.25, 0.5, -4.75, -18.25, 0.5, -1.25, -17.75, 0.5, -0.75, -15, 0.5, -0.5, -17.75, 0.5, 1.25, -18.75, 0.5, 1.75, -18, 0.5, 4.75, -20.25, 0.5, -4.75, -20.25, 0.5, -1.25, -11.75, 0.5, 4.75, -11.5, 0.5, -0.25, -1.5, 0.5, -3, -6.5, 0.5, -4.75, -8.75, 0.5, -1, -1.5, 0.5, -1, -7.75, 0.5, 4.5, -3.25, 0.5, 4.5, -1, 0.5, -0.5, 4, 0.5, 2.5, 3.25, 0.5, 4.5, -2.75, 0.5, 4.75, 4, 0.5, -2, 3.5, 0.5, -4.75, 1.5, 0.5, -3, 1.5, 0.5, -1, 1, 0.5, -0.5, -2.75, 0.5, 6.5, 3, 0.5, 6.5, -11.75, 0.5, 11.25, -12.5, 0.5, 11.75, -10.5, 0.5, 13, -10.25, 0.5, 12.5, -9.25, 0.5, -0.25, -5, 0.5, 12.5, -5, 0.5, 11.75, -9, 0.5, 11.5, -9, 0.5, 4.75, -20, 0.5, 1.75, -20.5, 0.5, 1.25, -20.75, 0.5, 1.75, -24.5, 0.5, 1.75, -24, 0.5, 2.25, -27, 0.5, 4, -24, 0.5, 4, -24.75, 0.5, 4.75, -18, 0.5, 11.5, -26.25, 0.5, 4.75, -30.25, 0.5, 14.5, -20.5, 0.5, 14.5, 9.25, 0.5, 9.75, 19.5, 0.5, 10, -3.5, 0.5, 12.5, -3.25, 0.5, 13.5, -2.5, 0.5, 13.5, -2.75, 0.5, 11.25, -3.25, 0.5, 11.75, 3, 0.5, 11.5, -2.25, 0.5, 14, 3.5, 0.5, 11.75, 9.25, 0.5, 11.25, 9.25, 0.5, 22.5, 19.5, 0.5, 22.5, -2.25, 0.5, 15.25, -3.25, 0.5, 15.5, -3.25, 0.5, 22.5, 8.75, 0.5, 11.75, -20, 0.5, 20.75, -20.75, 0.5, 21, -20.75, 0.5, 22.5, -10.5, 0.5, 22.5, -20, 0.5, 14.75, -21.5, 0.5, 20.75, -30.25, 0.5, 22.5, -21.5, 0.5, 16, -30.25, 0.5, 16)
+polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(4, 2, 5), PackedInt32Array(5, 2, 3), PackedInt32Array(7, 6, 8), PackedInt32Array(8, 6, 9), PackedInt32Array(10, 8, 11), PackedInt32Array(11, 8, 9), PackedInt32Array(9, 6, 12), PackedInt32Array(12, 6, 15), PackedInt32Array(12, 15, 14), PackedInt32Array(12, 14, 13), PackedInt32Array(6, 16, 15), PackedInt32Array(18, 17, 12), PackedInt32Array(12, 17, 9), PackedInt32Array(20, 19, 21), PackedInt32Array(21, 19, 22), PackedInt32Array(23, 21, 24), PackedInt32Array(24, 21, 22), PackedInt32Array(26, 25, 27), PackedInt32Array(27, 25, 28), PackedInt32Array(29, 28, 30), PackedInt32Array(30, 28, 31), PackedInt32Array(33, 32, 34), PackedInt32Array(34, 32, 35), PackedInt32Array(28, 25, 31), PackedInt32Array(32, 31, 35), PackedInt32Array(35, 31, 25), PackedInt32Array(26, 27, 36), PackedInt32Array(36, 27, 37), PackedInt32Array(38, 36, 39), PackedInt32Array(39, 36, 40), PackedInt32Array(37, 41, 40), PackedInt32Array(36, 37, 40), PackedInt32Array(43, 42, 44), PackedInt32Array(44, 42, 45), PackedInt32Array(48, 47, 45), PackedInt32Array(45, 47, 46), PackedInt32Array(45, 42, 48), PackedInt32Array(48, 49, 47), PackedInt32Array(46, 50, 45), PackedInt32Array(33, 34, 51), PackedInt32Array(19, 20, 52), PackedInt32Array(52, 20, 51), PackedInt32Array(51, 20, 33), PackedInt32Array(54, 53, 55), PackedInt32Array(55, 53, 56), PackedInt32Array(56, 53, 57), PackedInt32Array(57, 53, 58), PackedInt32Array(60, 52, 59), PackedInt32Array(59, 52, 51), PackedInt32Array(61, 60, 59), PackedInt32Array(63, 62, 58), PackedInt32Array(64, 61, 53), PackedInt32Array(53, 61, 59), PackedInt32Array(53, 59, 58), PackedInt32Array(58, 59, 63), PackedInt32Array(1, 65, 0), PackedInt32Array(0, 65, 66), PackedInt32Array(66, 65, 67), PackedInt32Array(16, 68, 15), PackedInt32Array(15, 68, 67), PackedInt32Array(15, 67, 65), PackedInt32Array(68, 69, 67), PackedInt32Array(71, 70, 72), PackedInt32Array(72, 70, 73), PackedInt32Array(44, 74, 43), PackedInt32Array(43, 74, 75), PackedInt32Array(77, 76, 73), PackedInt32Array(73, 76, 75), PackedInt32Array(75, 76, 78), PackedInt32Array(75, 78, 39), PackedInt32Array(80, 79, 81), PackedInt32Array(81, 79, 76), PackedInt32Array(82, 73, 83), PackedInt32Array(83, 73, 74), PackedInt32Array(84, 78, 76), PackedInt32Array(77, 81, 76), PackedInt32Array(62, 63, 84), PackedInt32Array(84, 63, 78), PackedInt32Array(73, 70, 77), PackedInt32Array(39, 78, 38), PackedInt32Array(75, 74, 73), PackedInt32Array(86, 85, 87), PackedInt32Array(87, 85, 88), PackedInt32Array(87, 88, 64), PackedInt32Array(64, 88, 61), PackedInt32Array(61, 88, 18), PackedInt32Array(88, 17, 18), PackedInt32Array(90, 89, 91), PackedInt32Array(91, 89, 92), PackedInt32Array(93, 66, 67), PackedInt32Array(93, 91, 66), PackedInt32Array(66, 91, 92), PackedInt32Array(96, 95, 97), PackedInt32Array(97, 95, 94), PackedInt32Array(97, 94, 10), PackedInt32Array(97, 10, 11), PackedInt32Array(100, 99, 98), PackedInt32Array(95, 102, 94), PackedInt32Array(94, 102, 101), PackedInt32Array(98, 96, 97), PackedInt32Array(98, 97, 100), PackedInt32Array(100, 97, 104), PackedInt32Array(100, 104, 103), PackedInt32Array(54, 55, 105), PackedInt32Array(86, 106, 85), PackedInt32Array(85, 106, 107), PackedInt32Array(105, 108, 54), PackedInt32Array(54, 108, 106), PackedInt32Array(106, 108, 107), PackedInt32Array(107, 108, 110), PackedInt32Array(107, 110, 109), PackedInt32Array(108, 111, 110), PackedInt32Array(71, 72, 112), PackedInt32Array(112, 72, 113), PackedInt32Array(114, 110, 111), PackedInt32Array(80, 115, 79), PackedInt32Array(79, 115, 116), PackedInt32Array(116, 115, 117), PackedInt32Array(117, 115, 118), PackedInt32Array(118, 115, 119), PackedInt32Array(119, 115, 112), PackedInt32Array(119, 112, 113), PackedInt32Array(116, 117, 57), PackedInt32Array(57, 117, 56), PackedInt32Array(120, 114, 121), PackedInt32Array(121, 114, 113), PackedInt32Array(113, 114, 119), PackedInt32Array(119, 114, 111), PackedInt32Array(125, 124, 122), PackedInt32Array(122, 124, 123), PackedInt32Array(126, 107, 109), PackedInt32Array(128, 127, 129), PackedInt32Array(129, 127, 125), PackedInt32Array(125, 122, 129), PackedInt32Array(129, 122, 103), PackedInt32Array(129, 103, 130), PackedInt32Array(130, 103, 109), PackedInt32Array(109, 103, 126), PackedInt32Array(126, 103, 104), PackedInt32Array(133, 132, 131), PackedInt32Array(135, 134, 133), PackedInt32Array(92, 89, 136), PackedInt32Array(99, 100, 131), PackedInt32Array(137, 135, 133), PackedInt32Array(131, 100, 133), PackedInt32Array(133, 100, 137), PackedInt32Array(137, 100, 138), PackedInt32Array(138, 100, 139), PackedInt32Array(136, 140, 92), PackedInt32Array(92, 140, 141), PackedInt32Array(138, 139, 140), PackedInt32Array(140, 139, 142), PackedInt32Array(140, 142, 141), PackedInt32Array(82, 83, 143), PackedInt32Array(143, 83, 144), PackedInt32Array(149, 148, 145), PackedInt32Array(145, 148, 146), PackedInt32Array(146, 148, 147), PackedInt32Array(127, 128, 145), PackedInt32Array(145, 128, 149), PackedInt32Array(120, 121, 148), PackedInt32Array(148, 121, 150), PackedInt32Array(147, 148, 151), PackedInt32Array(151, 148, 150), PackedInt32Array(151, 150, 152), PackedInt32Array(153, 143, 144), PackedInt32Array(154, 153, 155), PackedInt32Array(155, 153, 144), PackedInt32Array(156, 151, 152), PackedInt32Array(158, 157, 156), PackedInt32Array(159, 153, 154), PackedInt32Array(152, 159, 156), PackedInt32Array(156, 159, 158), PackedInt32Array(158, 159, 154), PackedInt32Array(161, 160, 162), PackedInt32Array(162, 160, 163), PackedInt32Array(142, 139, 164), PackedInt32Array(123, 124, 139), PackedInt32Array(139, 124, 164), PackedInt32Array(164, 124, 160), PackedInt32Array(160, 124, 163), PackedInt32Array(161, 162, 165), PackedInt32Array(165, 162, 166), PackedInt32Array(167, 165, 168), PackedInt32Array(168, 165, 166)]
+geometry_parsed_geometry_type = 1
+geometry_source_geometry_mode = 1
+region_min_size = 40.0
+
+[node name="Map" type="Node3D" groups=["navigation_mesh_source_group"]]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_village")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.383022, -0.321394, 0, 0.642788, 0.766044, 0.5, -0.663414, 0.55667, 0, 0, 0)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_ground")
+material_override = ExtResource("1_grass")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="Edge" type="StaticBody3D" parent="."]
+
+[node name="HedgeNorth" type="MeshInstance3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -23.5)
+mesh = SubResource("BoxMesh_hedge_long")
+material_override = ExtResource("9_hedge")
+
+[node name="HedgeSouth" type="MeshInstance3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 23.5)
+mesh = SubResource("BoxMesh_hedge_long")
+material_override = ExtResource("9_hedge")
+
+[node name="HedgeWest" type="MeshInstance3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0.75, 0)
+mesh = SubResource("BoxMesh_hedge_side")
+material_override = ExtResource("9_hedge")
+
+[node name="HedgeEast" type="MeshInstance3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0.75, 0)
+mesh = SubResource("BoxMesh_hedge_side")
+material_override = ExtResource("9_hedge")
+
+[node name="ShapeNorth" type="CollisionShape3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -23.5)
+shape = SubResource("BoxShape3D_hedge_long")
+
+[node name="ShapeSouth" type="CollisionShape3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 23.5)
+shape = SubResource("BoxShape3D_hedge_long")
+
+[node name="ShapeWest" type="CollisionShape3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0.75, 0)
+shape = SubResource("BoxShape3D_hedge_side")
+
+[node name="ShapeEast" type="CollisionShape3D" parent="Edge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0.75, 0)
+shape = SubResource("BoxShape3D_hedge_side")
+
+[node name="Road" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 3.5)
+mesh = SubResource("BoxMesh_road")
+material_override = ExtResource("2_road")
+
+[node name="RoadEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.02, 0)
+mesh = SubResource("BoxMesh_road_east")
+material_override = ExtResource("2_road")
+
+[node name="Houses" type="Node3D" parent="."]
+
+[node name="HouseWest" parent="Houses" instance=ExtResource("3_house")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0, 8)
+
+[node name="HouseEast" parent="Houses" instance=ExtResource("3_house")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6, 0, 8)
+
+[node name="HouseBaker" parent="Houses" instance=ExtResource("3_house")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -4)
+
+[node name="HouseField" parent="Houses" instance=ExtResource("3_house")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15, 0, 8)
+
+[node name="Inn" parent="Houses" instance=ExtResource("4_hall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 0, 18)
+
+[node name="Manor" parent="Houses" instance=ExtResource("4_hall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -19)
+
+[node name="Market" type="Node3D" parent="."]
+
+[node name="Square" type="MeshInstance3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -2)
+mesh = SubResource("BoxMesh_square")
+material_override = ExtResource("10_cobbles")
+
+[node name="Well" parent="Market" instance=ExtResource("7_well")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="StallBaker" parent="Market" instance=ExtResource("8_stall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -6)
+
+[node name="StallFruit" parent="Market" instance=ExtResource("8_stall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -6)
+
+[node name="StallCloth" parent="Market" instance=ExtResource("8_stall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5, 0, 1)
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="WallSouth1" parent="Walls" instance=ExtResource("5_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.75, 0, -13)
+
+[node name="WallSouth2" parent="Walls" instance=ExtResource("5_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0, -13)
+
+[node name="WallSouth3" parent="Walls" instance=ExtResource("5_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0, -13)
+
+[node name="WallSouth4" parent="Walls" instance=ExtResource("5_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.75, 0, -13)
+
+[node name="WallWest1" parent="Walls" instance=ExtResource("5_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -15.75)
+
+[node name="WallWest2" parent="Walls" instance=ExtResource("5_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 0, -20.75)
+
+[node name="HedgeEast1" parent="Walls" instance=ExtResource("6_hedge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, -15.25)
+
+[node name="HedgeEast2" parent="Walls" instance=ExtResource("6_hedge")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, -21.25)
+
+[node name="Stream" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, 0)
+
+[node name="WaterNorth" type="MeshInstance3D" parent="Stream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -12.25)
+mesh = SubResource("BoxMesh_water")
+material_override = ExtResource("11_water")
+
+[node name="WaterSouth" type="MeshInstance3D" parent="Stream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 12.25)
+mesh = SubResource("BoxMesh_water")
+material_override = ExtResource("11_water")
+
+[node name="ShapeNorth" type="CollisionShape3D" parent="Stream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -12.25)
+shape = SubResource("BoxShape3D_water")
+
+[node name="ShapeSouth" type="CollisionShape3D" parent="Stream"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 12.25)
+shape = SubResource("BoxShape3D_water")
+
+[node name="Bridge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, 0)
+
+[node name="Deck" type="MeshInstance3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("BoxMesh_deck")
+material_override = ExtResource("12_planks")
+
+[node name="RailNorth" type="MeshInstance3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -1.45)
+mesh = SubResource("BoxMesh_rail")
+material_override = ExtResource("12_planks")
+
+[node name="RailSouth" type="MeshInstance3D" parent="Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 1.45)
+mesh = SubResource("BoxMesh_rail")
+material_override = ExtResource("12_planks")
+
+[node name="Farm" type="Node3D" parent="."]
+
+[node name="Barn" parent="Farm" instance=ExtResource("13_barn")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -24, 0, -3)
+
+[node name="HaystackNorth" parent="Farm" instance=ExtResource("14_haystack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 0, -6.2)
+
+[node name="HaystackSouth" parent="Farm" instance=ExtResource("14_haystack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 0, 0.2)
+
+[node name="HaystackBack" parent="Farm" instance=ExtResource("14_haystack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 0, 3.2)
+
+[node name="FieldSouth" parent="Farm" instance=ExtResource("16_field")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.75, 0, 18.75)
+
+[node name="FieldNorth" parent="Farm" instance=ExtResource("16_field")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -26, 0, -18)
+
+[node name="Barrels" type="Node3D" parent="."]
+
+[node name="BarrelMarket" parent="Barrels" instance=ExtResource("15_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -6)
+
+[node name="BarrelCloth" parent="Barrels" instance=ExtResource("15_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1.3)
+
+[node name="BarrelInn" parent="Barrels" instance=ExtResource("15_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0, 14.5)
+
+[node name="BarrelBarn" parent="Barrels" instance=ExtResource("15_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.3, 0, -8.3)
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Inn" type="Marker3D" parent="Spots" groups=["safe_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18)
+
+[node name="Green" type="Marker3D" parent="Spots" groups=["safe_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_village")

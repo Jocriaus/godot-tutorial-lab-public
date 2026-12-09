@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hiding_spot.gd" id="1_spot"]
+[ext_resource type="Material" path="res://assets/art/tex_hay.tres" id="2_hay"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hide.wav" id="3_hide"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stack"]
+top_radius = 0.5
+bottom_radius = 0.9
+height = 1.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_stack"]
+height = 1.7
+radius = 0.9
+
+[node name="Haystack" type="StaticBody3D" groups=["hiding_spots"]]
+script = ExtResource("1_spot")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("CylinderMesh_stack")
+material_override = ExtResource("2_hay")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CylinderShape3D_stack")
+
+[node name="Rustle" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+stream = ExtResource("3_hide")
+bus = &"SFX"

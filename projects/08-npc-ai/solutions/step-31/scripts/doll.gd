@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MIT
+class_name Doll
+extends Node3D
+## A paper doll in the 3D village. Its children are AnimatedSprite3D layers,
+## one per picture (body, outfit, hair...), each a billboard that turns to
+## face the camera. The doll plays one animation on every layer at once, and
+## picks the facing row (down, up, right or left) from where it is heading
+## and where the camera looks: a guard walking north shows its back while the
+## camera looks north, and its side once the camera has turned.
+
+## What the doll is doing: "idle", "walk", "run", "look" or "work", as the
+## animations are named before the facing.
+var action := "idle"
+## The way the doll faces in the world, along the ground.
+var heading := Vector3.BACK
+## The facing row on screen: "down", "up", "right" or "left".
+var facing := "down"
+
+var _layers: Array[AnimatedSprite3D] = []
+var _playing := &""
+
+
+func _ready() -> void:
+	for child in get_children():
+		if child is AnimatedSprite3D:
+			_layers.append(child as AnimatedSprite3D)
+	_show()
+
+
+func _process(_delta: float) -> void:
+	_show()
+
+
+## The facing row for a heading, seen by a camera with this basis. Across the
+## screen wins a tie, so a diagonal shows the side.
+static func facing_for(direction: Vector3, view: Basis) -> String:
+	var right := Vector3(view.x.x, 0.0, view.x.z).normalized()
+	var forward := Vector3(-view.z.x, 0.0, -view.z.z).normalized()
+	var across := direction.dot(right)
+	var along := direction.dot(forward)
+	if absf(across) >= absf(along):
+		return "right" if across > 0.0 else "left"
+	return "up" if along > 0.0 else "down"
+
+
+# Plays action_facing on every layer. A new facing for the same action keeps
+# the frame it was on, so turning doesn't restart a step.
+func _show() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera != null and heading.length_squared() > 0.0:
+		facing = facing_for(heading, camera.global_basis)
+	var animation := StringName("%s_%s" % [action, facing])
+	if animation == _playing:
+		return
+	var same_action := _playing.begins_with(action + "_")
+	_playing = animation
+	for layer in _layers:
+		if layer.sprite_frames == null or not layer.sprite_frames.has_animation(animation):
+			continue
+		var frame := layer.frame
+		var progress := layer.frame_progress
+		layer.play(animation)
+		if same_action:
+			layer.set_frame_and_progress(frame, progress)

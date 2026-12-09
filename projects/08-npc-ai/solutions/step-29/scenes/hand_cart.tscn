@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/art/tex_planks.tres" id="1_planks"]
+[ext_resource type="Material" path="res://assets/art/tex_crate.tres" id="2_crate"]
+[ext_resource type="Material" path="res://assets/art/tex_iron.tres" id="3_iron"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_bed"]
+size = Vector3(1, 0.12, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_load"]
+size = Vector3(0.7, 0.5, 0.7)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.08
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle"]
+size = Vector3(0.06, 0.06, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cart"]
+size = Vector3(1.2, 1.2, 2.2)
+
+[node name="HandCart" type="StaticBody3D"]
+
+[node name="Bed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_bed")
+material_override = ExtResource("1_planks")
+
+[node name="Load" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0.25)
+mesh = SubResource("BoxMesh_load")
+material_override = ExtResource("2_crate")
+
+[node name="WheelLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.56, 0.35, 0.2)
+mesh = SubResource("CylinderMesh_wheel")
+material_override = ExtResource("3_iron")
+
+[node name="WheelRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.56, 0.35, 0.2)
+mesh = SubResource("CylinderMesh_wheel")
+material_override = ExtResource("3_iron")
+
+[node name="HandleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.62, -1.1)
+mesh = SubResource("BoxMesh_handle")
+material_override = ExtResource("1_planks")
+
+[node name="HandleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.62, -1.1)
+mesh = SubResource("BoxMesh_handle")
+material_override = ExtResource("1_planks")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.3)
+shape = SubResource("BoxShape3D_cart")
