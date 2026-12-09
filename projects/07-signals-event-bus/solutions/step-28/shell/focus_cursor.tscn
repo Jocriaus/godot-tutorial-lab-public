@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shell/focus_cursor.gd" id="1_cursor"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="2_icons"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui_move.wav" id="3_move"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hand1"]
+atlas = ExtResource("2_icons")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hand2"]
+atlas = ExtResource("2_icons")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hand"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hand1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hand2")
+}],
+"loop": true,
+"name": &"default",
+"speed": 3.0
+}]
+
+[node name="FocusCursor" type="CanvasLayer"]
+process_mode = 3
+layer = 40
+script = ExtResource("1_cursor")
+
+[node name="Hand" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_hand")
+autoplay = "default"
+centered = false
+
+[node name="Tick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_move")
+bus = &"SFX"

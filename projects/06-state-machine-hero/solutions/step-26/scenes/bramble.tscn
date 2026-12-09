@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/forest_ground.png" id="1_ground"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bramble"]
+size = Vector2(8, 32)
+
+[node name="Bramble" type="StaticBody2D"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_bramble")
+one_way_collision = true
+one_way_collision_direction = Vector2(-1, 0)
+
+[node name="Top" type="Sprite2D" parent="."]
+position = Vector2(0, -24)
+texture = ExtResource("1_ground")
+region_enabled = true
+region_rect = Rect2(0, 32, 16, 16)
+
+[node name="Bottom" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("1_ground")
+region_enabled = true
+region_rect = Rect2(16, 32, 16, 16)

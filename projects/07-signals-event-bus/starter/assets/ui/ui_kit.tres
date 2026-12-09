@@ -1,0 +1,119 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/ui_kit.png" id="1_kit"]
+[ext_resource type="FontFile" path="res://assets/ui/course_font.fnt" id="2_font"]
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+texture = ExtResource("1_kit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(0, 0, 16, 16)
+
+[sub_resource type="StyleBoxTexture" id="button_normal"]
+texture = ExtResource("1_kit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(16, 0, 16, 16)
+
+[sub_resource type="StyleBoxTexture" id="button_hover"]
+texture = ExtResource("1_kit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(32, 0, 16, 16)
+
+[sub_resource type="StyleBoxTexture" id="button_pressed"]
+texture = ExtResource("1_kit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(48, 0, 16, 16)
+
+[sub_resource type="StyleBoxTexture" id="button_disabled"]
+texture = ExtResource("1_kit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(64, 0, 16, 16)
+
+[sub_resource type="StyleBoxTexture" id="button_focus"]
+texture = ExtResource("1_kit")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(80, 0, 16, 16)
+
+[sub_resource type="StyleBoxTexture" id="slider"]
+texture = ExtResource("1_kit")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(0, 16, 8, 6)
+
+[sub_resource type="StyleBoxTexture" id="slider_fill"]
+texture = ExtResource("1_kit")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+region_rect = Rect2(8, 16, 8, 6)
+
+[sub_resource type="AtlasTexture" id="grabber"]
+atlas = ExtResource("1_kit")
+region = Rect2(16, 16, 8, 8)
+
+[sub_resource type="AtlasTexture" id="grabber_highlight"]
+atlas = ExtResource("1_kit")
+region = Rect2(24, 16, 8, 8)
+
+[sub_resource type="AtlasTexture" id="check_on"]
+atlas = ExtResource("1_kit")
+region = Rect2(32, 16, 16, 8)
+
+[sub_resource type="AtlasTexture" id="check_off"]
+atlas = ExtResource("1_kit")
+region = Rect2(48, 16, 16, 8)
+
+[resource]
+default_font = ExtResource("2_font")
+default_font_size = 10
+Button/colors/font_color = Color(0.917647, 0.92549, 0.960784, 1)
+Button/colors/font_disabled_color = Color(0.498039, 0.498039, 0.529412, 1)
+Button/colors/font_focus_color = Color(0.988235, 0.945098, 0.470588, 1)
+Button/colors/font_hover_color = Color(0.988235, 0.945098, 0.470588, 1)
+Button/colors/font_hover_pressed_color = Color(0.988235, 0.945098, 0.470588, 1)
+Button/colors/font_pressed_color = Color(0.705882, 0.709804, 0.745098, 1)
+Button/styles/disabled = SubResource("button_disabled")
+Button/styles/focus = SubResource("button_focus")
+Button/styles/hover = SubResource("button_hover")
+Button/styles/hover_pressed = SubResource("button_pressed")
+Button/styles/normal = SubResource("button_normal")
+Button/styles/pressed = SubResource("button_pressed")
+CheckButton/colors/font_hover_pressed_color = Color(0.988235, 0.945098, 0.470588, 1)
+CheckButton/colors/font_pressed_color = Color(0.917647, 0.92549, 0.960784, 1)
+CheckButton/icons/checked = SubResource("check_on")
+CheckButton/icons/checked_mirrored = SubResource("check_on")
+CheckButton/icons/unchecked = SubResource("check_off")
+CheckButton/icons/unchecked_mirrored = SubResource("check_off")
+CheckButton/styles/hover_pressed = SubResource("button_hover")
+CheckButton/styles/pressed = SubResource("button_normal")
+HSlider/icons/grabber = SubResource("grabber")
+HSlider/icons/grabber_highlight = SubResource("grabber_highlight")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill")
+HSlider/styles/slider = SubResource("slider")
+Label/colors/font_color = Color(0.917647, 0.92549, 0.960784, 1)
+Label/colors/font_shadow_color = Color(0.094118, 0.094118, 0.101961, 1)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+Panel/styles/panel = SubResource("panel")
+PanelContainer/styles/panel = SubResource("panel")

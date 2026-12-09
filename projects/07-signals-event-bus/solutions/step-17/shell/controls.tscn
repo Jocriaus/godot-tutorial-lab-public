@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shell/controls.gd" id="1_controls"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+
+[node name="Controls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_controls")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0941176, 0.278431, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -156.0
+offset_top = -88.0
+offset_right = 156.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Panel"]
+custom_minimum_size = Vector2(304, 168)
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Menu" type="VBoxContainer" parent="Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Pad" type="Label" parent="Panel/Scroll/Menu"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Controller used last: none yet"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Grid" type="GridContainer" parent="Panel/Scroll/Menu"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 2
+columns = 3
+
+[node name="Heading" type="Label" parent="Panel/Scroll/Menu/Grid"]
+layout_mode = 2
+text = "Controls"
+
+[node name="KeysHeading" type="Label" parent="Panel/Scroll/Menu/Grid"]
+layout_mode = 2
+text = "Keyboard"
+
+[node name="PadHeading" type="Label" parent="Panel/Scroll/Menu/Grid"]
+layout_mode = 2
+text = "Controller"
+
+[node name="Status" type="Label" parent="Panel/Scroll/Menu"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "Choose a key or button to change it."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Scroll/Menu"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Reset" type="Button" parent="Panel/Scroll/Menu/Buttons"]
+layout_mode = 2
+text = "Reset to defaults"
+
+[node name="Back" type="Button" parent="Panel/Scroll/Menu/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"
+
+[node name="Clash" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Shade" type="ColorRect" parent="Clash"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0941176, 0.278431, 0.6)
+
+[node name="Box" type="PanelContainer" parent="Clash"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Ask" type="VBoxContainer" parent="Clash/Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Question" type="Label" parent="Clash/Box/Ask"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "E is already bound to Interact. Swap the two?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Answers" type="HBoxContainer" parent="Clash/Box/Ask"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Swap" type="Button" parent="Clash/Box/Ask/Answers"]
+layout_mode = 2
+text = "Swap"
+
+[node name="Cancel" type="Button" parent="Clash/Box/Ask/Answers"]
+layout_mode = 2
+text = "Cancel"

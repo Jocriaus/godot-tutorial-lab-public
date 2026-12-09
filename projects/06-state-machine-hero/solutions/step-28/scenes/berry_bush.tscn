@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/berry_bush.gd" id="1_bush"]
+[ext_resource type="Texture2D" path="res://assets/art/forest_props.png" id="2_props"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_berry.wav" id="3_sound"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bush"]
+size = Vector2(20, 16)
+
+[node name="BerryBush" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_bush")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_bush")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_props")
+hframes = 6
+frame = 2
+offset = Vector2(0, -14)
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_sound")
+bus = &"SFX"

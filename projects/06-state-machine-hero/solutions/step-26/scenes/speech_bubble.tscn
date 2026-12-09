@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/speech_bubble.gd" id="1_bubble"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="2_icons"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="3_theme"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_talk.wav" id="4_talk"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bubble"]
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+texture = ExtResource("2_icons")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+region_rect = Rect2(0, 16, 24, 24)
+
+[node name="SpeechBubble" type="Node2D"]
+script = ExtResource("1_bubble")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = -1
+offset_left = -56.0
+offset_right = 56.0
+grow_vertical = 0
+theme = ExtResource("3_theme")
+theme_override_styles/panel = SubResource("StyleBoxTexture_bubble")
+
+[node name="Text" type="Label" parent="Panel"]
+custom_minimum_size = Vector2(102, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094118, 0.094118, 0.101961, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Thorns up, swords bounce."
+autowrap_mode = 3
+visible_characters_behavior = 1
+
+[node name="Tail" type="Sprite2D" parent="."]
+position = Vector2(-4, -2)
+texture = ExtResource("2_icons")
+centered = false
+region_enabled = true
+region_rect = Rect2(40, 0, 8, 8)
+
+[node name="More" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(44, -10)
+texture = ExtResource("2_icons")
+centered = false
+region_enabled = true
+region_rect = Rect2(32, 0, 8, 8)
+
+[node name="Blip" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_talk")
+bus = &"SFX"

@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+extends CanvasLayer
+## A developer's view of the state machines in the level. F3 shows each
+## machine's last eight states with how long each lasted, one column per
+## machine; the line marked ">" is the state it is in now, and any lines
+## after it, "under:", are states pushed down its stack.
+
+@onready var _columns: HBoxContainer = $Columns
+
+# One label per machine, by the machine's instance ID, made the first time
+# the machine is seen.
+var _labels: Dictionary[int, Label] = {}
+
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed(&"show_states"):
+		visible = not visible
+	if not visible:
+		return
+	var seen: Array[int] = []
+	for machine: StateMachine in get_tree().get_nodes_in_group(&"state_machines"):
+		var id := machine.get_instance_id()
+		seen.append(id)
+		if not _labels.has(id):
+			_labels[id] = _new_column()
+		_labels[id].text = _describe(machine)
+	# A machine that is gone, such as a beaten enemy's, loses its column.
+	for id: int in _labels.keys():
+		if id not in seen:
+			_labels[id].queue_free()
+			_labels.erase(id)
+
+
+func _new_column() -> Label:
+	var label := Label.new()
+	label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
+	# Each column starts at the top, however short it is.
+	label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_columns.add_child(label)
+	return label
+
+
+func _describe(machine: StateMachine) -> String:
+	var lines: PackedStringArray = [machine.title()]
+	for i in machine.history.size():
+		var entry := machine.history[i]
+		var mark := ">" if i == machine.history.size() - 1 else " "
+		lines.append("%s %s %.2f" % [mark, entry["name"], entry["time"]])
+	# The states a stack machine will go back to, the next one first.
+	for i in range(machine.stack.size() - 1, -1, -1):
+		lines.append("  under: %s" % machine.stack[i].name)
+	return "\n".join(lines)

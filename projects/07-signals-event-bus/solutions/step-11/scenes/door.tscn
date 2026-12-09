@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/door.gd" id="1_door"]
+[ext_resource type="SpriteFrames" path="res://assets/art/door_n.tres" id="2_frames"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_door.wav" id="3_sound"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(32, 32)
+
+[node name="Door" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_door")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"closed"
+offset = Vector2(0, -16)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_door")
+
+[node name="CloseTimer" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sound")
+bus = &"SFX"
+
+[connection signal="animation_finished" from="Sprite" to="." method="_on_sprite_animation_finished"]
+[connection signal="timeout" from="CloseTimer" to="." method="_on_close_timer_timeout"]

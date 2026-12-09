@@ -1,0 +1,24 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/vault_n.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="f0_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f1_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f1_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f2_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 64, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 100.0, "texture": SubResource("f0_0")}], "loop": true, "name": &"closed", "speed": 100.0},
+{"frames": [{"duration": 15.0, "texture": SubResource("f1_0")}, {"duration": 15.0, "texture": SubResource("f1_1")}], "loop": false, "name": &"opening", "speed": 100.0},
+{"frames": [{"duration": 100.0, "texture": SubResource("f2_0")}], "loop": true, "name": &"open", "speed": 100.0}]

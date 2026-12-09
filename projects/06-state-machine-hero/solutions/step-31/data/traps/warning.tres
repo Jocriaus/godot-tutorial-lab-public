@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TrapPhase" format=3]
+
+[ext_resource type="Script" path="res://scripts/trap_phase.gd" id="1_phase"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_trap_warn.wav" id="2_sound"]
+
+[resource]
+script = ExtResource("1_phase")
+name = &"Warning"
+time = 0.4
+animation = &"warning"
+sound = ExtResource("2_sound")

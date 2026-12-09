@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/chest.gd" id="1_chest"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/chest.tres" id="3_chest"]
+[ext_resource type="SpriteFrames" path="res://assets/art/dungeon_effects.tres" id="4_effects"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_clear.wav" id="5_sound"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chest"]
+size = Vector2(14, 8)
+
+[node name="Chest" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_chest")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_shadow")
+hframes = 4
+frame = 1
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_chest")
+animation = &"closed"
+offset = Vector2(0, -8)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_chest")
+
+[node name="Poof" type="AnimatedSprite2D" parent="."]
+visible = false
+z_index = 1
+position = Vector2(0, -8)
+sprite_frames = ExtResource("4_effects")
+animation = &"poof"
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_sound")
+bus = &"SFX"

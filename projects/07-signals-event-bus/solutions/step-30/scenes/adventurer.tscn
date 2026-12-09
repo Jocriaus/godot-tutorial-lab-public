@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/adventurer.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_0bas_body_v01.tres" id="3_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_1out_tunc_v01.tres" id="4_tunic"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_4har_hair_v01.tres" id="5_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_6tla_swrd_v01.tres" id="6_sword"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_swing.wav" id="7_swing"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="8_hurtbox"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hurt.wav" id="9_hurt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(10, 6)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_swing"]
+radius = 10.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(10, 8)
+
+[node name="Adventurer" type="CharacterBody2D"]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_shadow")
+hframes = 4
+frame = 1
+
+[node name="Doll" type="Node2D" parent="."]
+
+[node name="Body" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("3_body")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Tunic" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("4_tunic")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hair" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("5_hair")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Sword" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("6_sword")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Camera" type="Camera2D" parent="."]
+limit_left = 0
+limit_top = 0
+limit_right = 320
+limit_bottom = 224
+
+[node name="SwingBox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="SwingBox"]
+shape = SubResource("CircleShape2D_swing")
+
+[node name="SwingSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_swing")
+bus = &"SFX"
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("8_hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="HurtSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("9_hurt")
+bus = &"SFX"
+
+[connection signal="area_entered" from="SwingBox" to="." method="_on_swing_box_area_entered"]
+[connection signal="hit" from="Hurtbox" to="." method="_on_hurtbox_hit"]

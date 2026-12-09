@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hermit.gd" id="1_hermit"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="2_doll"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hermit_p1_0bas_body_v01.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hermit_p1_1out_robe_v01.png" id="4_robe"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hermit_p1_2clo_clok_v01.png" id="5_cloak"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hermit_p1_4har_bard_v01.png" id="6_beard"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hermit_p1_5hat_hood_v01.png" id="7_hood"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hermit_p1_6tla_staf_v01.png" id="8_staff"]
+[ext_resource type="AnimationLibrary" path="res://assets/art/char_hermit_animations.tres" id="9_anims"]
+[ext_resource type="PackedScene" path="res://scenes/speech_bubble.tscn" id="10_bubble"]
+[ext_resource type="SpriteFrames" path="res://assets/art/forest_effects.tres" id="11_effects"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="12_machine"]
+[ext_resource type="Script" path="res://scripts/hermit_states/sit.gd" id="13_sit"]
+[ext_resource type="Script" path="res://scripts/hermit_states/wander.gd" id="14_wander"]
+[ext_resource type="Script" path="res://scripts/hermit_states/notice.gd" id="15_notice"]
+[ext_resource type="Script" path="res://scripts/hermit_states/talk.gd" id="16_talk"]
+[ext_resource type="Script" path="res://scripts/hermit_states/flee.gd" id="17_flee"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(10, 24)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_near"]
+radius = 24.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_danger"]
+radius = 88.0
+
+[node name="Hermit" type="CharacterBody2D"]
+collision_layer = 0
+script = ExtResource("1_hermit")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Doll" type="Node2D" parent="."]
+script = ExtResource("2_doll")
+
+[node name="Body" type="Sprite2D" parent="Doll"]
+texture = ExtResource("3_body")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Robe" type="Sprite2D" parent="Doll"]
+texture = ExtResource("4_robe")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Cloak" type="Sprite2D" parent="Doll"]
+texture = ExtResource("5_cloak")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Beard" type="Sprite2D" parent="Doll"]
+texture = ExtResource("6_beard")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Hood" type="Sprite2D" parent="Doll"]
+texture = ExtResource("7_hood")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Staff" type="Sprite2D" parent="Doll"]
+texture = ExtResource("8_staff")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Ledge" type="RayCast2D" parent="Doll"]
+position = Vector2(8, -2)
+target_position = Vector2(0, 12)
+
+[node name="Animator" type="AnimationPlayer" parent="."]
+libraries/ = ExtResource("9_anims")
+autoplay = &"sit"
+
+[node name="Near" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Near"]
+position = Vector2(0, -12)
+shape = SubResource("CircleShape2D_near")
+
+[node name="Danger" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Danger"]
+position = Vector2(0, -12)
+shape = SubResource("CircleShape2D_danger")
+
+[node name="Bubble" parent="." instance=ExtResource("10_bubble")]
+position = Vector2(0, -38)
+
+[node name="Effect" type="AnimatedSprite2D" parent="."]
+visible = false
+top_level = true
+sprite_frames = ExtResource("11_effects")
+animation = &"heal"
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
+[node name="Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("12_machine")
+initial_state = NodePath("Sit")
+
+[node name="Sit" type="Node" parent="Machine"]
+script = ExtResource("13_sit")
+goes_to = Array[StringName]([&"Wander", &"Notice", &"Flee"])
+time_limit = 6.5
+fallback = &"Wander"
+
+[node name="Wander" type="Node" parent="Machine"]
+script = ExtResource("14_wander")
+goes_to = Array[StringName]([&"Sit", &"Notice", &"Flee"])
+time_limit = 4.5
+fallback = &"Sit"
+
+[node name="Notice" type="Node" parent="Machine"]
+script = ExtResource("15_notice")
+goes_to = Array[StringName]([&"Talk", &"Flee"])
+time_limit = 0.5
+
+[node name="Talk" type="Node" parent="Machine"]
+script = ExtResource("16_talk")
+goes_to = Array[StringName]([&"Flee"])
+time_limit = 20.0
+
+[node name="Flee" type="Node" parent="Machine"]
+script = ExtResource("17_flee")
+time_limit = 15.0

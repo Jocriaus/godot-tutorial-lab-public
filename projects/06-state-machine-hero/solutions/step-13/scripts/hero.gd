@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: MIT
+class_name Hero
+extends CharacterBody2D
+## The hero: a body that a state machine drives. Each state is a child of
+## Machine, with a script of its own. This script keeps what the states
+## share: running, falling, facing, the doll's animations, sounds, and hits.
+
+## Emitted once the hero has fallen and lain still: the game is lost.
+signal died
+
+## The running speed, in pixels per second, and how fast the speed changes,
+## in pixels per second each second.
+const SPEED := 90.0
+const ACCELERATION := 700.0
+## The pull of gravity, in pixels per second each second, and the fastest
+## the hero falls.
+const GRAVITY := 700.0
+const MAX_FALL := 360.0
+const HURT_SOUND := preload("res://assets/audio/sfx_hurt.wav")
+
+## The way the hero faces: 1 for right, -1 for left.
+var facing := 1
+## Which way the last hit knocks the hero: 1 for right, -1 for left.
+var knock_direction := 1.0
+## The time left in which hits can't hurt, in seconds. It isn't a state: it
+## goes on while the hero runs and jumps.
+var invincible := 0.0
+
+@onready var _doll: Doll = $Doll
+@onready var _animator: AnimationPlayer = $Animator
+@onready var _label: Label = $StateLabel
+@onready var _hurtbox: Hurtbox = $Hurtbox
+@onready var _sound: AudioStreamPlayer = $Sound
+@onready var _machine: StateMachine = $Machine
+
+
+func _ready() -> void:
+	_hurtbox.hit.connect(_on_hurtbox_hit)
+	_machine.state_changed.connect(_on_machine_state_changed)
+
+
+func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed(&"show_states"):
+		_label.visible = not _label.visible
+	# Blink while hits can't hurt.
+	_doll.visible = invincible <= 0.0 or int(invincible * 20.0) % 2 == 0
+
+
+func _physics_process(delta: float) -> void:
+	invincible = maxf(invincible - delta, 0.0)
+	# The current state sets the velocity; then the hero moves.
+	_machine.physics_update(delta)
+	move_and_slide()
+	# The doll is drawn facing right; a negative X scale turns it round.
+	_doll.scale.x = facing
+
+
+## Plays one of the doll's animations.
+func animate(animation_name: StringName) -> void:
+	_animator.play(animation_name)
+
+
+func play_sound(sound: AudioStream) -> void:
+	_sound.stream = sound
+	_sound.play()
+
+
+## The stick or the keys: -1 for left, 1 for right, 0 for neither.
+func direction() -> float:
+	return Input.get_axis(&"move_left", &"move_right")
+
+
+## Runs towards the way the stick points, and faces that way.
+func steer(delta: float) -> void:
+	var stick := direction()
+	velocity.x = move_toward(velocity.x, stick * SPEED, ACCELERATION * delta)
+	if stick != 0.0:
+		facing = 1 if stick > 0.0 else -1
+
+
+## Slows down to a stop, `share` times as fast as running speeds up.
+func slow_down(delta: float, share := 1.0) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, ACCELERATION * share * delta)
+
+
+## Gravity, up to the fastest fall.
+func fall(delta: float) -> void:
+	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+
+
+# Every hit comes through the hurtbox. The hero, not each state, decides
+# what a hit does.
+func _on_hurtbox_hit(damage: int, from: Vector2, _heavy: bool) -> void:
+	if _machine.state.name == &"Dead" or invincible > 0.0:
+		return
+	Game.set_health(Game.health() - damage)
+	# Knocked away from where the hit came from.
+	knock_direction = 1.0 if global_position.x >= from.x else -1.0
+	_machine.transition_to(&"Dead" if Game.health() == 0 else &"Hurt")
+
+
+func _on_machine_state_changed(state_name: StringName) -> void:
+	_label.text = String(state_name).to_upper()

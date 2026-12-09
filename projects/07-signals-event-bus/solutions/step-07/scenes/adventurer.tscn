@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/adventurer.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_0bas_body_v01.tres" id="3_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_1out_tunc_v01.tres" id="4_tunic"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_4har_hair_v01.tres" id="5_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_adventurer_6tla_swrd_v01.tres" id="6_sword"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(10, 6)
+
+[node name="Adventurer" type="CharacterBody2D"]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_shadow")
+hframes = 4
+frame = 1
+
+[node name="Doll" type="Node2D" parent="."]
+
+[node name="Body" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("3_body")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Tunic" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("4_tunic")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hair" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("5_hair")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Sword" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("6_sword")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Camera" type="Camera2D" parent="."]
+limit_left = 0
+limit_top = 0
+limit_right = 320
+limit_bottom = 224

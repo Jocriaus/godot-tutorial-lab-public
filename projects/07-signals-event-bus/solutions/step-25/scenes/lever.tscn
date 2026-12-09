@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lever.gd" id="1_lever"]
+[ext_resource type="SpriteFrames" path="res://assets/art/lever.tres" id="2_frames"]
+[ext_resource type="PackedScene" path="res://scenes/reach.tscn" id="3_reach"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_lever.wav" id="4_sound"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lever"]
+size = Vector2(12, 6)
+
+[node name="Lever" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_lever")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"off"
+offset = Vector2(0, -16)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_lever")
+
+[node name="Reach" parent="." instance=ExtResource("3_reach")]
+position = Vector2(0, -3)
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_sound")
+bus = &"SFX"
+
+[connection signal="used" from="Reach" to="." method="_on_reach_used"]

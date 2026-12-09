@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/state_overlay.gd" id="1_overlay"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+
+[node name="StateOverlay" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("1_overlay")
+
+[node name="Columns" type="HFlowContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 92.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+alignment = 2

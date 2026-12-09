@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/torch.gd" id="1_torch"]
+[ext_resource type="SpriteFrames" path="res://assets/art/torch.tres" id="2_frames"]
+
+[node name="Torch" type="AnimatedSprite2D"]
+sprite_frames = ExtResource("2_frames")
+animation = &"unlit"
+offset = Vector2(0, -16)
+script = ExtResource("1_torch")

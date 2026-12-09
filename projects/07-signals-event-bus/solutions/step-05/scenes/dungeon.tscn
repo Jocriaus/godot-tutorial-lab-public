@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon.gd" id="1_dungeon"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/hall.tscn" id="2_hall"]
+[ext_resource type="PackedScene" path="res://scenes/adventurer.tscn" id="3_adventurer"]
+
+[node name="Dungeon" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_dungeon")
+
+[node name="Hall" parent="." instance=ExtResource("2_hall")]
+
+[node name="Adventurer" parent="." instance=ExtResource("3_adventurer")]
+position = Vector2(160, 144)

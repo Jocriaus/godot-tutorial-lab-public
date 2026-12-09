@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/thorn_trap.gd" id="1_trap"]
+[ext_resource type="Resource" path="res://data/traps/hidden.tres" id="2_hidden"]
+[ext_resource type="Resource" path="res://data/traps/warning.tres" id="3_warning"]
+[ext_resource type="Resource" path="res://data/traps/out.tres" id="4_out"]
+[ext_resource type="Resource" path="res://data/traps/retract.tres" id="5_retract"]
+[ext_resource type="SpriteFrames" path="res://assets/art/forest_trap.tres" id="6_frames"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="7_hitbox"]
+[ext_resource type="Script" path="res://scripts/trap_phase.gd" id="8_phase"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_thorns"]
+size = Vector2(12, 10)
+
+[node name="ThornTrap" type="Node2D"]
+script = ExtResource("1_trap")
+phases = Array[ExtResource("8_phase")]([ExtResource("2_hidden"), ExtResource("3_warning"), ExtResource("4_out"), ExtResource("5_retract")])
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("6_frames")
+animation = &"hidden"
+offset = Vector2(0, -4)
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("7_hitbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_thorns")
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+max_distance = 200.0
+bus = &"SFX"

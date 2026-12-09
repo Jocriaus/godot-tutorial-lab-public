@@ -1,0 +1,65 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_slime.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="f0_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f0_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f0_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f0_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f1_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f1_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f1_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f1_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f2_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f2_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f3_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f3_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f3_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="f3_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 96, 32, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 15.0, "texture": SubResource("f0_0")}, {"duration": 15.0, "texture": SubResource("f0_1")}, {"duration": 15.0, "texture": SubResource("f0_2")}, {"duration": 15.0, "texture": SubResource("f0_3")}], "loop": true, "name": &"idle", "speed": 100.0},
+{"frames": [{"duration": 8.0, "texture": SubResource("f1_0")}, {"duration": 10.0, "texture": SubResource("f1_1")}, {"duration": 20.0, "texture": SubResource("f1_2")}, {"duration": 10.0, "texture": SubResource("f1_3")}], "loop": false, "name": &"hop", "speed": 100.0},
+{"frames": [{"duration": 10.0, "texture": SubResource("f2_0")}, {"duration": 10.0, "texture": SubResource("f2_1")}], "loop": false, "name": &"hurt", "speed": 100.0},
+{"frames": [{"duration": 6.0, "texture": SubResource("f3_0")}, {"duration": 6.0, "texture": SubResource("f3_1")}, {"duration": 10.0, "texture": SubResource("f3_2")}, {"duration": 15.0, "texture": SubResource("f3_3")}], "loop": false, "name": &"pop", "speed": 100.0}]

@@ -18,6 +18,8 @@ controller.
 - [03 Dodge Arena](projects/03-dodge-arena/README.md)
 - [04 Shader Studio](projects/04-shader-studio/README.md)
 - [05 Animation Workshop](projects/05-animation-workshop/README.md)
+- [06 State Machine Hero](projects/06-state-machine-hero/README.md)
+- [07 Signals and Event Bus](projects/07-signals-event-bus/README.md)
 
 ## How a lesson works
 

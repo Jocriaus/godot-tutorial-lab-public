@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/thornback.gd" id="1_thornback"]
+[ext_resource type="SpriteFrames" path="res://assets/art/forest_thornback.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="3_hitbox"]
+[ext_resource type="SpriteFrames" path="res://assets/art/forest_effects.tres" id="4_effects"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="5_hurtbox"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="6_machine"]
+[ext_resource type="Script" path="res://scripts/thornback_states/patrol.gd" id="7_patrol"]
+[ext_resource type="Script" path="res://scripts/thornback_states/notice.gd" id="8_notice"]
+[ext_resource type="Script" path="res://scripts/thornback_states/charge.gd" id="9_charge"]
+[ext_resource type="Script" path="res://scripts/thornback_states/dazed.gd" id="10_dazed"]
+[ext_resource type="Script" path="res://scripts/thornback_states/hurt.gd" id="11_hurt"]
+[ext_resource type="Script" path="res://scripts/thornback_states/dead.gd" id="12_dead"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(24, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horns"]
+size = Vector2(10, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(24, 18)
+
+[node name="Thornback" type="CharacterBody2D"]
+collision_layer = 4
+script = ExtResource("1_thornback")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Flip" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Flip"]
+sprite_frames = ExtResource("2_frames")
+animation = &"walk"
+offset = Vector2(0, -14)
+
+[node name="Sight" type="RayCast2D" parent="Flip"]
+position = Vector2(8, -10)
+target_position = Vector2(96, 0)
+collision_mask = 3
+
+[node name="Ledge" type="RayCast2D" parent="Flip"]
+position = Vector2(14, -2)
+target_position = Vector2(0, 12)
+
+[node name="Horns" type="Area2D" parent="Flip"]
+collision_layer = 0
+collision_mask = 8
+monitoring = false
+monitorable = false
+script = ExtResource("3_hitbox")
+heavy = true
+
+[node name="Shape" type="CollisionShape2D" parent="Flip/Horns"]
+position = Vector2(14, -8)
+shape = SubResource("RectangleShape2D_horns")
+
+[node name="Effect" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(0, -24)
+sprite_frames = ExtResource("4_effects")
+animation = &"stars"
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("5_hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -9)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
+[node name="Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("6_machine")
+initial_state = NodePath("Patrol")
+
+[node name="Patrol" type="Node" parent="Machine"]
+script = ExtResource("7_patrol")
+goes_to = Array[StringName]([&"Notice"])
+
+[node name="Notice" type="Node" parent="Machine"]
+script = ExtResource("8_notice")
+goes_to = Array[StringName]([&"Charge"])
+time_limit = 0.6
+fallback = &"Patrol"
+
+[node name="Charge" type="Node" parent="Machine"]
+script = ExtResource("9_charge")
+goes_to = Array[StringName]([&"Dazed", &"Patrol"])
+time_limit = 1.6
+fallback = &"Patrol"
+
+[node name="Dazed" type="Node" parent="Machine"]
+script = ExtResource("10_dazed")
+goes_to = Array[StringName]([&"Patrol", &"Hurt", &"Dead"])
+time_limit = 1.6
+fallback = &"Patrol"
+
+[node name="Hurt" type="Node" parent="Machine"]
+script = ExtResource("11_hurt")
+goes_to = Array[StringName]([&"Patrol"])
+time_limit = 0.4
+fallback = &"Patrol"
+
+[node name="Dead" type="Node" parent="Machine"]
+script = ExtResource("12_dead")

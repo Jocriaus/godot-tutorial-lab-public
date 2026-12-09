@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pot.gd" id="1_pot"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_props.png" id="3_props"]
+[ext_resource type="SpriteFrames" path="res://assets/art/dungeon_effects.tres" id="4_effects"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pot.wav" id="5_sound"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(12, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bump"]
+size = Vector2(16, 10)
+
+[node name="Pot" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_pot")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_shadow")
+hframes = 4
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("3_props")
+offset = Vector2(0, -12)
+hframes = 5
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_base")
+
+[node name="Bump" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Bump"]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_bump")
+
+[node name="Shards" type="AnimatedSprite2D" parent="."]
+visible = false
+z_index = 1
+position = Vector2(0, -8)
+sprite_frames = ExtResource("4_effects")
+animation = &"shards"
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_sound")
+bus = &"SFX"
+
+[connection signal="body_entered" from="Bump" to="." method="_on_bump_body_entered"]
+[connection signal="animation_finished" from="Shards" to="." method="_on_shards_animation_finished"]

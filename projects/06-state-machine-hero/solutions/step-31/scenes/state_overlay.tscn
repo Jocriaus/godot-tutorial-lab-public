@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/state_overlay.gd" id="1_overlay"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/state_bot.gd" id="3_bot"]
+
+[node name="StateOverlay" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("1_overlay")
+
+[node name="Columns" type="HFlowContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 92.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+alignment = 2
+
+[node name="Report" type="Label" parent="."]
+visible = false
+offset_left = 92.0
+offset_top = 4.0
+offset_right = 316.0
+offset_bottom = 176.0
+theme = ExtResource("2_theme")
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/line_spacing = -1
+
+[node name="Bot" type="Node" parent="."]
+script = ExtResource("3_bot")

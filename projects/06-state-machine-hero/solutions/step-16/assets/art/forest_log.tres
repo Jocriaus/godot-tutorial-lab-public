@@ -1,0 +1,37 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/forest_log.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="f0_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 48, 16)
+
+[sub_resource type="AtlasTexture" id="f1_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 16, 48, 16)
+
+[sub_resource type="AtlasTexture" id="f1_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 16, 48, 16)
+
+[sub_resource type="AtlasTexture" id="f2_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 32, 48, 16)
+
+[sub_resource type="AtlasTexture" id="f3_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 48, 48, 16)
+
+[sub_resource type="AtlasTexture" id="f3_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 48, 48, 16)
+
+[sub_resource type="AtlasTexture" id="f3_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 48, 48, 16)
+
+[resource]
+animations = [{"frames": [{"duration": 100.0, "texture": SubResource("f0_0")}], "loop": true, "name": &"still", "speed": 100.0},
+{"frames": [{"duration": 6.0, "texture": SubResource("f1_0")}, {"duration": 6.0, "texture": SubResource("f1_1")}], "loop": true, "name": &"shaking", "speed": 100.0},
+{"frames": [{"duration": 100.0, "texture": SubResource("f2_0")}], "loop": true, "name": &"falling", "speed": 100.0},
+{"frames": [{"duration": 10.0, "texture": SubResource("f3_0")}, {"duration": 10.0, "texture": SubResource("f3_1")}, {"duration": 10.0, "texture": SubResource("f3_2")}], "loop": false, "name": &"regrow", "speed": 100.0}]

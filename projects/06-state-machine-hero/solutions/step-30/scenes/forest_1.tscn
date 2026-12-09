@@ -1,0 +1,163 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="TileSet" path="res://scenes/forest_tiles.tres" id="2_3tai3"]
+[ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="3_hero"]
+[ext_resource type="Texture2D" path="res://assets/art/forest_back_far.png" id="4_far"]
+[ext_resource type="Texture2D" path="res://assets/art/forest_back_near.png" id="5_near"]
+[ext_resource type="Script" path="res://scripts/hero_camera.gd" id="6_camera"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_forest_adventure.wav" id="7_music"]
+[ext_resource type="PackedScene" path="res://shell/pause_menu.tscn" id="8_pause"]
+[ext_resource type="PackedScene" path="res://scenes/dummy.tscn" id="9_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://shell/end_screen.tscn" id="11_end"]
+[ext_resource type="PackedScene" path="res://scenes/state_overlay.tscn" id="12_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/falling_log.tscn" id="13_log"]
+[ext_resource type="PackedScene" path="res://scenes/thorn_trap.tscn" id="14_trap"]
+[ext_resource type="Resource" path="res://data/traps/hidden.tres" id="15_hidden"]
+[ext_resource type="Resource" path="res://data/traps/warning.tres" id="16_warning"]
+[ext_resource type="Resource" path="res://data/traps/out.tres" id="17_out"]
+[ext_resource type="Resource" path="res://data/traps/retract.tres" id="18_retract"]
+[ext_resource type="Script" path="res://scripts/trap_phase.gd" id="19_phase"]
+[ext_resource type="PackedScene" path="res://scenes/thornback.tscn" id="20_thornback"]
+[ext_resource type="PackedScene" path="res://scenes/gate.tscn" id="22_gate"]
+[ext_resource type="PackedScene" path="res://scenes/level_card.tscn" id="23_card"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="24_machine"]
+[ext_resource type="Script" path="res://scripts/level_states/intro.gd" id="25_intro"]
+[ext_resource type="Script" path="res://scripts/level_states/play.gd" id="26_play"]
+[ext_resource type="Script" path="res://scripts/level_states/cleared.gd" id="27_cleared"]
+[ext_resource type="Script" path="res://scripts/level_states/exit.gd" id="28_exit"]
+[ext_resource type="PackedScene" path="res://scenes/shrine.tscn" id="29_shrine"]
+[ext_resource type="PackedScene" path="res://scenes/berry_bush.tscn" id="30_berries"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_left"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_right"]
+normal = Vector2(-1, 0)
+
+[node name="Level" type="Node2D" unique_id=1632643993]
+script = ExtResource("1_level")
+
+[node name="FarTrees" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.25, 1)
+repeat_size = Vector2(320, 0)
+
+[node name="Picture" type="Sprite2D" parent="FarTrees"]
+position = Vector2(0, -4)
+texture = ExtResource("4_far")
+centered = false
+
+[node name="NearTrees" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.5, 1)
+repeat_size = Vector2(320, 0)
+
+[node name="Picture" type="Sprite2D" parent="NearTrees"]
+position = Vector2(0, -4)
+texture = ExtResource("5_near")
+centered = false
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=916139402]
+tile_map_data = PackedByteArray("AAAfAAQAAAACAAEAAAAgAAQAAAADAAEAAAAhAAQAAAAEAAEAAAAHAAUAAAACAAEAAAAIAAUAAAADAAEAAAAJAAUAAAAEAAEAAAAXAAYAAAAAAAAAAAAYAAYAAAABAAAAAAAZAAYAAAABAAAAAAAaAAYAAAABAAAAAAAbAAYAAAABAAAAAAAcAAYAAAABAAAAAAAdAAYAAAACAAAAAAAXAAcAAAAFAAAAAAAYAAcAAAADAAAAAAAZAAcAAAADAAAAAAAaAAcAAAADAAAAAAAbAAcAAAADAAAAAAAcAAcAAAAGAAEAAAAdAAcAAAAGAAAAAAAAAAgAAAABAAAAAAABAAgAAAABAAAAAAACAAgAAAABAAAAAAADAAgAAAABAAAAAAAEAAgAAAABAAAAAAAFAAgAAAABAAAAAAAGAAgAAAABAAAAAAAHAAgAAAABAAAAAAAIAAgAAAABAAAAAAAJAAgAAAABAAAAAAAKAAgAAAABAAAAAAALAAgAAAABAAAAAAAMAAgAAAABAAAAAAANAAgAAAACAAAAAAARAAgAAAAAAAAAAAASAAgAAAABAAAAAAATAAgAAAABAAAAAAAUAAgAAAABAAAAAAAVAAgAAAABAAAAAAAWAAgAAAABAAAAAAAXAAgAAAAFAAAAAAAYAAgAAAADAAAAAAAZAAgAAAAFAAEAAAAaAAgAAAADAAAAAAAbAAgAAAADAAAAAAAcAAgAAAADAAAAAAAdAAgAAAAGAAAAAAAeAAgAAAABAAAAAAAfAAgAAAABAAAAAAAgAAgAAAABAAAAAAAhAAgAAAABAAAAAAAiAAgAAAABAAAAAAAjAAgAAAABAAAAAAAkAAgAAAABAAAAAAAlAAgAAAABAAAAAAAmAAgAAAABAAAAAAAnAAgAAAABAAAAAAAAAAkAAAADAAAAAAABAAkAAAADAAAAAAACAAkAAAADAAAAAAADAAkAAAADAAAAAAAEAAkAAAADAAAAAAAFAAkAAAADAAAAAAAGAAkAAAADAAAAAAAHAAkAAAADAAAAAAAIAAkAAAADAAAAAAAJAAkAAAADAAAAAAAKAAkAAAADAAAAAAALAAkAAAADAAAAAAAMAAkAAAADAAAAAAANAAkAAAAGAAAAAAARAAkAAAAFAAAAAAASAAkAAAADAAAAAAATAAkAAAADAAAAAAAUAAkAAAADAAAAAAAVAAkAAAADAAAAAAAWAAkAAAADAAAAAAAXAAkAAAADAAAAAAAYAAkAAAADAAAAAAAZAAkAAAADAAAAAAAaAAkAAAADAAAAAAAbAAkAAAADAAAAAAAcAAkAAAADAAAAAAAdAAkAAAADAAAAAAAeAAkAAAADAAAAAAAfAAkAAAADAAAAAAAgAAkAAAADAAAAAAAhAAkAAAADAAAAAAAiAAkAAAADAAAAAAAjAAkAAAADAAAAAAAkAAkAAAADAAAAAAAlAAkAAAADAAAAAAAmAAkAAAADAAAAAAAnAAkAAAADAAAAAAAAAAoAAAAEAAAAAAABAAoAAAAEAAAAAAACAAoAAAAEAAAAAAADAAoAAAAEAAAAAAAEAAoAAAAEAAAAAAAFAAoAAAAEAAAAAAAGAAoAAAAEAAAAAAAHAAoAAAAEAAAAAAAIAAoAAAAEAAAAAAAJAAoAAAAEAAAAAAAKAAoAAAAEAAAAAAALAAoAAAAEAAAAAAAMAAoAAAAEAAAAAAANAAoAAAAEAAAAAAARAAoAAAAEAAAAAAASAAoAAAAEAAAAAAATAAoAAAAEAAAAAAAUAAoAAAAEAAAAAAAVAAoAAAAEAAAAAAAWAAoAAAAEAAAAAAAXAAoAAAAEAAAAAAAYAAoAAAAEAAAAAAAZAAoAAAAEAAAAAAAaAAoAAAAEAAAAAAAbAAoAAAAEAAAAAAAcAAoAAAAEAAAAAAAdAAoAAAAEAAAAAAAeAAoAAAAEAAAAAAAfAAoAAAAEAAAAAAAgAAoAAAAEAAAAAAAhAAoAAAAEAAAAAAAiAAoAAAAEAAAAAAAjAAoAAAAEAAAAAAAkAAoAAAAEAAAAAAAlAAoAAAAEAAAAAAAmAAoAAAAEAAAAAAAnAAoAAAAEAAAAAAA=")
+tile_set = ExtResource("2_3tai3")
+
+[node name="Deco" type="TileMapLayer" parent="." unique_id=1432536017]
+tile_map_data = PackedByteArray("AAAZAAUAAAACAAIAAAAEAAcAAAACAAIAAAALAAcAAAACAAIAAAAUAAcAAAACAAIAAAAjAAcAAAADAAIAAAAOAAoAAAAHAAEAAAAPAAoAAAAHAAEAAAAQAAoAAAAHAAEAAAA=")
+tile_set = ExtResource("2_3tai3")
+
+[node name="Edges" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Left" type="CollisionShape2D" parent="Edges"]
+shape = SubResource("WorldBoundaryShape2D_left")
+
+[node name="Right" type="CollisionShape2D" parent="Edges"]
+position = Vector2(640, 0)
+shape = SubResource("WorldBoundaryShape2D_right")
+
+[node name="FallingLog" parent="." instance=ExtResource("13_log")]
+position = Vector2(248, 128)
+
+[node name="ThornTrap" parent="." instance=ExtResource("14_trap")]
+position = Vector2(504, 128)
+
+[node name="ThornTrap2" parent="." instance=ExtResource("14_trap")]
+position = Vector2(520, 128)
+start_offset = 0.4
+
+[node name="ThornTrap3" parent="." instance=ExtResource("14_trap")]
+position = Vector2(536, 128)
+start_offset = 0.8
+
+[node name="DoubleTrap" parent="." instance=ExtResource("14_trap")]
+position = Vector2(424, 96)
+phases = Array[ExtResource("19_phase")]([ExtResource("15_hidden"), ExtResource("16_warning"), ExtResource("17_out"), ExtResource("18_retract"), ExtResource("17_out"), ExtResource("18_retract")])
+
+[node name="Shrine" parent="." instance=ExtResource("29_shrine")]
+position = Vector2(200, 128)
+
+[node name="Berries" parent="." instance=ExtResource("30_berries")]
+position = Vector2(576, 128)
+
+[node name="Gate" parent="." instance=ExtResource("22_gate")]
+position = Vector2(624, 128)
+
+[node name="Thornback" parent="." instance=ExtResource("20_thornback")]
+position = Vector2(320, 128)
+
+[node name="Dummy" parent="." instance=ExtResource("9_dummy")]
+position = Vector2(150, 128)
+scale = Vector2(-1, 1)
+
+[node name="Hero" parent="." instance=ExtResource("3_hero")]
+position = Vector2(48, 128)
+
+[node name="Camera" type="Camera2D" parent="Hero"]
+position = Vector2(0, -24)
+limit_left = 0
+limit_top = -4
+limit_right = 640
+limit_bottom = 176
+script = ExtResource("6_camera")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_music")
+autoplay = true
+bus = &"Music"
+
+[node name="HUD" parent="." instance=ExtResource("10_hud")]
+
+[node name="Card" parent="." instance=ExtResource("23_card")]
+
+[node name="StateOverlay" parent="." instance=ExtResource("12_overlay")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+visible = false
+
+[node name="EndScreen" parent="." instance=ExtResource("11_end")]
+visible = false
+
+[node name="Flow" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("24_machine")
+initial_state = NodePath("Intro")
+
+[node name="Intro" type="Node" parent="Flow"]
+script = ExtResource("25_intro")
+goes_to = Array[StringName]([&"Play"])
+time_limit = 4.0
+fallback = &"Play"
+
+[node name="Play" type="Node" parent="Flow"]
+script = ExtResource("26_play")
+goes_to = Array[StringName]([&"Cleared"])
+
+[node name="Cleared" type="Node" parent="Flow"]
+script = ExtResource("27_cleared")
+goes_to = Array[StringName]([&"Exit"])
+
+[node name="Exit" type="Node" parent="Flow"]
+script = ExtResource("28_exit")
+
+[connection signal="cleared" from="." to="Gate" method="open"]
+
+[connection signal="entered" from="Gate" to="." method="leave"]

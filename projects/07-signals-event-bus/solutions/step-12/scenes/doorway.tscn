@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/doorway.gd" id="1_doorway"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_doorway"]
+size = Vector2(32, 12)
+
+[node name="Doorway" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_doorway")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_doorway")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

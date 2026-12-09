@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hero.gd" id="1_hero"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hero_p1_0bas_body_v01.png" id="2_body"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hero_p1_1out_tunc_v01.png" id="3_tunic"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hero_p1_4har_hair_v01.png" id="4_hair"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hero_p1_6tla_swrd_v01.png" id="5_sword"]
+[ext_resource type="Texture2D" path="res://assets/art/char_hero_p1_7tlb_shld_v01.png" id="6_shield"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="7_doll"]
+[ext_resource type="AnimationLibrary" path="res://assets/art/char_hero_animations.tres" id="8_anims"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="9_theme"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="10_hurtbox"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="11_hitbox"]
+[ext_resource type="SpriteFrames" path="res://assets/art/forest_effects.tres" id="12_effects"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="13_machine"]
+[ext_resource type="Script" path="res://scripts/hero_states/idle.gd" id="14_idle"]
+[ext_resource type="Script" path="res://scripts/hero_states/run.gd" id="15_run"]
+[ext_resource type="Script" path="res://scripts/hero_states/jump.gd" id="16_jump"]
+[ext_resource type="Script" path="res://scripts/hero_states/fall.gd" id="17_fall"]
+[ext_resource type="Script" path="res://scripts/hero_states/attack.gd" id="18_attack"]
+[ext_resource type="Script" path="res://scripts/hero_states/hurt.gd" id="19_hurt"]
+[ext_resource type="Script" path="res://scripts/hero_states/dead.gd" id="20_dead"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hero"]
+size = Vector2(10, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(8, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
+size = Vector2(22, 18)
+
+[node name="Hero" type="CharacterBody2D" groups=["hero"]]
+script = ExtResource("1_hero")
+collision_layer = 2
+collision_mask = 1
+
+[node name="Doll" type="Node2D" parent="."]
+script = ExtResource("7_doll")
+
+[node name="Body" type="Sprite2D" parent="Doll"]
+texture = ExtResource("2_body")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Tunic" type="Sprite2D" parent="Doll"]
+texture = ExtResource("3_tunic")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Hair" type="Sprite2D" parent="Doll"]
+texture = ExtResource("4_hair")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Sword" type="Sprite2D" parent="Doll"]
+texture = ExtResource("5_sword")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="Shield" type="Sprite2D" parent="Doll"]
+texture = ExtResource("6_shield")
+offset = Vector2(0, -12)
+hframes = 8
+vframes = 8
+
+[node name="SwordHitbox" type="Area2D" parent="Doll"]
+collision_layer = 0
+collision_mask = 16
+monitoring = false
+monitorable = false
+script = ExtResource("11_hitbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Doll/SwordHitbox"]
+position = Vector2(14, -14)
+shape = SubResource("RectangleShape2D_sword")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -13)
+shape = SubResource("RectangleShape2D_hero")
+
+[node name="Stars" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(0, -30)
+sprite_frames = ExtResource("12_effects")
+animation = &"stars"
+
+[node name="Animator" type="AnimationPlayer" parent="."]
+libraries/ = ExtResource("8_anims")
+
+[node name="StateLabel" type="Label" parent="."]
+visible = false
+offset_left = -30.0
+offset_top = -46.0
+offset_right = 30.0
+offset_bottom = -36.0
+theme = ExtResource("9_theme")
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+text = "IDLE"
+horizontal_alignment = 1
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("10_hurtbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="Sound" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
+[node name="Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("13_machine")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="Machine"]
+script = ExtResource("14_idle")
+
+[node name="Run" type="Node" parent="Machine"]
+script = ExtResource("15_run")
+
+[node name="Jump" type="Node" parent="Machine"]
+script = ExtResource("16_jump")
+
+[node name="Fall" type="Node" parent="Machine"]
+script = ExtResource("17_fall")
+
+[node name="Attack" type="Node" parent="Machine" node_paths=PackedStringArray("sword")]
+script = ExtResource("18_attack")
+sword = NodePath("../../Doll/SwordHitbox")
+
+[node name="Hurt" type="Node" parent="Machine"]
+script = ExtResource("19_hurt")
+
+[node name="Dead" type="Node" parent="Machine"]
+script = ExtResource("20_dead")

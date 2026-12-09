@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/treasure.gd" id="1_treasure"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/big_chest.tres" id="3_frames"]
+[ext_resource type="PackedScene" path="res://scenes/reach.tscn" id="4_reach"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_chest.wav" id="5_lid"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_treasure"]
+size = Vector2(28, 10)
+
+[node name="Treasure" type="StaticBody2D"]
+collision_mask = 0
+script = ExtResource("1_treasure")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, -1)
+texture = ExtResource("2_shadow")
+hframes = 4
+frame = 3
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_frames")
+animation = &"closed"
+offset = Vector2(0, -16)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_treasure")
+
+[node name="Reach" parent="." instance=ExtResource("4_reach")]
+position = Vector2(0, -5)
+
+[node name="Lid" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_lid")
+bus = &"SFX"
+
+[connection signal="used" from="Reach" to="." method="_on_reach_used"]

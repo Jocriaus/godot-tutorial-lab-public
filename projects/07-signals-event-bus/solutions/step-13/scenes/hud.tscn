@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="1_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="2_icons"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_heart"]
+atlas = ExtResource("2_icons")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coin"]
+atlas = ExtResource("2_icons")
+region = Rect2(48, 0, 16, 16)
+
+[node name="HUD" type="CanvasLayer"]
+
+[node name="Bar" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_theme")
+
+[node name="Hearts" type="HBoxContainer" parent="Bar"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 2.0
+offset_right = 54.0
+offset_bottom = 18.0
+theme_override_constants/separation = 1
+
+[node name="Heart1" type="TextureRect" parent="Bar/Hearts"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_heart")
+
+[node name="Heart2" type="TextureRect" parent="Bar/Hearts"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_heart")
+
+[node name="Heart3" type="TextureRect" parent="Bar/Hearts"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_heart")
+
+[node name="Coins" type="HBoxContainer" parent="Bar"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 2.0
+offset_right = -4.0
+offset_bottom = 18.0
+grow_horizontal = 0
+theme_override_constants/separation = 2
+alignment = 2
+
+[node name="Icon" type="TextureRect" parent="Bar/Coins"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_coin")
+
+[node name="Count" type="Label" parent="Bar/Coins"]
+layout_mode = 2
+text = "0"
+vertical_alignment = 1

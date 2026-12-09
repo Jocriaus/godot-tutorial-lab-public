@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: MIT
+extends Control
+## The title screen: New Game, Continue, Options and Quit. New Game and
+## Continue pick a save slot, then open the game's first scene, which each
+## game sets in Game Scene in the Inspector.
+
+## How long the screen takes to fade to black before the game starts.
+const FADE_TIME := 0.25
+
+## The scene New Game and Continue open.
+@export_file("*.tscn") var game_scene := ""
+
+@onready var _menu: MenuButtons = $Menu
+@onready var _new_game: Button = $Menu/NewGame
+@onready var _continue: Button = $Menu/Continue
+@onready var _options_button: Button = $Menu/Options
+@onready var _quit: Button = $Menu/Quit
+@onready var _options: OptionsScreen = $Options
+@onready var _slot_picker: SlotPicker = $SlotPicker
+
+# Whether the slot picker is open for New Game (true) or Continue (false).
+var _for_new_game := true
+
+
+func _ready() -> void:
+	_new_game.pressed.connect(_open_slot_picker.bind(true))
+	_continue.pressed.connect(_open_slot_picker.bind(false))
+	_slot_picker.chosen.connect(_on_slot_chosen)
+	_slot_picker.closed.connect(_on_slot_picker_closed)
+	_options_button.pressed.connect(_options.open)
+	_options.closed.connect(_menu.focus_last)
+	_quit.pressed.connect(_on_quit_pressed)
+	_menu.set_button_enabled(_continue, Saves.has_any_save())
+	_menu.focus_first()
+
+
+func _open_slot_picker(for_new_game: bool) -> void:
+	_for_new_game = for_new_game
+	_slot_picker.open(for_new_game)
+
+
+func _on_slot_picker_closed() -> void:
+	_menu.focus_last()
+
+
+func _on_slot_chosen(slot: int) -> void:
+	if _for_new_game:
+		Saves.new_run(slot)
+	elif not Saves.load_run(slot):
+		_continue.grab_focus()
+		return
+	if game_scene == "":
+		Toast.show_message("No game scene yet: set Game Scene on Title")
+		_on_slot_picker_closed()
+		return
+	# Stop the menu so a second press can't start the game twice.
+	_menu.process_mode = Node.PROCESS_MODE_DISABLED
+	var fade := create_tween()
+	fade.tween_property(self, "modulate", Color.BLACK, FADE_TIME)
+	await fade.finished
+	get_tree().change_scene_to_file(game_scene)
+
+
+func _on_quit_pressed() -> void:
+	get_tree().quit()

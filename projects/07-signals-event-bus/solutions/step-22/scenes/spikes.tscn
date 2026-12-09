@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/spikes.gd" id="1_spikes"]
+[ext_resource type="SpriteFrames" path="res://assets/art/spikes.tres" id="2_frames"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_spikes.wav" id="3_sound"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_spikes"]
+size = Vector2(12, 12)
+
+[node name="Spikes" type="Area2D"]
+collision_layer = 0
+collision_mask = 16
+monitoring = false
+script = ExtResource("1_spikes")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"down"
+autoplay = "down"
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_spikes")
+
+[node name="Cycle" type="Timer" parent="."]
+one_shot = true
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sound")
+bus = &"SFX"
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="timeout" from="Cycle" to="." method="_on_cycle_timeout"]
