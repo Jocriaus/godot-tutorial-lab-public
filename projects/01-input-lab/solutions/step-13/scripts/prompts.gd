@@ -38,6 +38,9 @@ const PAD_GLYPHS: Dictionary[int, Rect2] = {
 ## or the mouse.
 var using_controller := false
 
+# The device number of the controller the player last used, or -1.
+var _last_pad := -1
+
 
 func _ready() -> void:
 	# Keep listening while the game is paused, so the pause menu's prompts
@@ -52,8 +55,10 @@ func _input(event: InputEvent) -> void:
 		controller = false
 	elif event is InputEventJoypadButton:
 		controller = true
+		_last_pad = event.device
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_DEADZONE:
 		controller = true
+		_last_pad = event.device
 	if controller != using_controller:
 		using_controller = controller
 		changed.emit()
@@ -61,15 +66,16 @@ func _input(event: InputEvent) -> void:
 
 # Godot starts reading a controller the moment it is plugged in, and every
 # action is bound to all devices, so a new controller works at once; this only
-# tells the player. A controller that is pulled out can't be the last device
-# used any more, so the prompts go back to the keyboard.
+# tells the player. If the controller pulled out is the one the player last
+# used, the prompts go back to the keyboard; pulling out another one, such as
+# a second controller lying on the table, changes nothing.
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		var joy_name := Input.get_joy_name(device)
 		Toast.show_message("Controller connected: %s" % joy_name if joy_name != "" else "Controller connected")
 	else:
 		Toast.show_message("Controller disconnected")
-		if using_controller:
+		if using_controller and device == _last_pad:
 			using_controller = false
 			changed.emit()
 

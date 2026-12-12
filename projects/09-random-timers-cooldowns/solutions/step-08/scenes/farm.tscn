@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/farm.gd" id="1_farm"]
+[ext_resource type="PackedScene" path="res://scenes/maps/outside.tscn" id="2_kjpqf"]
+[ext_resource type="PackedScene" path="res://scenes/farmer.tscn" id="3_farmer"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://shell/pause_menu.tscn" id="4_pause"]
+[ext_resource type="PackedScene" path="res://shell/end_screen.tscn" id="5_end"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_farm.wav" id="6_music"]
+
+[node name="Farm" type="Node2D" unique_id=560036020]
+script = ExtResource("1_farm")
+
+[node name="World" type="Node2D" parent="." unique_id=853275397]
+y_sort_enabled = true
+
+[node name="Outside" parent="World" unique_id=175148130 instance=ExtResource("2_kjpqf")]
+
+[node name="Farmer" parent="World" instance=ExtResource("3_farmer")]
+position = Vector2(232, 228)
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("4_pause")]
+
+[node name="EndScreen" parent="." instance=ExtResource("5_end")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_music")
+autoplay = true
+bus = &"Music"

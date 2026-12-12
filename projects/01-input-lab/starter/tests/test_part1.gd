@@ -579,7 +579,7 @@ func _expect_focus(button: Control, when: String) -> String:
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused == button:
 		return ""
-	return "%s, %s has the focus, expected %s" % [when, focused.name if focused else "nothing", button.name]
+	return "%s, %s has the focus, expected %s" % [when, str(focused.name) if focused else "nothing", button.name]
 
 
 # Step 6: pause menu ------------------------------------------------------

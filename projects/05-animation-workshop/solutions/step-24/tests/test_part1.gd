@@ -300,9 +300,9 @@ func test_s03_controls_list_the_actions() -> Variant:
 			names.append((child as Label).text)
 	options.free()
 	var want: Array[String] = ["Move left", "Move right", "Run", "Jump", "Use", "Pause"]
-	for name in want:
-		if name not in names:
-			return "Options > Controls doesn't list %s (it lists %s)" % [name, names]
+	for label in want:
+		if label not in names:
+			return "Options > Controls doesn't list %s (it lists %s)" % [label, names]
 	return ""
 
 

@@ -12,7 +12,9 @@ const SPEED := 70.0
 const SWING_REACH := 12.0
 const SWING_DAMAGE := 1
 ## Each facing as a direction.
-const AIM := {"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT}
+const AIM: Dictionary[String, Vector2] = {
+	"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT,
+}
 
 ## Which way they face: "down", "up", "right" or "left", as the animations
 ## are named.

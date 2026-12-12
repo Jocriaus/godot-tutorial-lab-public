@@ -1015,7 +1015,8 @@ func _animation() -> StringName:
 of pictures; here every picture is an AtlasTexture, a rectangle cut out of
 the sheet, which is what the sprite-sheet dialog makes for each cell you
 click. An AnimatedSprite2D shows one animation at a time and `play()` starts
-another; asking it to play the one it already plays changes nothing, so
+another; asking it to play the one it is already playing changes nothing
+(only a non-looping one that has finished starts again), so
 `_physics_process` can ask every frame. The runner's speed decides which:
 standing still is `idle`, up to walking speed `walk`, faster `run`.
 
@@ -1369,9 +1370,10 @@ and plays a second animation when the runner collects it.
    length 0.3, looping off. Key the sprite at 0 and at 0.3: **Position**
    (0, −8) then (0, −20), **Scale** (1, 1) then (1.5, 1.5), and **Modulate**
    white then white with **A** 0. Save.
-7. **Coins in the room.** Open `room_1.tscn`, add a **Node2D** named `Coins`,
-   and put eight coins in it, named `Coin0` to `Coin7`, each with its
-   **Number**:
+7. **Coins in the room.** Write `scripts/coin.gd` (below) first: **Number**
+   is its `@export`, and the Inspector shows it once the script is saved.
+   Open `room_1.tscn`, add a **Node2D** named `Coins`, and put eight coins
+   in it, named `Coin0` to `Coin7`, each with its **Number**:
 
    | Node | Position | Number |
    | --- | --- | --- |
@@ -1517,11 +1519,12 @@ var _runner_near := false
 
 @onready var _player: AnimationPlayer = $Player
 @onready var _shape: CollisionShape2D = $Shape
+@onready var _reach: Area2D = $Reach
 
 
 func _ready() -> void:
-	$Reach.body_entered.connect(_on_reach.bind(true))
-	$Reach.body_exited.connect(_on_reach.bind(false))
+	_reach.body_entered.connect(_on_reach.bind(true))
+	_reach.body_exited.connect(_on_reach.bind(false))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1609,11 +1612,12 @@ var _runner_near := false
 
 @onready var _player: AnimationPlayer = $Player
 @onready var _shape: CollisionShape2D = $Shape
+@onready var _reach: Area2D = $Reach
 
 
 func _ready() -> void:
-	$Reach.body_entered.connect(_on_reach.bind(true))
-	$Reach.body_exited.connect(_on_reach.bind(false))
+	_reach.body_entered.connect(_on_reach.bind(true))
+	_reach.body_exited.connect(_on_reach.bind(false))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1648,8 +1652,10 @@ the animation's own time, so they stay right if you change its speed or
 length, and you can see and drag them in the timeline. The door no longer
 waits for the animation to finish: half way through the swing, when the
 gap is wide enough, `_let_through` clears the way. One player can play the
-latch and then the hinges because the second clip starts as the first one
-ends.
+latch and then the hinges although the two clips overlap: an audio track
+gives each clip its own voice, up to the AnimationPlayer's **Audio Max
+Polyphony** (32), so the hinges starting at 0.1 s don't cut the latch
+short.
 
 **Screenshot:** ![The door's open animation: under the Sprite tracks, a Call Method track on Door with one key, _let_through(), at 0.3 s, and an Audio Playback track on Sound whose two clips start at 0 and 0.1 s](../../docs/img/05/step-13.png)
 
@@ -1833,8 +1839,11 @@ move with their own timing.
    (0, 2.5), with **One Way Collision** on. Save it as
    `res://scenes/platform.tscn` and attach a script at
    `res://scripts/moving_platform.gd`.
-2. **Two platforms.** Open `room_1.tscn`, add a **Node2D** named
-   `Platforms`, and put two platforms in it:
+2. **Two platforms.** Write `scripts/moving_platform.gd` (below) first:
+   **Travel**, **Duration**, **Pause** and **Transition** are its `@export`s,
+   and the Inspector shows them once the script is saved. Open
+   `room_1.tscn`, add a **Node2D** named `Platforms`, and put two platforms
+   in it:
 
    | Node | Position | Travel | Duration | Pause | Transition |
    | --- | --- | --- | --- | --- | --- |
@@ -1952,6 +1961,7 @@ func _ready() -> void:
 	tween.tween_callback(_sound.play)
 	tween.tween_property(self, "position", start + Vector2(0, -rise), duration) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(_go_down_if_left)
 	tween.tween_await(stepped_off)
 	tween.tween_interval(0.5)
 	tween.tween_callback(_sound.play)
@@ -1976,6 +1986,13 @@ func _on_deck(body: Node2D, on: bool) -> void:
 func _go_again_if_aboard() -> void:
 	if _rider_on:
 		boarded.emit.call_deferred()
+
+
+# The mirror of that: someone who stepped off during the wait or the ride up
+# has gone before the tween waits for stepped_off, so it is sent again.
+func _go_down_if_left() -> void:
+	if not _rider_on:
+		stepped_off.emit.call_deferred()
 ```
 
 **Why it works:** `tween_await(signal)`, new in Godot 4.7, is a step that
@@ -1984,8 +2001,12 @@ straight after. So the lift's whole life is one readable list: wait to be
 boarded, rise, wait to be left, come down. The `Deck` area sends the
 signals as the runner steps on and off. An `AwaitTweener` can also give up:
 `.set_timeout(5)` after `tween_await` would go on after five seconds even if
-nobody came. Someone who steps on while the lift is coming down is already
-aboard when it lands, so the last step sends `boarded` again for them.
+nobody came. A signal sent while the tween is busy with another step is
+missed, so the gaps are covered both ways: someone who steps on while the
+lift is coming down is already aboard when it lands, so the last step sends
+`boarded` again for them, and someone who steps off during the wait or the
+rise is gone before the wait for `stepped_off`, so the step before it sends
+that again.
 
 **Screenshot:** ![The lift scene: Sprite, Shape, Deck with its Shape, and Sound boxed under Lift in the Scene dock, and Lift's Rise, 64, and Duration, 1.5, in the Inspector](../../docs/img/05/step-16.png)
 
@@ -2007,9 +2028,10 @@ are, at (0, −4).
 AnimationTree choose between them, going from walk to run and back through
 the two transition animations drawn for it.
 
-An AnimationTree can't drive an AnimatedSprite2D: it plays the animations
-of an AnimationPlayer. So the doll's frames become AnimationPlayer
-animations first.
+An AnimationTree can't drive an AnimatedSprite2D: it plays Animation
+resources, an AnimationPlayer's or a library of its own. So the doll's frames
+become animations first, in an AnimationPlayer, where the Animation panel can
+play and edit each one.
 
 **Nodes and settings:**
 
@@ -2187,8 +2209,9 @@ extends CharacterBody2D
 ## landing happens on landing (a jump buffer). An AnimationTree plays the
 ## doll's animations: the runner only says which one they want, and the
 ## tree's state machine finds the way there, through the drawn transitions
-## between walking and running. A footstep sounds each time a foot lands. F2 plays the doll at a quarter speed, to watch
-## its frames: a debug key, not an action, so it isn't in Options.
+## between walking and running. A footstep sounds each time a foot lands. F2 plays the whole game at a quarter speed, to watch
+## the doll's frames, until F2 again or the runner leaves the room: a debug
+## key, not an action, so it isn't in Options.
 
 ## Walking and running speeds, in pixels per second.
 const WALK_SPEED := 60.0
@@ -2264,6 +2287,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		Engine.time_scale = SLOW_MOTION if Engine.time_scale == 1.0 else 1.0
 
 
+# F2's slow motion is for this room: leaving it, for the title or the next
+# room, puts the game back to full speed.
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
 # The animation for what the runner is doing.
 func _animation() -> StringName:
 	if not is_on_floor():
@@ -2300,7 +2329,9 @@ Time is 0. A state with no way to it, such as jump, is jumped to at once.
 Footsteps are now method keys in the walk and run animations, put there by
 the editor script at the contact frames' times; **F2**
 slows the whole game, `Engine.time_scale`, since the tree has no speed of
-its own to set.
+its own to set. `Engine.time_scale` outlives the scene, so `_exit_tree` sets
+it back to 1 when the runner leaves the room; without it, the title would
+fade and the toasts slide at a quarter speed too.
 
 **Screenshot:** ![The AnimationTree panel showing the state machine: Start leads to idle, idle and walk join both ways, walk leads through walk_to_run to run and run back through run_to_walk to walk, jump and fall stand on their own, and End is on the right](../../docs/img/05/step-17.png)
 
@@ -2344,8 +2375,10 @@ the runner pushes onto a switch that opens the door.
    named `Sound` with `sfx_switch.wav` on **SFX**. Save it as
    `res://scenes/floor_switch.tscn` and attach `res://scripts/floor_switch.gd`.
 4. **In the room.** Open `room_1.tscn`. Add the switch at (480, 144) and the
-   crate at (420, 144), below `Runner` in the Scene dock. Select `Door` and
-   switch **Needs Switch** on. Select `Switch`, open the **Node** dock's
+   crate at (420, 144), below `Runner` in the Scene dock. Write the code
+   below first: **Needs Switch** is new in `door.gd`, and `pressed` is
+   `floor_switch.gd`'s signal. Then select `Door` and switch **Needs
+   Switch** on. Select `Switch`, open the **Node** dock's
    **Signals**, double-click `pressed`, pick `Door` and type `open` as the
    method. Save.
 
@@ -2464,11 +2497,12 @@ var _runner_near := false
 
 @onready var _player: AnimationPlayer = $Player
 @onready var _shape: CollisionShape2D = $Shape
+@onready var _reach: Area2D = $Reach
 
 
 func _ready() -> void:
-	$Reach.body_entered.connect(_on_reach.bind(true))
-	$Reach.body_exited.connect(_on_reach.bind(false))
+	_reach.body_entered.connect(_on_reach.bind(true))
+	_reach.body_exited.connect(_on_reach.bind(false))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -2510,8 +2544,9 @@ extends CharacterBody2D
 ## doll's animations: the runner only says which one they want, and the
 ## tree's state machine finds the way there, through the drawn transitions
 ## between walking and running. They land with a crouch, push crates, and a
-## footstep sounds each time a foot comes down. F2 plays the doll at a quarter speed, to watch
-## its frames: a debug key, not an action, so it isn't in Options.
+## footstep sounds each time a foot comes down. F2 plays the whole game at a quarter speed, to watch
+## the doll's frames, until F2 again or the runner leaves the room: a debug
+## key, not an action, so it isn't in Options.
 
 ## Walking and running speeds, in pixels per second.
 const WALK_SPEED := 60.0
@@ -2603,6 +2638,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F2:
 		Engine.time_scale = SLOW_MOTION if Engine.time_scale == 1.0 else 1.0
+
+
+# F2's slow motion is for this room: leaving it, for the title or the next
+# room, puts the game back to full speed.
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 # Pushes any crate the runner walked into along the floor.
@@ -2706,7 +2747,8 @@ to win.
    | 3 | whole, as room 1 but with no pit | row 7, 5 to 7; row 5, 10 to 12; row 4, 14 to 36 |
 
    Change the wall behind as you like: the pictures show the lesson's.
-   Then add each room's things:
+   Write `scripts/checkpoint_flag.gd` (below) first, for the flags'
+   **Number**. Then add each room's things:
 
    | Room | Things |
    | --- | --- |
@@ -3390,7 +3432,7 @@ edge. Do item 1 again.
 
 ### Step 22: Frame-rate caps for battery
 
-**Goal:** let the player cap the frame rate at 60, 40 or 30, saved with the
+**Goal:** let the player cap the frame rate at 60 or 30, saved with the
 other options, and see that the game runs at the same speed at every cap.
 
 **Nodes and settings:** open `shell/options.tscn`, add a **Button** child
@@ -3414,7 +3456,7 @@ signal applied
 
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX"]
 ## The frame limits Options steps through, in frames a second; 0 is no limit.
-const FRAME_LIMITS: Array[int] = [0, 60, 40, 30]
+const FRAME_LIMITS: Array[int] = [0, 60, 30]
 const NORMAL_TEXT := 10
 const LARGE_TEXT := 20
 ## The actions the player can bind again in Options > Controls, in the order
@@ -3685,14 +3727,15 @@ func _show_frame_limit() -> void:
 
 **Why it works:** `Engine.max_fps` stops Godot drawing more frames a
 second than it says, and every frame not drawn is work the graphics card
-doesn't do: on a handheld, battery saved. 40 is a handheld favourite: on a
-40 Hz or 120 Hz screen every frame lasts the same time. The game itself
-doesn't slow down because nothing in it counts frames: the runner, the
-platforms, the lift and the AnimationTree all move with the physics, 60
-times a second whatever is drawn, and the coin's AnimationPlayer moves by
-time, not by frames.
+doesn't do: on a handheld, battery saved. The caps divide the 60 physics
+ticks a second evenly, one or two to every frame drawn. A cap of 40 would
+give frames one tick, then two, in turn, and the runner would move in
+uneven steps. The game itself doesn't slow down because nothing in it
+counts frames: the runner, the platforms, the lift and the AnimationTree
+all move with the physics, 60 times a second whatever is drawn, and the
+coin's AnimationPlayer moves by time, not by frames.
 
-**Screenshot:** ![The Options screen with Frame limit: 40 in focus, below Large text and above Controls](../../docs/img/05/step-22-game.png)
+**Screenshot:** ![The Options screen with Frame limit: 30 in focus, below Large text and above Controls](../../docs/img/05/step-22-game.png)
 
 **Checkpoint:** press **F5**, open **Options** and press **Frame limit**
 until it reads **30**. The game looks a little less smooth, but the runner

@@ -855,12 +855,12 @@ func test_s17_library_made_from_the_frames() -> Variant:
 		if not library.has_animation(anim_name):
 			return "runner_animations.tres has no %s" % anim_name
 		var animation := library.get_animation(anim_name)
-		var cell := _track(animation, "Doll:cell")
-		if cell < 0 or _track(animation, "Doll:page") < 0:
+		var cells := _track(animation, "Doll:cell")
+		if cells < 0 or _track(animation, "Doll:page") < 0:
 			return "%s needs a Doll:page track and a Doll:cell track" % anim_name
-		if animation.track_get_key_count(cell) != frames.get_frame_count(anim_name):
+		if animation.track_get_key_count(cells) != frames.get_frame_count(anim_name):
 			return "%s's cell track has %d keys for %d frames" % [anim_name,
-					animation.track_get_key_count(cell), frames.get_frame_count(anim_name)]
+					animation.track_get_key_count(cells), frames.get_frame_count(anim_name)]
 	var run := library.get_animation(&"run")
 	var cell := _track(run, "Doll:cell")
 	var times: Array[float] = []

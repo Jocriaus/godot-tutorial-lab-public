@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="1_jxhka"]
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="2_pt6u5"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbvpu"]
+atlas = ExtResource("1_jxhka")
+region = Rect2(48, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_pt6u5")
+id = "snow"
+display_name = "Snow"
+icon = SubResource("AtlasTexture_kbvpu")

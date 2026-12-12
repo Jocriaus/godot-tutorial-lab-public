@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items.png" id="1_jx8ao"]
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="2_kyoj3"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pemqu"]
+atlas = ExtResource("1_jx8ao")
+region = Rect2(80, 32, 16, 16)
+
+[resource]
+script = ExtResource("2_kyoj3")
+id = "pine_cone"
+display_name = "Pine cone"
+icon = SubResource("AtlasTexture_pemqu")

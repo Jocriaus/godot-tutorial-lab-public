@@ -542,7 +542,7 @@ func test_s27_keyboard_scene() -> Variant:
 func test_s27_typing_mira_with_actions() -> Variant:
 	var keyboard := await _open_keyboard()
 	var got: Array[String] = []
-	keyboard.connect(&"submitted", func(typed: String) -> void: got.append(typed))
+	keyboard.connect(&"submitted", func(text: String) -> void: got.append(text))
 	var err := await _type_with_actions("MIRA")
 	var hand_hidden := not (_cursor().get_node("Hand") as CanvasItem).visible
 	await _press(&"text_space")
@@ -586,7 +586,7 @@ func test_s27_delete_space_and_limit() -> Variant:
 func test_s27_real_keyboard_types() -> Variant:
 	var keyboard := await _open_keyboard()
 	var got: Array[String] = []
-	keyboard.connect(&"submitted", func(typed: String) -> void: got.append(typed))
+	keyboard.connect(&"submitted", func(text: String) -> void: got.append(text))
 	for letter in "mira":
 		await _type_key(OS.find_keycode_from_string(letter.to_upper()), letter.unicode_at(0))
 	var typed: String = keyboard.get(&"text")
@@ -746,10 +746,10 @@ func test_s27_keyboard_runs_alone() -> Variant:
 	var keyboard := get_tree().current_scene
 	var shown := keyboard != null and (keyboard as CanvasItem).visible
 	var focused := _name(get_viewport().gui_get_focus_owner())
-	var prints := keyboard != null and keyboard.get_signal_connection_list(&"submitted").size() == 1 \
+	var connected := keyboard != null and keyboard.get_signal_connection_list(&"submitted").size() == 1 \
 			and keyboard.get_signal_connection_list(&"canceled").size() == 1
 	_close(keyboard)
-	if not prints:
+	if not connected:
 		return "run on its own, the keyboard should connect submitted and canceled to print what it gives back"
 	if not shown:
 		return "run on its own (F6), the keyboard should open itself: get_tree().current_scene == self"

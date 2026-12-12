@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://shell/achievement_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/ui/achievements.png" id="2_badges"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_badge"]
+atlas = ExtResource("2_badges")
+region = Rect2(24, 0, 24, 24)
+
+[resource]
+script = ExtResource("1_data")
+id = &"green_thumb"
+title = "Green Thumb"
+description = "Pick 20 crops."
+icon = SubResource("AtlasTexture_badge")
+stat = &"crops_harvested"
+goal = 20

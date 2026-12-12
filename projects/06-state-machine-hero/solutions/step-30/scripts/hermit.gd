@@ -32,6 +32,8 @@ var hero: Node2D
 var _to_greet := false
 
 @onready var bubble: SpeechBubble = $Bubble
+## What to press to talk to him, shown over his head while he waits for it.
+@onready var talk_prompt: PromptHint = $TalkPrompt
 @onready var _machine: StateMachine = $Machine
 @onready var _doll: Node2D = $Doll
 @onready var _ledge: RayCast2D = $Doll/Ledge

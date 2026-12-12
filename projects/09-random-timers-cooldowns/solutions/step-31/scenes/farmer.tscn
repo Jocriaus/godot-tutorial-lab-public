@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/farmer.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/farm_shadows.png" id="2_shadow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_farm_0bas_body_v01.tres" id="3_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_farm_1out_smck_v01.tres" id="4_smock"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_farm_4har_shag_v01.tres" id="5_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_farm_5hat_strw_v01.tres" id="6_hat"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_farm_6tla_till_v01.tres" id="7_tool"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_sprint.wav" id="8_sprint"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_keen.wav" id="9_keen"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_denied.wav" id="10_denied"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(10, 6)
+
+[node name="Farmer" type="CharacterBody2D"]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_script")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.4)
+z_index = -1
+position = Vector2(0, -1)
+texture = ExtResource("2_shadow")
+hframes = 6
+
+[node name="Doll" type="Node2D" parent="."]
+
+[node name="Body" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("3_body")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Smock" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("4_smock")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hair" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("5_hair")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hat" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("6_hat")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Tool" type="AnimatedSprite2D" parent="Doll"]
+sprite_frames = ExtResource("7_tool")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Camera" type="Camera2D" parent="."]
+limit_left = 0
+limit_top = 0
+limit_right = 1024
+limit_bottom = 768
+position_smoothing_enabled = true
+
+[node name="SprintSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_sprint")
+bus = &"SFX"
+
+[node name="KeenSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_keen")
+bus = &"SFX"
+
+[node name="DeniedSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_denied")
+bus = &"SFX"

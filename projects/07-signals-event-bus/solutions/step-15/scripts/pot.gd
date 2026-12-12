@@ -32,8 +32,9 @@ func _on_bump_body_entered(_body: Node2D) -> void:
 	_sound.play()
 	broken.emit(position)
 	# A one-off timer from the scene tree, connected straight to the pot's
-	# own queue_free.
-	get_tree().create_timer(GONE_AFTER).timeout.connect(queue_free)
+	# own queue_free. false: it stops while the game is paused, as the
+	# crack's sound does, so a pause can't cut the sound short.
+	get_tree().create_timer(GONE_AFTER, false).timeout.connect(queue_free)
 
 
 # Connected in the Signals dock: Shards' animation_finished.

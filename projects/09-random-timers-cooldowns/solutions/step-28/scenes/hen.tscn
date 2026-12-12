@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hen.gd" id="1_hen"]
+[ext_resource type="Texture2D" path="res://assets/art/farm_shadows.png" id="2_shadows"]
+[ext_resource type="SpriteFrames" path="res://assets/art/hen.tres" id="3_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/art/farm_effects.tres" id="4_effects"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_cluck.wav" id="5_cluck"]
+[ext_resource type="Script" path="res://scripts/reach.gd" id="6_reach"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 12.0
+
+[node name="Hen" type="Node2D"]
+script = ExtResource("1_hen")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.4)
+z_index = -1
+position = Vector2(0, -1)
+texture = ExtResource("2_shadows")
+hframes = 6
+frame = 1
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("3_frames")
+animation = &"idle_down"
+autoplay = "idle_down"
+offset = Vector2(0, -13)
+
+[node name="Bubble" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("4_effects")
+animation = &"cluck"
+offset = Vector2(1, -14)
+
+[node name="Timer" type="Timer" parent="."]
+one_shot = true
+
+[node name="CluckSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_cluck")
+bus = &"SFX"
+
+[node name="Reach" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("6_reach")
+
+[node name="Shape" type="CollisionShape2D" parent="Reach"]
+position = Vector2(0, -4)
+shape = SubResource("CircleShape2D_reach")
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="used" from="Reach" to="." method="_on_reach_used"]

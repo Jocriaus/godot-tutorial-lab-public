@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shell/slot_picker.gd" id="1_picker"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Script" path="res://shell/menu_buttons.gd" id="3_menu"]
+[ext_resource type="PackedScene" path="res://shell/keyboard.tscn" id="4_keyboard"]
+
+[node name="SlotPicker" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_picker")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0941176, 0.278431, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -50.0
+offset_right = 70.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Menu" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+script = ExtResource("3_menu")
+
+[node name="Heading" type="Label" parent="Panel/Menu"]
+layout_mode = 2
+text = "New Game"
+horizontal_alignment = 1
+
+[node name="Slot1" type="Button" parent="Panel/Menu"]
+layout_mode = 2
+text = "Slot 1  empty"
+
+[node name="Slot2" type="Button" parent="Panel/Menu"]
+layout_mode = 2
+text = "Slot 2  empty"
+
+[node name="Slot3" type="Button" parent="Panel/Menu"]
+layout_mode = 2
+text = "Slot 3  empty"
+
+[node name="Back" type="Button" parent="Panel/Menu"]
+layout_mode = 2
+text = "Back"
+
+[node name="Keyboard" parent="." instance=ExtResource("4_keyboard")]
+layout_mode = 1

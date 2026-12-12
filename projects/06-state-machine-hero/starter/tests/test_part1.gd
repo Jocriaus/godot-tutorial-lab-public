@@ -322,9 +322,9 @@ func test_s03_controls_list_the_actions() -> Variant:
 		if child is Label:
 			names.append((child as Label).text)
 	options.free()
-	for name in CONTROL_NAMES:
-		if name not in names:
-			return "Options > Controls doesn't list %s (it lists %s)" % [name, names]
+	for label in CONTROL_NAMES:
+		if label not in names:
+			return "Options > Controls doesn't list %s (it lists %s)" % [label, names]
 	return ""
 
 

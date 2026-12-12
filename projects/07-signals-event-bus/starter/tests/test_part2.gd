@@ -253,8 +253,8 @@ func test_s09_room_connects_its_coins_in_code() -> Variant:
 
 
 func test_s09_last_coin_shows_the_chest() -> Variant:
-	var log := ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := ErrorLog.new()
+	OS.add_logger(error_log)
 	var dungeon := await _open_dungeon()
 	var room: Node = dungeon.get(&"room")
 	var chest := room.get_node("Chest") as Node2D
@@ -287,11 +287,11 @@ func test_s09_last_coin_shows_the_chest() -> Variant:
 	if err == "" and adventurer.position.y < 117.0:
 		err = "the adventurer walked into the chest, to y %.1f" % adventurer.position.y
 	_close_dungeon(dungeon)
-	OS.remove_logger(log)
+	OS.remove_logger(error_log)
 	# An error explains the rest: a shape switched on while physics reports a
 	# touch stays off in the physics server, whatever the node says.
-	if not log.errors.is_empty():
-		return "showing the chest gave errors: %s" % [log.errors]
+	if not error_log.errors.is_empty():
+		return "showing the chest gave errors: %s" % [error_log.errors]
 	return err
 
 
@@ -396,8 +396,8 @@ func test_s10_closed_door_blocks_the_arch() -> Variant:
 
 
 func test_s10_switch_opens_door_while_held() -> Variant:
-	var log := ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := ErrorLog.new()
+	OS.add_logger(error_log)
 	var dungeon := await _open_dungeon()
 	var room: Node = dungeon.get(&"room")
 	var door := room.get_node("Door")
@@ -436,9 +436,9 @@ func test_s10_switch_opens_door_while_held() -> Variant:
 	if err == "" and (door.get(&"is_open") or shape.disabled):
 		err = "1.5 s after the switch is let go the door must be shut, its shape on"
 	_close_dungeon(dungeon)
-	OS.remove_logger(log)
-	if not log.errors.is_empty():
-		return "the switch and the door gave errors: %s" % [log.errors]
+	OS.remove_logger(error_log)
+	if not error_log.errors.is_empty():
+		return "the switch and the door gave errors: %s" % [error_log.errors]
 	return err
 
 
@@ -1184,8 +1184,8 @@ func test_s13_chest_coins_come_out_once() -> Variant:
 
 
 func test_s13_pot_breaks_into_a_coin() -> Variant:
-	var log := ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := ErrorLog.new()
+	OS.add_logger(error_log)
 	var dungeon := await _open_dungeon("store", &"South")
 	var room := dungeon.get(&"room") as Node
 	var pot := room.get_node("Pots/Pot4") as Node2D
@@ -1209,10 +1209,10 @@ func test_s13_pot_breaks_into_a_coin() -> Variant:
 	if coins.size() == 1:
 		coins[0].connect(&"collected", func(_v: int) -> void: taken.append(1))
 		await _hold(&"move_left", 20)
-	OS.remove_logger(log)
+	OS.remove_logger(error_log)
 	_close_dungeon(dungeon)
-	if not log.errors.is_empty():
-		return "breaking a pot logged %s: connect broken with CONNECT_DEFERRED" % [log.errors]
+	if not error_log.errors.is_empty():
+		return "breaking a pot logged %s: connect broken with CONNECT_DEFERRED" % [error_log.errors]
 	if heard != [at]:
 		return "walking into a pot at %s, it emitted broken %s" % [at, heard]
 	if not pot_heard:
@@ -1224,6 +1224,34 @@ func test_s13_pot_breaks_into_a_coin() -> Variant:
 	if taken.is_empty():
 		return "walking on over the broken pot didn't take its coin"
 	return ""
+
+
+# A pot broken just before the pause is still there when the game goes on:
+# its timer stops with the pause, as its crack's sound does.
+func test_s13_a_broken_pot_waits_out_the_pause() -> Variant:
+	var dungeon := await _open_dungeon("store", &"South")
+	var room := dungeon.get(&"room") as Node
+	var pot := room.get_node("Pots/Pot4") as Node2D
+	var adventurer := dungeon.get_node("Adventurer") as Node2D
+	var heard: Array = []
+	pot.connect(&"broken", func(where: Vector2) -> void: heard.append(where))
+	adventurer.position = pot.position + Vector2(24, 0)
+	await _wait_physics(2)
+	Input.action_press(&"move_left")
+	await _wait_until(func() -> bool: return not heard.is_empty(), 1.0)
+	Input.action_release(&"move_left")
+	get_tree().paused = true
+	await get_tree().create_timer(1.0).timeout
+	var kept := is_instance_valid(pot)
+	get_tree().paused = false
+	await get_tree().create_timer(0.8).timeout
+	var gone := not is_instance_valid(pot)
+	_close_dungeon(dungeon)
+	if heard.is_empty():
+		return "walking into Pot4 didn't break it"
+	if not kept:
+		return "a pot broken just before the pause was freed during it: create_timer(GONE_AFTER, false) stops with the pause"
+	return "" if gone else "after the pause, the broken pot should still go once its time is up"
 
 
 func test_s13_store_room() -> Variant:
@@ -1430,8 +1458,8 @@ func test_s14_coins_wait_while_paused() -> Variant:
 
 
 func test_s14_leaving_during_the_coins() -> Variant:
-	var log := ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := ErrorLog.new()
+	OS.add_logger(error_log)
 	var dungeon := await _open_dungeon("store", &"South")
 	var room := dungeon.get(&"room") as Node
 	room.get_node("Chest/Reach").emit_signal(&"used")
@@ -1441,14 +1469,14 @@ func test_s14_leaving_during_the_coins() -> Variant:
 	var room_name := _room_name(dungeon)
 	var strays := dungeon.find_children("*", "Area2D", true, false).filter(
 			func(n: Node) -> bool: return n.has_signal(&"collected")).size()
-	OS.remove_logger(log)
+	OS.remove_logger(error_log)
 	_close_dungeon(dungeon)
 	if room_name != "Levers":
 		return "leaving the store during the coins led to %s, not the levers room" % room_name
 	if strays != 0:
 		return "%d coins turned up in the dungeon after the store was gone" % strays
-	if not log.errors.is_empty():
-		return "leaving the store during the coins logged %s" % [log.errors]
+	if not error_log.errors.is_empty():
+		return "leaving the store during the coins logged %s" % [error_log.errors]
 	return ""
 
 
@@ -1985,7 +2013,7 @@ func test_s16_hit_costs_health_once() -> Variant:
 	var dungeon := await _open_dungeon()
 	var adventurer := dungeon.get_node("Adventurer") as Node2D
 	var heard: Array = []
-	adventurer.connect(&"health_changed", func(health: int, most: int) -> void: heard.append([health, most]))
+	adventurer.connect(&"health_changed", func(value: int, most: int) -> void: heard.append([value, most]))
 	var hurtbox := adventurer.get_node("Hurtbox")
 	# Two hits in one frame, as two spikes under one adventurer give.
 	hurtbox.call(&"take_hit", 1)
@@ -2192,7 +2220,7 @@ func test_s16_store_spikes_hurt() -> Variant:
 	var adventurer := dungeon.get_node("Adventurer") as Node2D
 	adventurer.position = Vector2(264, 128)
 	var heard: Array = []
-	adventurer.connect(&"health_changed", func(health: int, most: int) -> void: heard.append([health, most]))
+	adventurer.connect(&"health_changed", func(value: int, most: int) -> void: heard.append([value, most]))
 	# They rise 1.8 s after the room opens, and are up for 1.5 s.
 	await get_tree().create_timer(2.0).timeout
 	var risen := heard.duplicate()

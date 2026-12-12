@@ -33,6 +33,10 @@ func _physics_process(delta: float) -> void:
 
 # Walls, pillars and crates are bodies on the walls layer.
 func _on_body_entered(_body: Node2D) -> void:
+	# Touching two things in one frame sends two signals: only the first
+	# counts, and the shot is already on its way out for the second.
+	if is_queued_for_deletion():
+		return
 	burst()
 
 

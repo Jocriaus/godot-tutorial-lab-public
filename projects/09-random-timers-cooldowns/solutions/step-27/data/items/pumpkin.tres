@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items.png" id="1_3wn73"]
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="2_j7t5u"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4kt3"]
+atlas = ExtResource("1_3wn73")
+region = Rect2(32, 0, 16, 16)
+
+[resource]
+script = ExtResource("2_j7t5u")
+id = "pumpkin"
+display_name = "Pumpkin"
+icon = SubResource("AtlasTexture_t4kt3")

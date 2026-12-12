@@ -1003,12 +1003,12 @@ func _ready() -> void:
 
 ## Turns the spirit white, then fades it back to its own colours.
 func flash() -> void:
-	var material := _sprite.material as ShaderMaterial
-	material.set_shader_parameter(&"flash", 1.0)
+	var sprite_material := _sprite.material as ShaderMaterial
+	sprite_material.set_shader_parameter(&"flash", 1.0)
 	# A shader's uniforms are properties of its material, named
 	# shader_parameter/<uniform>, so a tween can run one like any other.
 	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/flash", 0.0, FLASH_TIME)
+	tween.tween_property(sprite_material, "shader_parameter/flash", 0.0, FLASH_TIME)
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -1136,12 +1136,12 @@ func hit() -> void:
 
 ## Turns the spirit white, then fades it back to its own colours.
 func flash() -> void:
-	var material := _sprite.material as ShaderMaterial
-	material.set_shader_parameter(&"flash", 1.0)
+	var sprite_material := _sprite.material as ShaderMaterial
+	sprite_material.set_shader_parameter(&"flash", 1.0)
 	# A shader's uniforms are properties of its material, named
 	# shader_parameter/<uniform>, so a tween can run one like any other.
 	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/flash", 0.0, FLASH_TIME)
+	tween.tween_property(sprite_material, "shader_parameter/flash", 0.0, FLASH_TIME)
 ```
 
 `scripts/bolt.gd`:
@@ -1409,9 +1409,11 @@ func _set_flash(value: float) -> void:
 
 **Why it works:** an instance uniform is stored with the node that is drawn,
 not with the material, so a thousand sprites can share one material and
-still differ. It is set with `set_instance_shader_parameter` on the sprite.
-That is a method and not a property, so the tween uses `tween_method`,
-which calls `_set_flash` with each value on the way from 1 to 0. Instance
+still differ. It is set with `set_instance_shader_parameter` on the sprite,
+and the sprite also has it as the property
+`instance_shader_parameters/flash`, the one the Inspector edits. The tween
+uses `tween_method`, which calls `_set_flash` with each value on the way
+from 1 to 0; `tween_property` on that property would do the same. Instance
 uniforms can be numbers, vectors and colours, but not textures.
 
 **Screenshot:** ![The spirit scene with Sprite selected: under CanvasItem in the Inspector, Instance Shader Parameters holds Flash, boxed; the material's own Shader Parameters group is gone](../../docs/img/04/step-10.png)
@@ -1423,8 +1425,9 @@ right. Only the one the bolt hits flashes; the other stays as it was.
 
 **If it goes wrong:** *nothing flashes any more.* The shader and the script
 must change together: with `instance uniform` in the shader, the material
-no longer has a `flash` for the old `material.set_shader_parameter` to set.
-Compare `flash()` with the code above.
+no longer has a `flash` for the old
+`sprite_material.set_shader_parameter` to set. Compare `flash()` with the
+code above.
 
 **Solution:** [solutions/step-10/](solutions/step-10/)
 
@@ -2100,8 +2103,9 @@ NAME` keeps the lines down to `#else` or `#endif` only if `NAME` has been
 defined, which is how one include can serve two uses: write `#define
 OUTLINE_CORNERS` above the `#include` lines and the outline also looks at
 the four diagonal neighbours, which squares its corners. The texture
-lookups stay in `fragment()`, because `TEXTURE` exists only there and can't
-be handed to a function.
+lookups stay in `fragment()`, where `TEXTURE` is; a function in the include
+could do them too, if `fragment()` passes `TEXTURE` to it as a `sampler2D`
+argument.
 
 Godot 4.7's preprocessor is strict about conditions. These were tried in
 4.7.2 and each stops the shader from compiling:
@@ -2200,15 +2204,21 @@ void fragment() {
 
 **Why it works:** `TIME` is the number of seconds the game has run, and it
 is the same for every pixel, so adding it to where a pixel reads the
-picture slides the whole picture along. The bend comes from the noise: each
+picture slides the whole picture along. It starts again from 0 every hour
+(**Project Settings > Rendering > Limits > Time > Time Rollover Secs**,
+3600). With `speed.y` at 1.5 the water has slid 5400 pixels by then, not a
+whole number of 16-pixel tiles, so once an hour it jumps half a tile; a
+speed that slides a multiple of 16 pixels an hour, such as 1.6, never jumps. The bend comes from the noise: each
 pixel reads two greys that drift in opposite directions and moves its
 lookup by up to `strength` pixels, so neighbouring pixels wobble together
 but the pond never moves as one. `vertex()` runs first, once per corner of
 each tile, and passes the pixel's place in the layer on to `fragment()`
 through the `varying`; without it the noise would repeat tile by tile.
-Texture padding makes Godot draw tiles from a copy of the sheet with a
-margin round each tile, and then UV no longer runs from 0 to 1 across one
-tile, which this shader counts on.
+`UV` is the place on the whole texture, and `garden_water.png` holds one
+tile, so here it runs from 0 to 1 across one tile and a pixel is 1 / `TILE`.
+On a sheet of several tiles it would run across all of them, and so would
+the slide. Texture padding makes Godot draw tiles from a copy of the sheet
+with a margin round each tile, which breaks the same thing: keep it off.
 
 **Screenshot:** ![The garden scene with the Water layer's material open in the Inspector: water.gdshader in Shader, and Speed, Strength and Noise under Shader Parameters, each boxed](../../docs/img/04/step-14.png)
 
@@ -2327,7 +2337,10 @@ alone, so the picture leans as a whole and its root stays planted. `sin()`
 swings between −1 and 1 as `TIME` grows; adding the sprite's own position
 to `TIME` puts each clump at a different point of the swing. All five
 clumps use the one material file, so when the script's tween changes its
-`amount`, all of them lean further.
+`amount`, all of them lean further. `UV` is the place on the whole texture,
+not on the sprite's region: `garden_props.png` is one row of props, so `UV.y`
+runs from 0 at the reeds' tips to 1 at their roots. On a sheet with several
+rows it would stop short of 1 at the roots, and they would sway too.
 
 **Screenshot:** ![The reeds scene with its material, sway_material.tres, open in the Inspector: sway.gdshader in Shader, and Amount and Speed under Shader Parameters, each boxed](../../docs/img/04/step-15.png)
 
@@ -2515,8 +2528,8 @@ func _ready() -> void:
 
 ## Sets the lantern's glow for `light` out of `full`.
 func show_light(light: int, full: int) -> void:
-	var material := _glow.material as ShaderMaterial
-	material.set_shader_parameter(&"strength", float(light) / full)
+	var glow_material := _glow.material as ShaderMaterial
+	glow_material.set_shader_parameter(&"strength", float(light) / full)
 
 
 func _physics_process(_delta: float) -> void:
@@ -2959,8 +2972,8 @@ func _ready() -> void:
 
 ## Sets the lantern's glow for `light` out of `full`.
 func show_light(light: int, full: int) -> void:
-	var material := _glow.material as ShaderMaterial
-	material.set_shader_parameter(&"strength", float(light) / full)
+	var glow_material := _glow.material as ShaderMaterial
+	glow_material.set_shader_parameter(&"strength", float(light) / full)
 
 
 func _physics_process(_delta: float) -> void:
@@ -3086,6 +3099,9 @@ const RIPPLE_TIME := 0.4
 # How many wisps have been collected since the garden opened.
 var _wisps := 0
 
+# The ripple's tween while its ring spreads, so the next zap can stop it.
+var _ripple_tween: Tween
+
 @onready var _hud: Hud = $Hud
 @onready var _actors: Node2D = $Field/Actors
 @onready var _bearer: Bearer = $Field/Actors/Bearer
@@ -3146,13 +3162,17 @@ func _blow() -> void:
 # its ring is moving: a shader that reads the screen costs time even when it
 # changes nothing.
 func _on_bearer_zapped(at: Vector2) -> void:
-	var material := _ripple.material as ShaderMaterial
-	material.set_shader_parameter(&"center", at)
-	material.set_shader_parameter(&"progress", 0.0)
+	var ripple_material := _ripple.material as ShaderMaterial
+	ripple_material.set_shader_parameter(&"center", at)
+	ripple_material.set_shader_parameter(&"progress", 0.0)
 	_ripple.show()
-	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
-	tween.tween_callback(_ripple.hide)
+	# A zap while a ring still spreads starts a new ring: stop the last tween,
+	# or it would hide the new ring when it ends.
+	if _ripple_tween != null:
+		_ripple_tween.kill()
+	_ripple_tween = create_tween()
+	_ripple_tween.tween_property(ripple_material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
+	_ripple_tween.tween_callback(_ripple.hide)
 ```
 
 **Why it works:** the ripple doesn't change a pixel's colour, it changes
@@ -3566,8 +3586,8 @@ func _ready() -> void:
 
 ## Sets the lantern's glow for `light` out of `full`.
 func show_light(light: int, full: int) -> void:
-	var material := _glow.material as ShaderMaterial
-	material.set_shader_parameter(&"strength", float(light) / full)
+	var glow_material := _glow.material as ShaderMaterial
+	glow_material.set_shader_parameter(&"strength", float(light) / full)
 
 
 ## The hunt is lost: the lantern-bearer kneels by the dark lantern.
@@ -3817,6 +3837,9 @@ const END_WAIT := 1.2
 var _safe_for := 0.0
 var _over := false
 
+# The ripple's tween while its ring spreads, so the next zap can stop it.
+var _ripple_tween: Tween
+
 @onready var _hud: Hud = $Hud
 @onready var _actors: Node2D = $Field/Actors
 @onready var _bearer: Bearer = $Field/Actors/Bearer
@@ -3957,12 +3980,12 @@ func _blow() -> void:
 
 # The garden appears through a circle that opens from the lantern.
 func _open_wipe() -> void:
-	var material := _cover.material as ShaderMaterial
-	material.set_shader_parameter(&"center", _bearer.global_position + LIGHT_AT)
-	material.set_shader_parameter(&"progress", 1.0)
+	var cover_material := _cover.material as ShaderMaterial
+	cover_material.set_shader_parameter(&"center", _bearer.global_position + LIGHT_AT)
+	cover_material.set_shader_parameter(&"progress", 1.0)
 	_cover.show()
 	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/progress", 0.0, WIPE_TIME)
+	tween.tween_property(cover_material, "shader_parameter/progress", 0.0, WIPE_TIME)
 	tween.tween_callback(_cover.hide)
 
 
@@ -3970,13 +3993,17 @@ func _open_wipe() -> void:
 # its ring is moving: a shader that reads the screen costs time even when it
 # changes nothing.
 func _on_bearer_zapped(at: Vector2) -> void:
-	var material := _ripple.material as ShaderMaterial
-	material.set_shader_parameter(&"center", at)
-	material.set_shader_parameter(&"progress", 0.0)
+	var ripple_material := _ripple.material as ShaderMaterial
+	ripple_material.set_shader_parameter(&"center", at)
+	ripple_material.set_shader_parameter(&"progress", 0.0)
 	_ripple.show()
-	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
-	tween.tween_callback(_ripple.hide)
+	# A zap while a ring still spreads starts a new ring: stop the last tween,
+	# or it would hide the new ring when it ends.
+	if _ripple_tween != null:
+		_ripple_tween.kill()
+	_ripple_tween = create_tween()
+	_ripple_tween.tween_property(ripple_material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
+	_ripple_tween.tween_callback(_ripple.hide)
 ```
 
 **Why it works:** a script that `extends Resource` and has a `class_name`
@@ -4487,6 +4514,9 @@ const FLAT_NIGHT := Color(0.5, 0.56, 0.8)
 var _safe_for := 0.0
 var _over := false
 
+# The ripple's tween while its ring spreads, so the next zap can stop it.
+var _ripple_tween: Tween
+
 @onready var _hud: Hud = $Hud
 @onready var _field: Node2D = $Field
 @onready var _actors: Node2D = $Field/Actors
@@ -4640,12 +4670,12 @@ func _blow() -> void:
 
 # The garden appears through a circle that opens from the lantern.
 func _open_wipe() -> void:
-	var material := _cover.material as ShaderMaterial
-	material.set_shader_parameter(&"center", _bearer.global_position + LIGHT_AT)
-	material.set_shader_parameter(&"progress", 1.0)
+	var cover_material := _cover.material as ShaderMaterial
+	cover_material.set_shader_parameter(&"center", _bearer.global_position + LIGHT_AT)
+	cover_material.set_shader_parameter(&"progress", 1.0)
 	_cover.show()
 	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/progress", 0.0, WIPE_TIME)
+	tween.tween_property(cover_material, "shader_parameter/progress", 0.0, WIPE_TIME)
 	tween.tween_callback(_cover.hide)
 
 
@@ -4655,13 +4685,17 @@ func _open_wipe() -> void:
 func _on_bearer_zapped(at: Vector2) -> void:
 	if not Settings.effects[&"ripple"]:
 		return
-	var material := _ripple.material as ShaderMaterial
-	material.set_shader_parameter(&"center", at)
-	material.set_shader_parameter(&"progress", 0.0)
+	var ripple_material := _ripple.material as ShaderMaterial
+	ripple_material.set_shader_parameter(&"center", at)
+	ripple_material.set_shader_parameter(&"progress", 0.0)
 	_ripple.show()
-	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
-	tween.tween_callback(_ripple.hide)
+	# A zap while a ring still spreads starts a new ring: stop the last tween,
+	# or it would hide the new ring when it ends.
+	if _ripple_tween != null:
+		_ripple_tween.kill()
+	_ripple_tween = create_tween()
+	_ripple_tween.tween_property(ripple_material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
+	_ripple_tween.tween_callback(_ripple.hide)
 ```
 
 **Why it works:** a *global* uniform is declared once, in Project Settings,

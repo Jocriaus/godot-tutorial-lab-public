@@ -11,7 +11,7 @@ signal applied
 
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX"]
 ## The frame limits Options steps through, in frames a second; 0 is no limit.
-const FRAME_LIMITS: Array[int] = [0, 60, 40, 30]
+const FRAME_LIMITS: Array[int] = [0, 60, 30]
 const NORMAL_TEXT := 10
 const LARGE_TEXT := 20
 ## The actions the player can bind again in Options > Controls, in the order

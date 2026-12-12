@@ -1236,7 +1236,9 @@ time and a jump buffer each find a natural home.
    Map** and add an action named `show_states`, with the key **F3**
    (Physical Keycode) and **Joypad Button 4**, the Back or Select button.
    Don't add it to `REMAPPABLE`: it is a tool for you while you build the
-   game, not one of the player's actions.
+   game, not one of the player's actions. The code reads it only when
+   `OS.is_debug_build()` is true: in the editor and in a debug export, but
+   not in the release export of step 31, so players never meet it.
 
    ![The Input Map filtered by "show": the action show_states (boxed), with F3 (Physical) and Joypad Button 4 (Back, Sony Select, Xbox Back, Nintendo -) under it](../../docs/img/06/step-10.png)
 2. **The label.** Open `hero.tscn` and add a **Label** child of `Hero`
@@ -1311,7 +1313,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 
@@ -1485,10 +1487,11 @@ lands.
 **If it goes wrong:**
 
 - *The game stops at `_label.text = ...` with "Invalid assignment of
-  property or key 'text' ... on a base object of type 'null instance'".*
-  The label isn't named `StateLabel`, or it isn't a child of `Hero`.
+  property or key 'text' with value of type 'String' on a base object of
+  type 'Nil'".* The label isn't named `StateLabel`, or it isn't a child of
+  `Hero`.
 - *F3 does nothing.* The action must be spelled `show_states` in the Input
-  Map.
+  Map. In a release export it does nothing on purpose.
 
 **Solution:** [solutions/step-10/](solutions/step-10/)
 
@@ -1849,7 +1852,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 	# Blink while hits can't hurt.
 	_doll.visible = _invincible <= 0.0 or int(_invincible * 20.0) % 2 == 0
@@ -2357,7 +2360,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 	# Blink while hits can't hurt.
 	_doll.visible = _invincible <= 0.0 or int(_invincible * 20.0) % 2 == 0
@@ -3071,6 +3074,7 @@ extends CharacterBody2D
 ## share: running, falling, facing, the doll's animations, sounds, and hits.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -3105,7 +3109,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 	# Blink while hits can't hurt.
 	_doll.visible = invincible <= 0.0 or int(invincible * 20.0) % 2 == 0
@@ -3188,6 +3192,11 @@ func _on_machine_state_changed(state_name: StringName) -> void:
   the hero's `Animator`.
 - **The machine reports, the hero shows.** `state_changed` carries the
   new state's name, and the hero puts it on the F3 label.
+- **`@warning_ignore("unused_signal")`.** The Dead state emits `died` now,
+  not `hero.gd`. Godot warns about a signal that its own script never
+  emits ("The signal "died" is declared but never explicitly used in the
+  class."), so the line above `signal died` tells it that this one is
+  emitted elsewhere on purpose.
 
 **Screenshot:** ![The forest with the state shown: the hero rises in a jump to the right, under the word JUMP](../../docs/img/06/step-13-game.png)
 
@@ -3208,9 +3217,11 @@ nothing, and the dummy's heavy swing only hurts, until step 14.
   call. Nonexistent function 'enter' in base 'Nil'".* A `transition_to()`
   names a state that isn't there: the names in the code must match the
   node names exactly, capitals included.
-- *The hero doesn't move at all and the label stays at IDLE.* **Initial
-  State** on `Machine` is empty, or `hero.gd` doesn't call
-  `_machine.physics_update(delta)`.
+- *"Invalid call. Nonexistent function 'enter' in base 'Nil'" as the game
+  starts, with no "Node not found" before it.* **Initial State** on
+  `Machine` is empty: set it to `Idle`.
+- *The hero doesn't move at all and the label stays at IDLE.* `hero.gd`
+  doesn't call `_machine.physics_update(delta)`.
 
 **Solution:** [solutions/step-13/](solutions/step-13/)
 
@@ -3584,6 +3595,7 @@ extends CharacterBody2D
 ## share: running, falling, facing, the doll's animations, sounds, and hits.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -3618,7 +3630,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 	# Blink while hits can't hurt.
 	_doll.visible = invincible <= 0.0 or int(invincible * 20.0) % 2 == 0
@@ -3727,9 +3739,9 @@ func _on_machine_state_changed(state_name: StringName) -> void:
 - *Dash works once and never again.* The Cooldown timer isn't **One
   Shot**, so it starts again by itself each time it ends and never
   stops.
-- *The Debugger says "Invalid call. Nonexistent function 'show' in base
-  'Nil'" when the heavy swing lands.* Stun's **Stars** property is empty:
-  assign the `Stars` node.
+- *The Debugger says "Cannot call method 'show' on a null value." when the
+  heavy swing lands.* Stun's **Stars** property is empty: assign the
+  `Stars` node.
 
 **Solution:** [solutions/step-14/](solutions/step-14/)
 
@@ -3784,7 +3796,8 @@ times. Then keep a checklist for adding states.
      Constants > Separation** 10.
 
    Attach `res://scripts/state_overlay.gd` to the root and save the scene
-   as `res://scenes/state_overlay.tscn`. The script makes the columns.
+   as `res://scenes/state_overlay.tscn`. The script makes the columns,
+   and like the label it answers F3 only in a debug build.
 5. Open `forest_1.tscn`, drag `scenes/state_overlay.tscn` onto `Level`,
    and move it above `PauseMenu`.
 
@@ -3955,7 +3968,7 @@ var _labels: Dictionary[int, Label] = {}
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		visible = not visible
 	if not visible:
 		return
@@ -4262,12 +4275,12 @@ func layers(of: State) -> Array[State]:
 	return chain
 
 
-func _gather(state: State) -> void:
-	state.machine = self
-	_states[state.name] = state
+func _gather(found: State) -> void:
+	found.machine = self
+	_states[found.name] = found
 	# Its children, if it is a parent state. Other nodes below a state,
 	# such as a timer, aren't states.
-	for child in state.get_children():
+	for child in found.get_children():
 		if child is State:
 			_gather(child as State)
 
@@ -4557,6 +4570,7 @@ extends CharacterBody2D
 ## falling, facing, the doll's animations, sounds, and hits.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -4592,7 +4606,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 
@@ -4966,6 +4980,7 @@ extends CharacterBody2D
 ## falling, facing, sounds and hits, and it shows each state's animation.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -5002,7 +5017,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 
@@ -5207,6 +5222,7 @@ extends CharacterBody2D
 ## falling, facing, sounds and hits, and it shows each state's animation.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -5246,7 +5262,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 
@@ -5812,6 +5828,7 @@ extends CharacterBody2D
 ## falling, facing, sounds and hits, and it shows each state's animation.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -5851,7 +5868,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 
@@ -6523,6 +6540,7 @@ extends CharacterBody2D
 ## sees and feels, and what a hit does.
 
 ## Emitted once, when the third hit beats it.
+@warning_ignore("unused_signal")
 signal beaten
 
 const GRAVITY := 700.0
@@ -6813,7 +6831,9 @@ func enter(_previous: StringName) -> void:
   through them and on into whatever is behind.
 - **It reports, it doesn't reach.** When it is beaten it emits `beaten`
   and frees itself; it knows nothing of the level. In step 25 the level
-  listens for that signal to open its gate.
+  listens for that signal to open its gate. Its states emit it, not
+  `thornback.gd`, so `signal beaten` has `@warning_ignore("unused_signal")`
+  above it, as the hero's `died` has since step 13.
 
 **Screenshot:** ![The floor between the pit and the raised bank: the thornback stands dazed against the bank's face with stars over its back, and the hero, safe on the bank above, faces down at it](../../docs/img/06/step-23-game.png)
 
@@ -6863,7 +6883,7 @@ func enter(_previous: StringName) -> void:
 **Goal:** add an old hermit who sits and wanders near his home, and give
 the state machine a stack, so that noticing the hero, talking to them and
 running from a thornback are pushed on top of what he was doing, and he
-goes back to it when they end.
+goes back to it when they end. He talks when the player presses Talk.
 
 **Nodes and settings:**
 
@@ -6920,12 +6940,16 @@ goes back to it when they end.
    | `Danger` | Area2D | **Monitorable** off; **Collision > Layer** none, **Mask** 3 (`enemies`) only |
    | `Danger/Shape` | CollisionShape2D | **Shape** a new CircleShape2D, **Radius** 88; **Position** (0, −12) |
    | `Bubble` | `scenes/speech_bubble.tscn`, instanced | **Position** (0, −38) |
+   | `TalkPrompt` | `shell/prompt_hint.tscn`, instanced | **Action** `talk`, **Text** `Talk`; **Alignment** Center; **Theme** `assets/ui/ui_kit.tres`; **Layout > Anchors Preset** Custom, then **Anchor Offsets** Left −24, Top −50, Right 24, Bottom −36, and **Grow Direction** Horizontal Both, Vertical Top; **Visible** off |
    | `Effect` | AnimatedSprite2D | **Sprite Frames** `assets/art/forest_effects.tres`, **Animation** `heal`; **Visibility > Top Level** on, **Visible** off |
    | `Sound` | AudioStreamPlayer | **Bus** `SFX` |
 
    His sheets have the hero's layout: 64-pixel frames, the feet 12 pixels
    below each frame's middle. `Near` is how close the hero comes before
    he notices them; `Danger`, how close a thornback comes before he runs.
+   `TalkPrompt` is the shell's button prompt, the one the pause menu uses:
+   it shows **E**, or the controller's top button, whichever the player
+   used last, and follows a new binding from **Options > Controls**.
 6. **His machine.** Add a **Node** child of `Hermit` named `Machine`, below
    `Sound`, with `scripts/state_machine.gd`, and five **Node** children:
    `Sit`, `Wander`, `Notice`, `Talk` and `Flee`. Attach a new script to
@@ -6936,12 +6960,13 @@ goes back to it when they end.
    | --- | --- | --- | --- |
    | Sit | Wander, Notice, Flee | 6.5 | Wander |
    | Wander | Sit, Notice, Flee | 4.5 | Sit |
-   | Notice | Talk, Flee | 0.5 | |
+   | Notice | Talk, Flee | 0 (none) | |
    | Talk | Flee | 20 | |
    | Flee | (none) | 15 | |
 
    Set `Machine`'s **Initial State** to `Sit`. Notice, Talk and Flee are
-   pushed, so their **Fallback** stays empty.
+   pushed, so their **Fallback** stays empty. Notice waits for the player,
+   who may take as long as they like, so it has no **Time Limit**.
 
    ![The hermit's scene zoomed out with Doll folded and Machine boxed: the 2D view shows the hermit inside his small Near circle and his large Danger circle, his bubble above him, and the Inspector boxes Talk's Goes To (Flee), Time Limit 20 and its empty Fallback](../../docs/img/06/step-24.png)
 7. Attach a new script, `res://scripts/hermit.gd`, to `Hermit`, replace
@@ -7110,12 +7135,12 @@ func layers(of: State) -> Array[State]:
 	return chain
 
 
-func _gather(state: State) -> void:
-	state.machine = self
-	_states[state.name] = state
+func _gather(found: State) -> void:
+	found.machine = self
+	_states[found.name] = found
 	# Its children, if it is a parent state. Other nodes below a state,
 	# such as a timer, aren't states.
-	for child in state.get_children():
+	for child in found.get_children():
 		if child is State:
 			_gather(child as State)
 
@@ -7152,7 +7177,7 @@ var _labels: Dictionary[int, Label] = {}
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		visible = not visible
 	if not visible:
 		return
@@ -7369,6 +7394,8 @@ var hero: Node2D
 var _to_greet := false
 
 @onready var bubble: SpeechBubble = $Bubble
+## What to press to talk to him, shown over his head while he waits for it.
+@onready var talk_prompt: PromptHint = $TalkPrompt
 @onready var _machine: StateMachine = $Machine
 @onready var _doll: Node2D = $Doll
 @onready var _ledge: RayCast2D = $Doll/Ledge
@@ -7560,19 +7587,33 @@ func physics_update(_delta: float) -> void:
 # SPDX-License-Identifier: MIT
 extends HermitState
 ## Pushed when the hero comes near: a start at the sight of them, then he
-## talks.
+## waits, with the talk prompt over his head, until the player presses talk.
+## The hero walking off ends it, and he goes back to what he was doing.
 
 const NOTICE_TIME := 0.4
+## Further than this from him, and the hero has walked off, as in Talk.
+const WALK_AWAY := 48.0
 
 
 func enter(_previous: StringName) -> void:
 	hermit.walk(0.0)
 	hermit.face(hermit.hero.global_position.x)
-	hermit.play(&"notice")
+	hermit.play_then(&"notice", &"idle")
+
+
+func exit() -> void:
+	hermit.talk_prompt.hide()
 
 
 func physics_update(_delta: float) -> void:
-	if machine.time_in_state >= NOTICE_TIME:
+	if hermit.hero_distance() > WALK_AWAY:
+		machine.pop_state()
+		return
+	if machine.time_in_state < NOTICE_TIME:
+		return
+	# The player decides when to talk, so Notice has no Time Limit.
+	hermit.talk_prompt.show()
+	if Input.is_action_just_pressed(&"talk"):
 		# Talk takes Notice's place on top of the stack.
 		machine.transition_to(&"Talk")
 ```
@@ -7693,17 +7734,21 @@ func physics_update(delta: float) -> void:
   state: a pushed state that outstays its limit, with no Fallback, is
   popped instead of sent somewhere fixed. `MAX_DEPTH` is the other guard:
   a stack that keeps growing is a bug, as a state that never ends is, so a
-  fourth push is refused with a warning.
+  third push is refused with a warning: three states deep is the most.
 - **He greets a hero once a visit.** `Near` tells him a hero has come, and
   he greets them as soon as nothing is on his stack: at once if he is
-  sitting or wandering, after the flight if he was running. Leaving `Near`
-  cancels a greeting not yet made, so after a talk he waits until the hero
-  goes and comes back.
+  sitting or wandering, after the flight if he was running. Notice turns
+  to them and shows the prompt; only a press of `talk` moves him on, and
+  walking off pops Notice as it pops Talk. Leaving `Near` cancels a
+  greeting not yet made, so after a talk he waits until the hero goes and
+  comes back.
 - **The heal is saved.** `Game.healed()` reads `"healed"` from the save,
   and a save made before the hermit existed has no such key, so it reads
   false: the save's version can stay 1.
 
-**Screenshot:** ![The floor between the dummy and the pit: the hero stands beside the hermit, who turns to them with his speech bubble open above, reading "Thorns up, swords bounce. Let it charge a wall, then strike!" with a small arrow in its corner; across the pit the thornback walks](../../docs/img/06/step-24-game.png)
+**Screenshot:** ![The floor between the dummy and the pit: the hero has stopped beside the hermit, who has turned to them; over his head a keycap reading E and the word Talk](../../docs/img/06/step-24-game-prompt.png)
+
+![The same spot after a press of E: the hermit, turned to the hero, has his speech bubble open above, reading "Thorns up, swords bounce. Let it charge a wall, then strike!" with a small arrow in its corner; across the pit the thornback walks](../../docs/img/06/step-24-game.png)
 
 ![The same spot with F3 on: the Hermit Machine column reads Sit, Notice, Talk, then > Flee 0.05, under: Talk, under: Sit, and the hermit has turned to run left past the hero as the thornback comes to the pit's far edge](../../docs/img/06/step-24-game-flee.png)
 
@@ -7714,20 +7759,24 @@ func physics_update(delta: float) -> void:
    When the thornback walks up to the pit's far edge he gets up and runs
    a few steps left, catches his breath, and after two seconds goes back to
    what he was doing, walking home first if he ran far.
-2. Stop beside him. He starts, turns to you, and talks: a line types out
-   with a blip every other letter, and an arrow in the corner says there
-   is more. After his second hint the bubble closes and he goes back to
-   what he was doing. Stay where you are: he doesn't start again. If he
-   was running when you came, he greets you once he has calmed down.
-3. Press **F3** and walk off, then come back. While he talks, the Hermit
-   Machine column ends with `under: Sit` (or `under: Wander`). If the
-   thornback comes to the pit mid-talk, he runs: the bubble closes, the
-   column shows `> Flee` with `under: Talk` and `under: Sit` below it.
-   When he is back he picks up the line he was on.
+2. Stop beside him. He starts and turns to you, and **E Talk** shows over
+   his head (with a controller, its top button). He waits. Press **E**: he
+   talks. A line types out with a blip every other letter, and an arrow in
+   the corner says there is more. After his second hint the bubble closes
+   and he goes back to what he was doing. Stay where you are: he doesn't
+   start again. If he was running when you came, he greets you once he has
+   calmed down.
+3. Press **F3** and walk off, then come back. While he waits, the Hermit
+   Machine column's `>` line is Notice, with `under: Sit` (or `under:
+   Wander`) below it. Press **E**: Talk takes Notice's place, above the
+   same `under:` line. If the thornback comes to the pit mid-talk, he
+   runs: the bubble closes, the column shows `> Flee` with `under: Talk`
+   and `under: Sit` below it. When he is back he picks up the line he was
+   on.
 4. Walk off in the middle of a line: the bubble closes and he goes back to
    what he was doing.
 5. Stand just left of the dummy until its stick hits you, then go back to
-   him. After his hints comes a third line, and as it finishes your hearts
+   him and press **E**. After his hints comes a third line, and as it finishes your hearts
    fill up, with a sparkle and a chime. Walk away and back: only the
    hints, and no heal.
 
@@ -7740,6 +7789,11 @@ func physics_update(delta: float) -> void:
   go back to.
 - *He never notices you.* `Near`'s **Mask** must be 2 (`hero`); with the
   default 1 it feels only the ground.
+- *"Node not found: "TalkPrompt"", then "Cannot call method 'show' on a
+  null value." in `notice.gd`.* The prompt must be a child of `Hermit`
+  named `TalkPrompt`.
+- *The prompt shows, but **E** does nothing.* `notice.gd` must read
+  `talk`, spelled as in the Input Map.
 - *After running from the thornback he starts his hints from the first
   again.* Talk's `enter()` must keep its lines when `previous` is `Flee`.
 - *The bubble hangs down over his head.* `Panel`'s **Grow Direction >
@@ -7891,6 +7945,7 @@ extends CharacterBody2D
 ## falling, facing, sounds and hits, and it shows each state's animation.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -7930,7 +7985,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 
@@ -8238,7 +8293,7 @@ var _labels: Dictionary[int, Label] = {}
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		visible = not visible
 	if not visible:
 		return
@@ -8302,6 +8357,7 @@ extends Node2D
 ## the lose screen when the hero is beaten.
 
 ## Emitted once every enemy in the level is beaten.
+@warning_ignore("unused_signal")
 signal cleared
 
 ## Below this, the hero has fallen out of the forest, in pixels.
@@ -8492,6 +8548,9 @@ func enter(_previous: StringName) -> void:
   the physics step; the tween reaches Play in the idle step after it, and
   by the next physics step the press is no longer "just pressed", so the
   hero doesn't jump as they are released.
+- **`cleared` comes from a state too.** The Cleared state emits the
+  level's `cleared`, so, like `died` and `beaten`, the signal has
+  `@warning_ignore("unused_signal")` above it.
 
 **Screenshot:** ![The intro, half a second in: the title card, Forest 1 and The Clearing in a wooden frame, hangs at the top of the screen while the hero runs in from beyond the left edge; the dummy, the hermit and, past the pit, the thornback wait in their places](../../docs/img/06/step-25-game.png)
 
@@ -8718,6 +8777,7 @@ extends CharacterBody2D
 ## falling, facing, sounds and hits, and it shows each state's animation.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -8761,7 +8821,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 
@@ -9049,6 +9109,7 @@ extends Node2D
 ## hero is beaten.
 
 ## Emitted once every enemy in the level is beaten.
+@warning_ignore("unused_signal")
 signal cleared
 
 ## The forest's levels, in order.
@@ -9308,7 +9369,8 @@ state's longest stay, so a state that gets stuck shows up.
 1. **The bot's key.** In **Project > Project Settings > Input Map** add
    an action `run_bot`, with the key **F4** and **Joypad Button 8** (the
    right stick pressed in). Like `show_states`, it is a tool for you, so it
-   stays out of **Options > Controls**.
+   stays out of **Options > Controls**, and the bot reads it only in a
+   debug build.
 
    ![The Input Map filtered by run_bot: the action (boxed) with F4 (Physical) and Joypad Button 8 (Right Stick, Sony R3, Xbox R/RS) under it](../../docs/img/06/step-27.png)
 2. **A record.** Make a new script, `res://scripts/state_record.gd`,
@@ -9613,12 +9675,12 @@ func layers(of: State) -> Array[State]:
 	return chain
 
 
-func _gather(state: State) -> void:
-	state.machine = self
-	_states[state.name] = state
+func _gather(found: State) -> void:
+	found.machine = self
+	_states[found.name] = found
 	# Its children, if it is a parent state. Other nodes below a state,
 	# such as a timer, aren't states.
-	for child in state.get_children():
+	for child in found.get_children():
 		if child is State:
 			_gather(child as State)
 
@@ -9867,7 +9929,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if Input.is_action_just_pressed(&"run_bot"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"run_bot"):
 		if running:
 			stop()
 		else:
@@ -9981,7 +10043,7 @@ var _labels: Dictionary[int, Label] = {}
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		# F3 over the bot's report goes back to the columns.
 		visible = not visible or _report.visible
 		_report.visible = false
@@ -10300,13 +10362,19 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	var controller := using_controller
+	# A controller counts as used for a button, or for a stick pushed past the
+	# dead zone: a second controller lying on the table, its stick drifting a
+	# little, doesn't take over the prompts.
+	var from_pad := false
 	if event.device == InputEvent.DEVICE_ID_KEYBOARD or event.device == InputEvent.DEVICE_ID_MOUSE:
 		controller = false
 	elif event is InputEventJoypadButton:
 		controller = true
+		from_pad = true
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_DEADZONE:
 		controller = true
-	if controller and event.device != pad and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		from_pad = true
+	if from_pad and event.device != pad:
 		note_pad(event.device, Input.get_joy_name(event.device), Input.get_joy_info(event.device))
 	if controller != using_controller:
 		using_controller = controller
@@ -10315,8 +10383,9 @@ func _input(event: InputEvent) -> void:
 
 # Godot starts reading a controller the moment it is plugged in, and every
 # action is bound to all devices, so a new controller works at once; this only
-# tells the player. A controller that is pulled out can't be the last device
-# used any more, so the prompts go back to the keyboard.
+# tells the player. If the controller pulled out is the one the player last
+# used, the prompts go back to the keyboard; pulling out another one, such as
+# a second controller lying on the table, changes nothing.
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		var joy_name := Input.get_joy_name(device)
@@ -10325,9 +10394,9 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 		Toast.show_message("Controller disconnected")
 		if device == pad:
 			note_pad(-1, "", {})
-		if using_controller:
-			using_controller = false
-			changed.emit()
+			if using_controller:
+				using_controller = false
+				changed.emit()
 
 
 ## The brand of a controller, from the maker's vendor ID in `info` (as
@@ -10483,12 +10552,15 @@ func _ready() -> void:
 	_swap.pressed.connect(_on_swap_confirmed)
 	_cancel.pressed.connect(_on_swap_canceled)
 	# While the question shows, the focus stays on its two buttons: up and
-	# down go nowhere, left and right go between them.
+	# down go nowhere; left, right, Tab and Shift+Tab go between them.
 	for answer: Button in [_swap, _cancel]:
+		var other := _cancel if answer == _swap else _swap
 		answer.focus_neighbor_top = ^"."
 		answer.focus_neighbor_bottom = ^"."
-	_swap.focus_neighbor_right = _swap.get_path_to(_cancel)
-	_cancel.focus_neighbor_left = _cancel.get_path_to(_swap)
+		answer.focus_neighbor_left = answer.get_path_to(other)
+		answer.focus_neighbor_right = answer.get_path_to(other)
+		answer.focus_next = answer.get_path_to(other)
+		answer.focus_previous = answer.get_path_to(other)
 
 
 # While the screen waits, every input comes here first and goes no further,
@@ -10740,7 +10812,10 @@ func _shake(heart: Control) -> void:
   follows the hands of the player, as the shell's switch between the
   keyboard and a controller does. `note_pad()` asks the system only when the device
   changes, and emits `pad_changed`, so the Controls screen and the HUD
-  update by signal.
+  update by signal. Only a button, or a stick pushed past the dead zone,
+  makes a controller `pad`: a second one on the table whose stick drifts a
+  little doesn't take over. For the same reason, pulling out a controller
+  sends the prompts back to the keyboard only when it is `pad`.
 - **A light where there is one.** `Input.has_joy_light()` says whether the
   controller has a light; PlayStation pads do. `set_joy_light()` colours
   it: `light_for()` turns the hue from red at one heart to green when full,
@@ -10953,13 +11028,19 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	var controller := using_controller
+	# A controller counts as used for a button, or for a stick pushed past the
+	# dead zone: a second controller lying on the table, its stick drifting a
+	# little, doesn't take over the prompts.
+	var from_pad := false
 	if event.device == InputEvent.DEVICE_ID_KEYBOARD or event.device == InputEvent.DEVICE_ID_MOUSE:
 		controller = false
 	elif event is InputEventJoypadButton:
 		controller = true
+		from_pad = true
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_DEADZONE:
 		controller = true
-	if controller and event.device != pad and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		from_pad = true
+	if from_pad and event.device != pad:
 		note_pad(event.device, Input.get_joy_name(event.device), Input.get_joy_info(event.device))
 	if controller != using_controller:
 		using_controller = controller
@@ -10968,8 +11049,9 @@ func _input(event: InputEvent) -> void:
 
 # Godot starts reading a controller the moment it is plugged in, and every
 # action is bound to all devices, so a new controller works at once; this only
-# tells the player. A controller that is pulled out can't be the last device
-# used any more, so the prompts go back to the keyboard.
+# tells the player. If the controller pulled out is the one the player last
+# used, the prompts go back to the keyboard; pulling out another one, such as
+# a second controller lying on the table, changes nothing.
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		var joy_name := Input.get_joy_name(device)
@@ -10978,9 +11060,9 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 		Toast.show_message("Controller disconnected")
 		if device == pad:
 			note_pad(-1, "", {})
-		if using_controller:
-			using_controller = false
-			changed.emit()
+			if using_controller:
+				using_controller = false
+				changed.emit()
 
 
 ## The brand of a controller, from the maker's vendor ID in `info` (as
@@ -11745,8 +11827,9 @@ func _read_codes(config: ConfigFile, section: String, action: StringName) -> Arr
 - **Never half a file.** `ConfigFile.save()` writes `settings.cfg.tmp`;
   only when that has worked is the old file renamed to `.bak` and the new
   one renamed into its place with `DirAccess.rename_absolute()`. A crash
-  in the middle leaves the old `settings.cfg` or the new one, never a
-  mixture. The saves in `shell/saves.gd` work the same way.
+  in the middle leaves the old file, the new one, or the old one as
+  `.bak`, which `load_settings()` reads: never a mixture. The saves in
+  `shell/saves.gd` work the same way.
 - **One bad value, not a bad file.** `_read()` gives the saved value only
   when it is the kind the default is, so a volume saved as text keeps its
   default and the next line still loads. `_read_codes()` does the same for
@@ -11786,8 +11869,9 @@ func _read_codes(config: ConfigFile, section: String, action: StringName) -> Arr
   `_ready()` before `apply()`.
 - *A `settings.cfg.tmp` stays in the folder.* The last line of
   `save_settings()` must rename `path + ".tmp"` to `path`.
-- *The game stops with "Invalid argument for clampf()".* A value of the
-  wrong kind reached `clampf()`: read every value through `_read()`.
+- *The game stops with 'Invalid type in utility function "clampf()".
+  Cannot convert argument 1 from String to float.'* A value of the wrong
+  kind reached `clampf()`: read every value through `_read()`.
 - *A broken file resets everything.* `load_settings()` must try
   `path + ".bak"` when `config.load(path)` fails.
 - *Nonsense typed into the file loads anyway.* `ConfigFile` reads what it
@@ -11827,8 +11911,9 @@ The sources, in `source/` beside this README:
 The dolls' timings, such as 80, 55 and 125 ms for the run, are written in
 `hero.lua` as tags on the frames. `tools/make_resources.gd` turns each
 doll's tags into an AnimationLibrary, `char_hero_animations.tres` and
-`char_hermit_animations.tres`, with one track per layer, so every layer
-changes frame at the same moment: drawn once, used everywhere.
+`char_hermit_animations.tres`, with two tracks per animation, page and
+cell, which the doll script hands to every layer, so every layer changes
+frame at the same moment: drawn once, used everywhere.
 
 To run the builds you need Git Bash, Aseprite (1.2.15 or later), the Godot
 4.7.2 console build (`Godot_v4.7.2-stable_win64_console.exe`), Node.js with
@@ -11879,7 +11964,9 @@ puts them inside the `.exe`. The state machines are nodes and scripts, and
 the animation libraries, the AnimationTree and the TileSets are resources
 like any other, so they all travel with the game. Options and saves live
 in `%APPDATA%\Godot\app_userdata\State Machine Hero`, where step 30's
-`settings.cfg` and its `.bak` sit beside the `saves` folder.
+`settings.cfg` and its `.bak` sit beside the `saves` folder. Without
+**Export With Debug** the build is a release one: `OS.is_debug_build()` is
+false, so F3 and F4, your tools from steps 10 and 27, do nothing there.
 
 **Screenshot:** ![The Export dialog with the Windows Desktop preset: Export Path, boxed, reads build/State Machine Hero.exe; on the Options tab, Binary Format > Embed PCK, boxed, is On](../../docs/img/06/step-31.png)
 
@@ -12034,12 +12121,12 @@ saves into `user://test_saves`, never over your own saves or options.
 Scene).
 
 - PASS lines appear one after another for about a minute.
-- At the end the top line reads **170 passed, 0 failed, 0 pending**, and
+- At the end the top line reads **171 passed, 0 failed, 0 pending**, and
   every line is a green PASS.
 - Press **Up** and **Down**, or the D-pad or the stick, to scroll. Press
   **Escape**, or **B**, to close the window.
 
-![The test screen after the run: "170 passed, 0 failed, 0 pending" at the top, then green PASS lines down to test_s31_windows_export_preset, a scroll bar on the right, and the keys along the bottom](../../docs/img/06/step-32-game.png)
+![The test screen after the run: "171 passed, 0 failed, 0 pending" at the top, then green PASS lines down to test_s31_windows_export_preset, a scroll bar on the right, and the keys along the bottom](../../docs/img/06/step-32-game.png)
 
 **If it goes wrong:** *a red line reads `FAIL test_s23_...` or another
 step's number.* The number after `test_s` is the step to look at again, and

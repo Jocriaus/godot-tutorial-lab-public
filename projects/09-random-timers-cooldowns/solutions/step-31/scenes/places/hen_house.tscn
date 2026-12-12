@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/places_shadows.png" id="1_u2ykn"]
+[ext_resource type="Texture2D" path="res://assets/art/places.png" id="2_mnwwg"]
+[ext_resource type="Script" path="res://scripts/hen_house.gd" id="9_house"]
+[ext_resource type="PackedScene" path="res://scenes/hen.tscn" id="10_hen"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5kxxq"]
+size = Vector2(60, 18)
+
+[node name="HenHouse" type="Node2D" unique_id=112586152]
+y_sort_enabled = true
+script = ExtResource("9_house")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=417255799]
+modulate = Color(1, 1, 1, 0.35)
+z_index = -1
+texture = ExtResource("1_u2ykn")
+centered = false
+offset = Vector2(0, -32)
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Picture" type="Sprite2D" parent="." unique_id=741997353]
+position = Vector2(0, 48)
+texture = ExtResource("2_mnwwg")
+centered = false
+offset = Vector2(0, -80)
+region_enabled = true
+region_rect = Rect2(128, 0, 128, 128)
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1026470654]
+
+[node name="Shape" type="CollisionShape2D" parent="Walls" unique_id=1511863688]
+position = Vector2(56, 39)
+shape = SubResource("RectangleShape2D_5kxxq")
+
+[node name="Hens" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Hen1" parent="Hens" instance=ExtResource("10_hen")]
+position = Vector2(30, 70)
+
+[node name="Hen2" parent="Hens" instance=ExtResource("10_hen")]
+position = Vector2(64, 82)
+
+[node name="Hen3" parent="Hens" instance=ExtResource("10_hen")]
+position = Vector2(98, 64)
+
+[node name="Eggs" type="Node2D" parent="."]
+y_sort_enabled = true

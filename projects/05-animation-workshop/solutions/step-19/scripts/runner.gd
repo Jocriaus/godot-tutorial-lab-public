@@ -8,8 +8,9 @@ extends CharacterBody2D
 ## doll's animations: the runner only says which one they want, and the
 ## tree's state machine finds the way there, through the drawn transitions
 ## between walking and running. They land with a crouch, push crates, and a
-## footstep sounds each time a foot comes down. F2 plays the doll at a quarter speed, to watch
-## its frames: a debug key, not an action, so it isn't in Options.
+## footstep sounds each time a foot comes down. F2 plays the whole game at a quarter speed, to watch
+## the doll's frames, until F2 again or the runner leaves the room: a debug
+## key, not an action, so it isn't in Options.
 
 ## Walking and running speeds, in pixels per second.
 const WALK_SPEED := 60.0
@@ -101,6 +102,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F2:
 		Engine.time_scale = SLOW_MOTION if Engine.time_scale == 1.0 else 1.0
+
+
+# F2's slow motion is for this room: leaving it, for the title or the next
+# room, puts the game back to full speed.
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 # Pushes any crate the runner walked into along the floor.

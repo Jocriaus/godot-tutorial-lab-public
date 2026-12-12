@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot_entry.gd" id="1_sqd2u"]
+[ext_resource type="Resource" path="res://data/items/seeds_turnip.tres" id="2_di3y4"]
+[ext_resource type="Resource" path="res://data/items/seeds_bean.tres" id="3_jsrag"]
+[ext_resource type="Resource" path="res://data/items/blackberry.tres" id="4_h07t3"]
+[ext_resource type="Resource" path="res://data/items/chamomile.tres" id="5_pb0a2"]
+[ext_resource type="Resource" path="res://data/items/old_coin.tres" id="6_8x0up"]
+[ext_resource type="Script" path="res://scripts/loot_table.gd" id="7_v6v33"]
+
+[sub_resource type="Resource" id="Resource_1pw75"]
+script = ExtResource("1_sqd2u")
+item = ExtResource("2_di3y4")
+weight = 5.0
+least = 2
+most = 4
+
+[sub_resource type="Resource" id="Resource_vloqn"]
+script = ExtResource("1_sqd2u")
+item = ExtResource("3_jsrag")
+weight = 4.0
+most = 3
+
+[sub_resource type="Resource" id="Resource_epqpa"]
+script = ExtResource("1_sqd2u")
+item = ExtResource("4_h07t3")
+weight = 3.0
+least = 2
+most = 3
+
+[sub_resource type="Resource" id="Resource_fb5l1"]
+script = ExtResource("1_sqd2u")
+item = ExtResource("5_pb0a2")
+weight = 3.0
+most = 2
+
+[sub_resource type="Resource" id="Resource_n6dqh"]
+script = ExtResource("1_sqd2u")
+item = ExtResource("6_8x0up")
+weight = 2.0
+
+[resource]
+script = ExtResource("7_v6v33")
+entries = Array[ExtResource("1_sqd2u")]([SubResource("Resource_1pw75"), SubResource("Resource_vloqn"), SubResource("Resource_epqpa"), SubResource("Resource_fb5l1"), SubResource("Resource_n6dqh")])

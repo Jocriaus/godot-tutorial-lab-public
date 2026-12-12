@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: MIT
+extends Node2D
+## The farm: the scene the game plays in. It holds the farmer and the menus,
+## and shows one map at a time: the outside, or the inside of a building.
+## Going through a door fades to black, swaps the map and fades back; so
+## does a night's sleep, which ends in bed the next morning.
+
+## Where the maps' scenes are: each is named after its map.
+const MAP_PATH := "res://scenes/maps/%s.tscn"
+## How long the screen takes to go black between maps, and to come back.
+const FADE_TIME := 0.25
+## How long the night takes to fall, and the morning to come.
+const NIGHT_TIME := 1.0
+## The first minute the bed lets the farmer sleep: 18:00.
+const SLEEP_FROM := 18 * 60
+
+## The map on show.
+var map: Map
+
+## The fade between two maps, while it runs.
+var _fade: Tween
+
+@onready var _world: Node2D = $World
+@onready var _farmer: Farmer = $World/Farmer
+@onready var _black: ColorRect = $Fade/Black
+@onready var _door_sound: AudioStreamPlayer = $Fade/DoorSound
+@onready var _sleep_sound: AudioStreamPlayer = $Fade/SleepSound
+@onready var _morning_sound: AudioStreamPlayer = $Fade/MorningSound
+
+
+func _ready() -> void:
+	Saves.saving.connect(_on_saving)
+	# Game is an autoload, so its signals reach any scene: here, midnight.
+	Game.day_ended.connect(_on_day_ended)
+	_farmer.tool_used.connect(_on_tool_used)
+	Game.running = true
+	_show_map(Game.map())
+	# Continue puts the farmer back where they were; a new week starts them
+	# outside, at the farmhouse door.
+	if Game.has_spot():
+		_farmer.place(Game.spot(), Game.facing())
+	else:
+		_farmer.place(map.door(&"farmhouse").exit_position(), "down")
+	print("Random, Timers and Cooldowns ready: slot %d, day %d, %s, %s" % [
+			Saves.slot, Game.day(), Game.clock_text(Game.minute()), Game.map()])
+
+
+# Leaving the farm, for the title or a test: the clock stops.
+func _exit_tree() -> void:
+	Game.running = false
+
+
+# Puts a map in the World, under the farmer, and keeps the camera inside it.
+func _show_map(map_name: String) -> void:
+	map = (load(MAP_PATH % map_name) as PackedScene).instantiate() as Map
+	_world.add_child(map)
+	# First in the World: the World sorts its children by y, the map's
+	# buildings and trees with the farmer, and the map's own ground layers
+	# are drawn below them all by their z index.
+	_world.move_child(map, 0)
+	# Connected at run time: the map didn't exist until now.
+	map.door_entered.connect(_on_door_entered)
+	map.used.connect(_on_used)
+	_farmer.set_limits(map.size)
+	Game.set_map(map_name)
+
+
+# Fades to black over a time, frees the map on show, calls arrive (which
+# shows the next one), and fades back in. The farmer stands still meanwhile.
+func _change_map(time: float, arrive: Callable) -> void:
+	_farmer.set_physics_process(false)
+	var old_map := map
+	_fade = create_tween()
+	_fade.tween_property(_black, ^"color:a", 1.0, time)
+	_fade.tween_callback(old_map.queue_free)
+	# tween_await (new in 4.7) holds the tween until the old map has left
+	# the tree, so the two maps are never in the World together.
+	_fade.tween_await(old_map.tree_exited).set_timeout(1.0)
+	_fade.tween_callback(arrive)
+	_fade.tween_property(_black, ^"color:a", 0.0, time)
+	_fade.tween_callback(_farmer.set_physics_process.bind(true))
+
+
+func _on_door_entered(to_map: String, to_door: StringName) -> void:
+	# One change at a time: a door touched during a fade is ignored.
+	if _fade != null and _fade.is_running():
+		return
+	_door_sound.play()
+	_change_map(FADE_TIME, _arrive.bind(to_map, to_door))
+
+
+# The middle of a door's fade, with the screen black: the new map, and the
+# farmer just out of its door, facing away from it.
+func _arrive(to_map: String, to_door: StringName) -> void:
+	_show_map(to_map)
+	var door := map.door(to_door)
+	_farmer.place(door.exit_position(), "up" if door.exit.y < 0 else "down")
+
+
+func _on_used(what: StringName) -> void:
+	if what == &"Bed":
+		if Game.minute() >= SLEEP_FROM:
+			_sleep()
+		else:
+			Toast.show_message("Too early for bed: you can sleep from 18:00.")
+
+
+# A tool works on the map's field, if the map has one.
+func _on_tool_used(tool: String, at: Vector2) -> void:
+	var field := map.field()
+	if field == null:
+		return
+	if tool == "hoe":
+		field.till(at)
+
+
+# 24:00: the farmer falls asleep wherever they are. If a door's fade is
+# running, the night waits for it.
+func _on_day_ended() -> void:
+	if _fade != null and _fade.is_running():
+		await _fade.finished
+	_sleep()
+
+
+# The night: the clock stops, the screen goes slowly black, and the next day
+# starts in the farmhouse, the farmer by their bed.
+func _sleep() -> void:
+	Game.running = false
+	_sleep_sound.play()
+	_change_map(NIGHT_TIME, _wake)
+
+
+func _wake() -> void:
+	Game.start_day()
+	_show_map("farmhouse_inside")
+	_farmer.place(map.spot(&"Bed"), "down")
+	_morning_sound.play()
+	Game.running = true
+
+
+# Just before a save: where the farmer stands is where Continue will put them.
+func _on_saving() -> void:
+	Game.set_spot(_farmer.position, _farmer.facing)

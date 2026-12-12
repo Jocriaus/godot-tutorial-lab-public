@@ -8,6 +8,7 @@ extends Node2D
 ## the lose screen when the hero is beaten.
 
 ## Emitted once every enemy in the level is beaten.
+@warning_ignore("unused_signal")
 signal cleared
 
 ## Below this, the hero has fallen out of the forest, in pixels.

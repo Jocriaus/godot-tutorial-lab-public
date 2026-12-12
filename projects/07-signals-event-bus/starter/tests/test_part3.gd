@@ -94,15 +94,15 @@ func test_s17_s17_the_path_breaks_alone() -> Variant:
 	adventurer.position = Vector2(160, 184)
 	hall.add_child(adventurer)
 	await _wait_physics(2)
-	var log := Part2.ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := Part2.ErrorLog.new()
+	OS.add_logger(error_log)
 	adventurer.position = (hall.get_node("Coins/Coin1") as Node2D).position
 	await _wait_physics(4)
-	OS.remove_logger(log)
+	OS.remove_logger(error_log)
 	_close(hall)
-	var found := log.errors.filter(func(e: String) -> bool: return e.contains("/root/Dungeon/HUD"))
+	var found := error_log.errors.filter(func(e: String) -> bool: return e.contains("/root/Dungeon/HUD"))
 	if found.is_empty():
-		return "the hall run alone took a coin without the path failing (errors: %s)" % [log.errors]
+		return "the hall run alone took a coin without the path failing (errors: %s)" % [error_log.errors]
 	return ""
 
 
@@ -186,16 +186,16 @@ func test_s18_the_hall_runs_alone() -> Variant:
 	adventurer.position = Vector2(160, 184)
 	hall.add_child(adventurer)
 	await _wait_physics(2)
-	var log := Part2.ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := Part2.ErrorLog.new()
+	OS.add_logger(error_log)
 	adventurer.position = (hall.get_node("Coins/Coin1") as Node2D).position
 	await _wait_physics(4)
-	OS.remove_logger(log)
+	OS.remove_logger(error_log)
 	var coins: int = get_tree().root.get_node("Game").call(&"coins")
 	_close(hall)
 	saves.set(&"state", _saved_state)
-	if not log.errors.is_empty():
-		return "a coin taken in the hall run alone logged %s" % [log.errors]
+	if not error_log.errors.is_empty():
+		return "a coin taken in the hall run alone logged %s" % [error_log.errors]
 	if coins != 1:
 		return "a coin taken in the hall run alone left Game.coins() at %d, not 1" % coins
 	return ""
@@ -210,16 +210,16 @@ func test_s18_a_renamed_dungeon_still_counts() -> Variant:
 	get_tree().root.add_child(dungeon)
 	get_tree().current_scene = dungeon
 	await _wait_physics(2)
-	var log := Part2.ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := Part2.ErrorLog.new()
+	OS.add_logger(error_log)
 	var room := dungeon.get(&"room") as Node
 	(dungeon.get_node("Adventurer") as Node2D).position = (room.get_node("Coins/Coin1") as Node2D).position
 	await _wait_physics(4)
-	OS.remove_logger(log)
+	OS.remove_logger(error_log)
 	var shown := (dungeon.get_node("HUD/Bar/Coins/Count") as Label).text
 	_close_dungeon(dungeon)
-	if not log.errors.is_empty():
-		return "a coin taken in a dungeon renamed World logged %s" % [log.errors]
+	if not error_log.errors.is_empty():
+		return "a coin taken in a dungeon renamed World logged %s" % [error_log.errors]
 	if shown != "1":
 		return "a coin taken in a dungeon renamed World shows '%s' on the HUD, not 1" % shown
 	return ""
@@ -779,13 +779,13 @@ func test_s21_ids_from_room_and_node_names() -> Variant:
 	var chest_id: String = game.call(&"id_of", hall.get_node("Chest"))
 	var dropped := (load(COIN_SCENE) as PackedScene).instantiate()
 	hall.add_child(dropped)
-	var log := Part2.ErrorLog.new()
-	OS.add_logger(log)
+	var error_log := Part2.ErrorLog.new()
+	OS.add_logger(error_log)
 	var dropped_id: String = game.call(&"id_of", dropped)
-	OS.remove_logger(log)
+	OS.remove_logger(error_log)
 	_close(hall)
-	if not log.errors.is_empty():
-		return "id_of() on a coin added in code logged %s: it has no owner, so check for null first" % [log.errors]
+	if not error_log.errors.is_empty():
+		return "id_of() on a coin added in code logged %s: it has no owner, so check for null first" % [error_log.errors]
 	if coin_id != "hall/Coins/Coin3" or chest_id != "hall/Chest":
 		return "id_of gave '%s' and '%s' for the hall's Coins/Coin3 and Chest, not hall/Coins/Coin3 and hall/Chest" % [
 				coin_id, chest_id]
@@ -1075,17 +1075,17 @@ func test_s23_show_events_action() -> Variant:
 func test_s23_event_log_scene() -> Variant:
 	if not ResourceLoader.exists(EVENT_LOG_SCENE):
 		return "there is no scenes/event_log.tscn"
-	var log := (load(EVENT_LOG_SCENE) as PackedScene).instantiate()
+	var event_log := (load(EVENT_LOG_SCENE) as PackedScene).instantiate()
 	var err := ""
-	if log is not CanvasLayer or log.name != "EventLog" or not log.has_method(&"show_room"):
+	if event_log is not CanvasLayer or event_log.name != "EventLog" or not event_log.has_method(&"show_room"):
 		err = "event_log.tscn's root must be a CanvasLayer named EventLog with event_log.gd"
-	elif (log as CanvasLayer).visible or (log as CanvasLayer).layer != 30:
+	elif (event_log as CanvasLayer).visible or (event_log as CanvasLayer).layer != 30:
 		err = "EventLog starts hidden (Visible unticked), on Layer 30, over the HUD and the toast"
-	elif log.process_mode != Node.PROCESS_MODE_ALWAYS:
+	elif event_log.process_mode != Node.PROCESS_MODE_ALWAYS:
 		err = "EventLog's Process Mode must be Always, so F3 works while paused"
-	elif log.get_node_or_null("Bus") is not Label or log.get_node_or_null("Wires") is not Label:
+	elif event_log.get_node_or_null("Bus") is not Label or event_log.get_node_or_null("Wires") is not Label:
 		err = "EventLog needs two Labels, Bus and Wires"
-	log.free()
+	event_log.free()
 	return err
 
 
@@ -1094,17 +1094,17 @@ func test_s23_one_function_hears_the_bus() -> Variant:
 	if not text.contains("...args"):
 		return "event_log.gd needs one variadic function, func _on_bus_signal(...args: Array)"
 	var dungeon := await _open_dungeon()
-	var log := dungeon.get_node_or_null("EventLog")
+	var event_log := dungeon.get_node_or_null("EventLog")
 	var events := get_tree().root.get_node("Events")
 	var err := ""
-	if log == null:
+	if event_log == null:
 		err = "the dungeon needs an instance of event_log.tscn named EventLog"
 	else:
 		for info: Dictionary in (events.get_script() as Script).get_script_signal_list():
 			var methods: Array[StringName] = []
 			for connection: Dictionary in events.get_signal_connection_list(info["name"]):
 				var callable: Callable = connection["callable"]
-				if callable.get_object() == log:
+				if callable.get_object() == event_log:
 					methods.append(callable.get_method())
 			if methods != [&"_on_bus_signal"]:
 				err = "Events.%s should be connected once to the event log's _on_bus_signal, not %s" % [info["name"], methods]
@@ -1115,14 +1115,14 @@ func test_s23_one_function_hears_the_bus() -> Variant:
 
 func test_s23_logs_the_bus() -> Variant:
 	var dungeon := await _open_dungeon()
-	var log := dungeon.get_node("EventLog")
+	var event_log := dungeon.get_node("EventLog")
 	var events := get_tree().root.get_node("Events")
 	events.emit_signal(&"coin_collected", 2)
 	events.emit_signal(&"channel_changed", &"cellar", false)
-	var text := (log.get_node("Bus") as Label).text
+	var text := (event_log.get_node("Bus") as Label).text
 	for i in 6:
 		events.emit_signal(&"coin_collected", 1)
-	var lines := (log.get_node("Bus") as Label).text.split("\n").size()
+	var lines := (event_log.get_node("Bus") as Label).text.split("\n").size()
 	_close_dungeon(dungeon)
 	for want in ["coin_collected(2)", "coins_changed(2)", "channel_changed(cellar, false)"]:
 		if not text.contains(want):
@@ -1135,12 +1135,12 @@ func test_s23_logs_the_bus() -> Variant:
 
 func test_s23_lists_the_room_wires() -> Variant:
 	var dungeon := await _open_dungeon()
-	var log := dungeon.get_node("EventLog") as CanvasLayer
-	log.visible = true
-	log.call(&"show_room", dungeon.get(&"room"))
-	var hall := (log.get_node("Wires") as Label).text
+	var event_log := dungeon.get_node("EventLog") as CanvasLayer
+	event_log.visible = true
+	event_log.call(&"show_room", dungeon.get(&"room"))
+	var hall := (event_log.get_node("Wires") as Label).text
 	var room := await _go_to(dungeon, "levers", &"South")
-	var levers := (log.get_node("Wires") as Label).text
+	var levers := (event_log.get_node("Wires") as Label).text
 	var room_name := String(room.name)
 	_close_dungeon(dungeon)
 	for want in ["WIRES IN HALL", "Coin.collected > Hall._on_coin_collected x4", "Switch.toggled > Door.set_open",
@@ -1156,7 +1156,7 @@ func test_s23_lists_the_room_wires() -> Variant:
 
 func test_s23_f3_shows_the_log() -> Variant:
 	var dungeon := await _open_dungeon()
-	var log := dungeon.get_node("EventLog") as CanvasLayer
+	var event_log := dungeon.get_node("EventLog") as CanvasLayer
 	var shown: Array[bool] = []
 	for i in 2:
 		var press := InputEventKey.new()
@@ -1167,7 +1167,7 @@ func test_s23_f3_shows_the_log() -> Variant:
 		release.pressed = false
 		get_tree().root.push_input(release)
 		await _wait_physics(1)
-		shown.append(log.visible)
+		shown.append(event_log.visible)
 	_close_dungeon(dungeon)
 	if shown != [true, false]:
 		return "pressing F3 twice left the event log shown %s, not [true, false]" % [shown]
@@ -1181,14 +1181,14 @@ const ROOMS := ["hall", "levers", "store", "den", "crossing", "vault"]
 
 func test_s24_every_room_runs_alone() -> Variant:
 	for room_name: String in ROOMS:
-		var log := Part2.ErrorLog.new()
-		OS.add_logger(log)
+		var error_log := Part2.ErrorLog.new()
+		OS.add_logger(error_log)
 		var changed := get_tree().change_scene_to_file(ROOM_PATH % room_name)
 		await _wait_until(func() -> bool: return get_tree().current_scene != null, 1.0)
 		var room := get_tree().current_scene
 		if room == null:
-			OS.remove_logger(log)
-			return "the %s didn't open as the current scene (%s, %s)" % [room_name, error_string(changed), log.errors]
+			OS.remove_logger(error_log)
+			return "the %s didn't open as the current scene (%s, %s)" % [room_name, error_string(changed), error_log.errors]
 		await _wait_physics(4)
 		# A moment of play: walk up and swing.
 		Input.action_press(&"move_up")
@@ -1198,7 +1198,7 @@ func test_s24_every_room_runs_alone() -> Variant:
 		await _wait_physics(2)
 		Input.action_release(&"attack")
 		await get_tree().create_timer(0.4).timeout
-		OS.remove_logger(log)
+		OS.remove_logger(error_log)
 		var adventurers := room.find_children("*", "Adventurer", false, false).size()
 		var huds := room.find_children("*", "Hud", false, false).size()
 		var entry := (room.get_node("Entries").get_child(0) as Node2D).position
@@ -1206,8 +1206,8 @@ func test_s24_every_room_runs_alone() -> Variant:
 		if adventurers != 1 or huds != 1:
 			return "the %s run alone has %d adventurers and %d HUDs, not one of each: add stand-ins when it is the current scene" % [
 					room_name, adventurers, huds]
-		if not log.errors.is_empty():
-			return "the %s run alone logged %s" % [room_name, log.errors]
+		if not error_log.errors.is_empty():
+			return "the %s run alone logged %s" % [room_name, error_log.errors]
 		if entry == Vector2.ZERO:
 			return "the %s has no entry for the stand-in" % room_name
 	return ""

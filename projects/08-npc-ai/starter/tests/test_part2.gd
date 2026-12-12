@@ -2547,6 +2547,24 @@ func test_s21_the_hand_cart() -> Variant:
 # feet, without reaching it. Their agent turns them back for it, which
 # avoidance won't allow: held up for a second, they walk on through. So does
 # a villager walking the same way.
+# Indoors a villager is no avoidance agent: nobody steers round, or is held
+# up by, someone who isn't there.
+func test_s21_indoors_out_of_the_way() -> Variant:
+	var world := await _open_world()
+	_place(world, &"Home", Vector3(0, 0, 12))
+	var villager := _villager_with([[0.0, &"Home", "home"]])
+	world.add_child(villager)
+	await _wait_physics(2)
+	var agent := villager.get_node("Agent") as NavigationAgent3D
+	var indoors := agent.avoidance_enabled
+	villager.call(&"_set_inside", false)
+	var outdoors := agent.avoidance_enabled
+	_close(world)
+	if indoors:
+		return "indoors, a villager's Agent should have avoidance off: _set_inside() sets avoidance_enabled = not inside"
+	return "" if outdoors else "back outdoors, a villager's Agent needs avoidance on again"
+
+
 func test_s21_held_up() -> Variant:
 	var game := get_tree().root.get_node("Game")
 	game.call(&"set_hour", 11.99)
@@ -2836,6 +2854,40 @@ func test_s22_wander() -> Variant:
 			err = "from 14:00 to 17:00 the innkeeper wanders in the InnYard"
 		_close(village)
 	return err
+
+
+# The hour strikes a wander entry while the villager walks to work: the
+# walk fails, the Sequence asks IsActivity again, and Wander takes over,
+# instead of the walk going on to the wander place to stand there.
+func test_s22_a_new_entry_on_the_way() -> Variant:
+	var game := get_tree().root.get_node("Game")
+	game.call(&"set_hour", 8.5)
+	var world := await _open_world()
+	_place(world, &"Home", Vector3(0, 0, 6))
+	_place(world, &"Work", Vector3(0, 0, 14))
+	_place(world, &"Yard", Vector3(0, 0, 10))
+	var villager := _villager_with([[0.0, &"Home", "work"], [9.0, &"Work", "work"], [10.0, &"Yard", "wander"]])
+	world.add_child(villager)
+	await _wait_physics(10)
+	game.call(&"set_hour", 9.0)
+	await _wait_physics(30)
+	var walking: bool = villager.call(&"is_walking")
+	game.call(&"set_hour", 10.0)
+	# The Brain's running branch: Wander once FollowSchedule has given up.
+	var brain := villager.get_node("Brain")
+	var wandered := false
+	for frame in 120:
+		await get_tree().physics_frame
+		if brain.get(&"_running") == brain.get_node("Wander"):
+			wandered = true
+			break
+	var doing: String = villager.get(&"doing")
+	_close(world)
+	if not walking:
+		return "at 09:00 the villager should set off from Home to Work"
+	if not wandered:
+		return "a wander entry that starts on the way should be wandered (Wander running), not walked to and stood in; doing is \"%s\"" % doing
+	return ""
 
 
 # Checks that each node in `nodes` is there, with its script under

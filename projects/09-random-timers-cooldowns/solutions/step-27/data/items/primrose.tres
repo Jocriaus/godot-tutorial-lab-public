@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items.png" id="1_wiqkj"]
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="2_8pyvv"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7cm4b"]
+atlas = ExtResource("1_wiqkj")
+region = Rect2(64, 16, 16, 16)
+
+[resource]
+script = ExtResource("2_8pyvv")
+id = "primrose"
+display_name = "Primrose"
+icon = SubResource("AtlasTexture_7cm4b")

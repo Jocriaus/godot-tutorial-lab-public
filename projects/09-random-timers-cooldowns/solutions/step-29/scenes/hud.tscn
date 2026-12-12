@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="3_icons"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="4_hint"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_ready.wav" id="5_ready"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_clock"]
+atlas = ExtResource("3_icons")
+region = Rect2(0, 16, 16, 16)
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Clock" type="PanelContainer" parent="."]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 58.0
+offset_bottom = 28.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Row" type="HBoxContainer" parent="Clock"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Clock/Row"]
+layout_mode = 2
+texture = SubResource("AtlasTexture_clock")
+
+[node name="Time" type="Label" parent="Clock/Row"]
+layout_mode = 2
+text = "06:00"
+vertical_alignment = 1
+
+[node name="Week" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -156.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 28.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Row" type="HBoxContainer" parent="Week"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Season" type="TextureRect" parent="Week/Row"]
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Day" type="Label" parent="Week/Row"]
+layout_mode = 2
+text = "Day 1"
+vertical_alignment = 1
+
+[node name="Weather" type="TextureRect" parent="Week/Row"]
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Days" type="HBoxContainer" parent="Week/Row"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Tools" type="HBoxContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -28.0
+offset_right = 64.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_override_constants/separation = 2
+
+[node name="PreviousHint" parent="." instance=ExtResource("4_hint")]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -84.0
+offset_top = -23.0
+offset_right = -68.0
+offset_bottom = -9.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+action = &"previous_tool"
+text = ""
+
+[node name="NextHint" parent="." instance=ExtResource("4_hint")]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = -23.0
+offset_right = 84.0
+offset_bottom = -9.0
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+action = &"next_tool"
+text = ""
+
+[node name="Bag" type="PanelContainer" parent="."]
+offset_left = 4.0
+offset_top = 30.0
+offset_right = 40.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Row" type="HBoxContainer" parent="Bag"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Basket" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_top = 30.0
+offset_right = -4.0
+offset_bottom = 54.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Row" type="HBoxContainer" parent="Basket"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="ReadySound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_ready")
+bus = &"SFX"

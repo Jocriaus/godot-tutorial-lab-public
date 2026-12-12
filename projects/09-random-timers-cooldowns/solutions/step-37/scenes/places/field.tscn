@@ -1,0 +1,40 @@
+[gd_scene format=4]
+
+[ext_resource type="TileSet" path="res://scenes/farm_tiles.tres" id="1_tmvmk"]
+[ext_resource type="Script" path="res://scripts/field.gd" id="2_field"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_till.wav" id="3_till"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_water.wav" id="4_water"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_plant.wav" id="5_plant"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_harvest.wav" id="6_harvest"]
+
+[node name="Field" type="Node2D" unique_id=183820278]
+y_sort_enabled = true
+script = ExtResource("2_field")
+
+[node name="Earth" type="TileMapLayer" parent="." unique_id=1508375889]
+z_index = -2
+tile_map_data = PackedByteArray("AAAAAAAAAAAFAAQAAAABAAAAAAAFAAQAAAACAAAAAAAFAAQAAAADAAAAAAAFAAQAAAAEAAAAAAAFAAQAAAAFAAAAAAAGAAQAAAAGAAAAAAAFAAQAAAAHAAAAAAAFAAQAAAAAAAEAAAAFAAQAAAABAAEAAAAGAAQAAAACAAEAAAAFAAQAAAADAAEAAAAFAAQAAAAEAAEAAAAFAAQAAAAFAAEAAAAFAAQAAAAGAAEAAAAFAAQAAAAHAAEAAAAFAAQAAAAAAAIAAAAFAAQAAAABAAIAAAAFAAQAAAACAAIAAAAFAAQAAAADAAIAAAAFAAQAAAAEAAIAAAAFAAQAAAAFAAIAAAAFAAQAAAAGAAIAAAAFAAQAAAAHAAIAAAAFAAQAAAAAAAMAAAAFAAQAAAABAAMAAAAFAAQAAAACAAMAAAAFAAQAAAADAAMAAAAGAAQAAAAEAAMAAAAFAAQAAAAFAAMAAAAFAAQAAAAGAAMAAAAFAAQAAAAHAAMAAAAFAAQAAAAAAAQAAAAFAAQAAAABAAQAAAAFAAQAAAACAAQAAAAFAAQAAAADAAQAAAAFAAQAAAAEAAQAAAAFAAQAAAAFAAQAAAAFAAQAAAAGAAQAAAAGAAQAAAAHAAQAAAAFAAQAAAAAAAUAAAAGAAQAAAABAAUAAAAFAAQAAAACAAUAAAAFAAQAAAADAAUAAAAFAAQAAAAEAAUAAAAFAAQAAAAFAAUAAAAFAAQAAAAGAAUAAAAFAAQAAAAHAAUAAAAFAAQAAAA=")
+tile_set = ExtResource("1_tmvmk")
+
+[node name="Soil" type="TileMapLayer" parent="."]
+z_index = -2
+tile_set = ExtResource("1_tmvmk")
+
+[node name="Crops" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="TillSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_till")
+bus = &"SFX"
+
+[node name="WaterSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_water")
+bus = &"SFX"
+
+[node name="PlantSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_plant")
+bus = &"SFX"
+
+[node name="HarvestSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6_harvest")
+bus = &"SFX"

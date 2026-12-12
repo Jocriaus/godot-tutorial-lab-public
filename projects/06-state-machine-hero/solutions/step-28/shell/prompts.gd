@@ -108,13 +108,19 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	var controller := using_controller
+	# A controller counts as used for a button, or for a stick pushed past the
+	# dead zone: a second controller lying on the table, its stick drifting a
+	# little, doesn't take over the prompts.
+	var from_pad := false
 	if event.device == InputEvent.DEVICE_ID_KEYBOARD or event.device == InputEvent.DEVICE_ID_MOUSE:
 		controller = false
 	elif event is InputEventJoypadButton:
 		controller = true
+		from_pad = true
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_DEADZONE:
 		controller = true
-	if controller and event.device != pad and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		from_pad = true
+	if from_pad and event.device != pad:
 		note_pad(event.device, Input.get_joy_name(event.device), Input.get_joy_info(event.device))
 	if controller != using_controller:
 		using_controller = controller
@@ -123,8 +129,9 @@ func _input(event: InputEvent) -> void:
 
 # Godot starts reading a controller the moment it is plugged in, and every
 # action is bound to all devices, so a new controller works at once; this only
-# tells the player. A controller that is pulled out can't be the last device
-# used any more, so the prompts go back to the keyboard.
+# tells the player. If the controller pulled out is the one the player last
+# used, the prompts go back to the keyboard; pulling out another one, such as
+# a second controller lying on the table, changes nothing.
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		var joy_name := Input.get_joy_name(device)
@@ -133,9 +140,9 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 		Toast.show_message("Controller disconnected")
 		if device == pad:
 			note_pad(-1, "", {})
-		if using_controller:
-			using_controller = false
-			changed.emit()
+			if using_controller:
+				using_controller = false
+				changed.emit()
 
 
 ## The brand of a controller, from the maker's vendor ID in `info` (as

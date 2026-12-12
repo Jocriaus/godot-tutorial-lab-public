@@ -111,7 +111,6 @@ func test_s19_fps_counter_follows_the_option() -> Variant:
 	var counter := get_tree().root.get_node_or_null("FpsCounter") as CanvasLayer
 	if counter == null:
 		return "there is no FpsCounter autoload (res://scenes/fps_counter.tscn)"
-	var settings := get_tree().root.get_node("Settings")
 	var saved := _use_test_settings()
 	var options := await _open_options()
 	var toggle := options.get_node("Panel/Scroll/Menu/ShowFps") as CheckButton

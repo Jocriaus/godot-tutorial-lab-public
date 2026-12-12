@@ -25,5 +25,5 @@ func set_health(health: int) -> void:
 # Four quick steps left and right, then back to rest.
 func _shake() -> void:
 	var tween := create_tween()
-	for offset: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
-		tween.tween_property(_health, "offset_transform_position", offset, 0.04)
+	for shift: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
+		tween.tween_property(_health, "offset_transform_position", shift, 0.04)

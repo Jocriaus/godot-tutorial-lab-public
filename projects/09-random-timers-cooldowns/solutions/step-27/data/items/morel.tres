@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/items.png" id="1_c1fb5"]
+[ext_resource type="Script" path="res://scripts/item_data.gd" id="2_1x44m"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mo2q"]
+atlas = ExtResource("1_c1fb5")
+region = Rect2(32, 16, 16, 16)
+
+[resource]
+script = ExtResource("2_1x44m")
+id = "morel"
+display_name = "Morel"
+icon = SubResource("AtlasTexture_3mo2q")

@@ -53,11 +53,17 @@ func _physics_process(delta: float) -> void:
 
 # Walls, pillars and crates are bodies on the walls layer.
 func _on_body_entered(_body: Node2D) -> void:
+	# Touching two things in one frame sends two signals: only the first
+	# counts, and the shot is already on its way out for the second.
+	if is_queued_for_deletion():
+		return
 	burst()
 
 
 # A hurtbox is an area: the shot tells it about the hit.
 func _on_area_entered(area: Area2D) -> void:
+	if is_queued_for_deletion():
+		return
 	if area is Hurtbox:
 		(area as Hurtbox).take_hit(damage)
 		burst()

@@ -30,6 +30,7 @@ func _ready() -> void:
 	tween.tween_callback(_sound.play)
 	tween.tween_property(self, "position", start + Vector2(0, -rise), duration) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(_go_down_if_left)
 	tween.tween_await(stepped_off)
 	tween.tween_interval(0.5)
 	tween.tween_callback(_sound.play)
@@ -54,3 +55,10 @@ func _on_deck(body: Node2D, on: bool) -> void:
 func _go_again_if_aboard() -> void:
 	if _rider_on:
 		boarded.emit.call_deferred()
+
+
+# The mirror of that: someone who stepped off during the wait or the ride up
+# has gone before the tween waits for stepped_off, so it is sent again.
+func _go_down_if_left() -> void:
+	if not _rider_on:
+		stepped_off.emit.call_deferred()

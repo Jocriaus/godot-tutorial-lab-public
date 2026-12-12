@@ -77,24 +77,24 @@ func _state(hero: Node) -> String:
 const LOG_STATES: PackedStringArray = ["STILL", "SHAKING", "FALLING", "GONE", "BACK"]
 
 
-func _log_state(log: Node) -> String:
-	return LOG_STATES[log.get("state")]
+func _log_state(falling_log: Node) -> String:
+	return LOG_STATES[falling_log.get("state")]
 
 
 func test_s21_the_log_is_an_enum_machine() -> Variant:
 	if not ResourceLoader.exists(LOG_SCENE):
 		return "%s is missing" % LOG_SCENE
-	var log := (load(LOG_SCENE) as PackedScene).instantiate()
-	var script := log.get_script() as Script
+	var falling_log := (load(LOG_SCENE) as PackedScene).instantiate()
+	var script := falling_log.get_script() as Script
 	var states: Variant = null if script == null else script.get_script_constant_map().get("LogState")
 	var err := ""
-	if not log is AnimatableBody2D:
-		err = "the log's root is a %s; expected an AnimatableBody2D" % log.get_class()
+	if not falling_log is AnimatableBody2D:
+		err = "the log's root is a %s; expected an AnimatableBody2D" % falling_log.get_class()
 	elif not states is Dictionary or PackedStringArray((states as Dictionary).keys()) != LOG_STATES:
 		err = "falling_log.gd needs enum LogState { STILL, SHAKING, FALLING, GONE, BACK }"
-	elif not "state" in log:
+	elif not "state" in falling_log:
 		err = "falling_log.gd needs a 'state' variable holding the LogState it is in"
-	log.free()
+	falling_log.free()
 	if err != "":
 		return err
 	var level := (load(LEVEL_SCENE) as PackedScene).instantiate() as Node2D
@@ -116,11 +116,11 @@ func test_s21_the_log_is_an_enum_machine() -> Variant:
 func _ride_the_log() -> Dictionary:
 	var level := await _open_level()
 	var hero := level.get_node("Hero") as CharacterBody2D
-	var log := level.get_node_or_null("FallingLog") as Node2D
-	if log == null or not "state" in log:
+	var falling_log := level.get_node_or_null("FallingLog") as Node2D
+	if falling_log == null or not "state" in falling_log:
 		level.free()
 		return {"error": "forest_1 needs the log from falling_log.tscn, named FallingLog"}
-	var start := log.position
+	var start := falling_log.position
 	hero.position = Vector2(248, 120)
 	var seen := {"order": [], "times": {}, "held": true, "hero_after_drop": "",
 			"deepest": 0.0, "back_where": Vector2.ZERO, "back_solid": false,
@@ -130,7 +130,7 @@ func _ride_the_log() -> Dictionary:
 	for i in 360:
 		await get_tree().physics_frame
 		time += 1.0 / 60.0
-		var now := _log_state(log)
+		var now := _log_state(falling_log)
 		if now != last:
 			(seen["order"] as Array).append(now)
 			seen["times"][now] = time
@@ -138,13 +138,13 @@ func _ride_the_log() -> Dictionary:
 		if now == "SHAKING" and not (hero.is_on_floor() and absf(hero.position.y - 128.0) < 1.0):
 			seen["held"] = false
 		if now == "FALLING":
-			seen["deepest"] = maxf(seen["deepest"], log.position.y - start.y)
-			if seen["hero_after_drop"] == "" and log.get("time_in_state") > 0.05:
+			seen["deepest"] = maxf(seen["deepest"], falling_log.position.y - start.y)
+			if seen["hero_after_drop"] == "" and falling_log.get("time_in_state") > 0.05:
 				seen["hero_after_drop"] = _state(hero)
 		if now == "GONE":
-			seen["gone_visible"] = log.visible
-	seen["back_where"] = log.position
-	seen["back_solid"] = not (log.get_node("Shape") as CollisionShape2D).disabled
+			seen["gone_visible"] = falling_log.visible
+	seen["back_where"] = falling_log.position
+	seen["back_solid"] = not (falling_log.get_node("Shape") as CollisionShape2D).disabled
 	level.free()
 	_game().call("set_health", MAX_HEALTH)
 	return seen
@@ -242,7 +242,7 @@ func _runs(timeline: Array) -> Array:
 	var start := 0
 	for i in timeline.size() + 1:
 		if i == timeline.size() or (i > start and timeline[i][0] != timeline[start][0]):
-			runs.append([timeline[start][0], i - start, timeline[(start + i) / 2][1]])
+			runs.append([timeline[start][0], i - start, timeline[int((start + i) / 2.0)][1]])
 			start = i
 	return runs
 
@@ -660,7 +660,7 @@ func test_s23_the_thorns_turn_the_sword_aside_unless_dazed() -> Variant:
 		if thornback.get("health") != 3 or _tb_state(thornback) != state:
 			err = "a sword hit in %s took it to %s, health %d; expected the thorns to turn it aside" % [state, _tb_state(thornback), thornback.get("health")]
 		elif _file_of(thornback.get_node("Sound")) != "sfx_guard.wav" or not effect.visible or effect.animation != &"clank":
-			err = "a hit turned aside in %s played %s and showed %s; expected sfx_guard.wav and the clank effect" % [state, _file_of(thornback.get_node("Sound")), effect.animation if effect.visible else "nothing"]
+			err = "a hit turned aside in %s played %s and showed %s; expected sfx_guard.wav and the clank effect" % [state, _file_of(thornback.get_node("Sound")), str(effect.animation) if effect.visible else "nothing"]
 		if err != "":
 			break
 	if err == "":
@@ -810,14 +810,28 @@ func _open_hermit(hero_at: Vector2, keep: PackedStringArray = ["Hermit"]) -> Arr
 	return [level, hero, level.get_node_or_null("Hermit")]
 
 
-# Follows the hermit for up to `frames` physics frames. Returns his piles in
-# order (see _pile) with when each began, and the lines his bubble showed.
+# Presses talk while he waits for it in Notice with the prompt up, as a
+# player would, and lets go of it otherwise. Called just after a physics
+# frame begins, so his physics_update() reads the press that same frame.
+func _answer(hermit: Node) -> void:
+	var prompt := hermit.get_node_or_null("TalkPrompt") as CanvasItem
+	if _tb_state(hermit) == "Notice" and prompt != null and prompt.visible:
+		Input.action_press(&"talk")
+	else:
+		Input.action_release(&"talk")
+
+
+# Follows the hermit for up to `frames` physics frames, answering his
+# prompt (see _answer) unless `answer` is false. Returns his piles in order
+# (see _pile) with when each began, and the lines his bubble showed.
 # `each` is called every frame with the frame's number; when it returns
 # true, the following stops.
-func _follow_hermit(hermit: Node, frames: int, each := Callable()) -> Dictionary:
+func _follow_hermit(hermit: Node, frames: int, each := Callable(), answer := true) -> Dictionary:
 	var seen := {"order": [], "at": [], "lines": []}
 	for i in frames:
 		await get_tree().physics_frame
+		if answer:
+			_answer(hermit)
 		var now := _pile(hermit)
 		if (seen["order"] as Array).is_empty() or (seen["order"] as Array).back() != now:
 			(seen["order"] as Array).append(now)
@@ -827,6 +841,7 @@ func _follow_hermit(hermit: Node, frames: int, each := Callable()) -> Dictionary
 			(seen["lines"] as Array).append(text)
 		if each.is_valid() and each.call(i):
 			break
+	Input.action_release(&"talk")
 	return seen
 
 
@@ -939,6 +954,10 @@ func _hermit_shape(hermit: Node) -> String:
 	var bubble := hermit.get_node_or_null("Bubble")
 	if bubble == null or bubble.scene_file_path != "res://scenes/speech_bubble.tscn":
 		return "the hermit needs a Bubble: an instance of speech_bubble.tscn"
+	var prompt := hermit.get_node_or_null("TalkPrompt") as CanvasItem
+	if prompt == null or prompt.scene_file_path != "res://shell/prompt_hint.tscn" \
+			or prompt.get("action") != &"talk" or prompt.visible:
+		return "the hermit needs a TalkPrompt: an instance of shell/prompt_hint.tscn, Action talk, Visible off"
 	var machine := hermit.get_node_or_null("Machine")
 	if machine == null or _class_of(machine) != "StateMachine":
 		return "the hermit needs a Machine node with state_machine.gd"
@@ -956,6 +975,8 @@ func _hermit_shape(hermit: Node) -> String:
 		var pushed := String(state.name) in ["Notice", "Talk", "Flee"]
 		if pushed and state.get("fallback") != &"":
 			return "%s is pushed, so its Fallback stays empty: the watchdog then pops it" % state.name
+	if machine.get_node("Notice").get("time_limit") != 0.0:
+		return "Notice waits for the player, so its Time Limit stays 0 (none)"
 	var first := machine.get("initial_state") as Node
 	if first == null or first.name != &"Sit":
 		return "the hermit's Machine needs Initial State: Sit"
@@ -1016,14 +1037,63 @@ func test_s24_he_notices_talks_and_goes_back() -> Variant:
 	if order.size() < 3 or order[1] != "Notice/" + bottom or order[2] != "Talk/" + bottom:
 		return "with the hero beside him he went %s; expected Notice, then Talk, pushed on top of %s" % [", ".join(order), bottom]
 	var at: Array = seen["at"]
-	if absf(at[2] - at[1] - 0.4) > 0.05:
-		return "Notice lasted %.2f s; expected 0.4" % (at[2] - at[1])
+	if at[2] - at[1] < 0.39 or at[2] - at[1] > 0.47:
+		return "Notice lasted %.2f s with talk pressed as soon as the prompt showed; expected the 0.4 s start, then Talk" % (at[2] - at[1])
 	if seen["lines"] != Array(hints):
 		return "his bubble said %s; expected his hints, one at a time: %s" % [seen["lines"], hints]
 	if not typing["partial"] or not typing["arrow"]:
 		return "the bubble should type each line out a letter at a time, and show the arrow when another line follows"
 	if order.size() < 4 or order[3] != bottom or bubble_open:
 		return "after the talk he went %s; expected back to %s, with the bubble closed" % [", ".join(order.slice(3)), bottom]
+	return ""
+
+
+# He waits in Notice, the prompt over his head, until talk is pressed, and
+# walking off instead ends it.
+func test_s24_notice_waits_for_talk() -> Variant:
+	var opened := await _open_hermit(_hermit_home() + Vector2(-20, 0))
+	var level := opened[0] as Node2D
+	var hero := opened[1] as CharacterBody2D
+	var hermit := opened[2] as Node2D
+	if hermit == null:
+		level.free()
+		return "%s needs the hermit" % _hermit_level().get_file().get_basename()
+	var prompt := hermit.get_node_or_null("TalkPrompt") as CanvasItem
+	if prompt == null:
+		level.free()
+		return "the hermit needs a TalkPrompt"
+	# Three seconds beside him without a press.
+	var waited := await _follow_hermit(hermit, 180, Callable(), false)
+	var waiting := _pile(hermit)
+	var shown := prompt.visible
+	var bubble_open := (hermit.get_node("Bubble") as CanvasItem).visible
+	# Then talk.
+	await _follow_hermit(hermit, 3, func(_i: int) -> bool: return _tb_state(hermit) == "Talk")
+	var talking := _pile(hermit)
+	var hidden := not prompt.visible
+	level.free()
+	# Again, but the hero walks off before pressing it.
+	opened = await _open_hermit(_hermit_home() + Vector2(-20, 0))
+	level = opened[0] as Node2D
+	hero = opened[1] as CharacterBody2D
+	hermit = opened[2] as Node2D
+	prompt = hermit.get_node("TalkPrompt") as CanvasItem
+	await _follow_hermit(hermit, 60, Callable(), false)
+	var noticed := _pile(hermit)
+	hero.position = hermit.position + Vector2(-70, 0)
+	await _wait_physics(3)
+	var after := _pile(hermit)
+	var gone := not prompt.visible
+	level.free()
+	var order: Array = waited["order"]
+	if order.size() < 2 or not (order[1] as String).begins_with("Notice/") or not waiting.begins_with("Notice/"):
+		return "three seconds beside him without pressing talk, he went %s, and is in %s; expected Notice, waiting" % [", ".join(order), waiting]
+	if not shown or bubble_open:
+		return "waiting in Notice, the prompt should show and the bubble stay closed"
+	if not talking.begins_with("Talk/") or not hidden:
+		return "pressing talk left him in %s, the prompt %s; expected Talk, the prompt hidden" % [talking, "hidden" if hidden else "showing"]
+	if not noticed.begins_with("Notice/") or after != noticed.get_slice("/", 1) or not gone:
+		return "with the hero 70 px off, Notice went from %s to %s; expected it popped, back to %s, the prompt hidden" % [noticed, after, noticed.get_slice("/", 1)]
 	return ""
 
 
@@ -1037,8 +1107,10 @@ func test_s24_walking_off_ends_the_talk() -> Variant:
 		return "%s needs the hermit" % _hermit_level().get_file().get_basename()
 	for i in 120:
 		await get_tree().physics_frame
+		_answer(hermit)
 		if _tb_state(hermit) == "Talk":
 			break
+	Input.action_release(&"talk")
 	var talking := _pile(hermit)
 	hero.position = hermit.position + Vector2(-70, 0)
 	await _wait_physics(3)
@@ -1158,8 +1230,10 @@ func test_s24_a_talk_picks_up_after_a_flight() -> Variant:
 	# Into the second line.
 	for i in 600:
 		await get_tree().physics_frame
+		_answer(hermit)
 		if _bubble_text(hermit) == hints[1]:
 			break
+	Input.action_release(&"talk")
 	var before := _pile(hermit)
 	var thornback := (load(THORNBACK_SCENE) as PackedScene).instantiate() as Node2D
 	thornback.position = _hermit_home() + Vector2(86, 0)
@@ -1229,8 +1303,10 @@ func test_s24_the_watchdog_pops_a_pushed_state() -> Variant:
 		return "%s needs the hermit" % _hermit_level().get_file().get_basename()
 	for i in 120:
 		await get_tree().physics_frame
+		_answer(hermit)
 		if _tb_state(hermit) == "Talk":
 			break
+	Input.action_release(&"talk")
 	var before := _pile(hermit)
 	# A talk that would never end, as a bug might make it.
 	hermit.get_node("Machine/Talk").set("time_limit", 0.2)
@@ -1255,8 +1331,10 @@ func test_s24_f3_shows_what_waits_below() -> Variant:
 	overlay.visible = true
 	for i in 120:
 		await get_tree().physics_frame
+		_answer(hermit)
 		if _tb_state(hermit) == "Talk":
 			break
+	Input.action_release(&"talk")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var column := ""

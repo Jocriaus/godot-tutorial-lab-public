@@ -150,7 +150,7 @@ func _restore_settings(saved: Dictionary) -> void:
 func test_s22_frame_limit_is_applied_and_saved() -> Variant:
 	var saved := _use_test_settings()
 	var settings := _settings()
-	settings.set(&"frame_limit", 40)
+	settings.set(&"frame_limit", 30)
 	settings.call(&"apply")
 	var applied := Engine.max_fps
 	settings.call(&"save_settings")
@@ -158,10 +158,10 @@ func test_s22_frame_limit_is_applied_and_saved() -> Variant:
 	settings.call(&"load_settings")
 	var loaded: int = settings.get(&"frame_limit")
 	_restore_settings(saved)
-	if applied != 40:
-		return "with a frame limit of 40, Engine.max_fps is %d" % applied
-	if loaded != 40:
-		return "the frame limit loaded from settings.cfg as %d, expected 40" % loaded
+	if applied != 30:
+		return "with a frame limit of 30, Engine.max_fps is %d" % applied
+	if loaded != 30:
+		return "the frame limit loaded from settings.cfg as %d, expected 30" % loaded
 	return ""
 
 
@@ -178,10 +178,10 @@ func test_s22_options_step_through_the_limits() -> Variant:
 		err = "Options needs a Button named FrameLimit"
 	else:
 		var texts: Array[String] = [button.text]
-		for i in 4:
+		for i in 3:
 			button.pressed.emit()
 			texts.append(button.text)
-		var want: Array[String] = ["Frame limit: Off", "Frame limit: 60", "Frame limit: 40", "Frame limit: 30", "Frame limit: Off"]
+		var want: Array[String] = ["Frame limit: Off", "Frame limit: 60", "Frame limit: 30", "Frame limit: Off"]
 		if texts != want:
 			err = "the Frame limit button read %s" % [texts]
 	options.free()

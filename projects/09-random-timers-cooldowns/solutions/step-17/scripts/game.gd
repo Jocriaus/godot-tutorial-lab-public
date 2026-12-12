@@ -1,0 +1,320 @@
+# SPDX-License-Identifier: MIT
+extends Node
+## This game's save data, kept in the shell's Saves: the day and the time of
+## day, the week's seed, what the farmer carries, and where they stand. An
+## autoload, reached as Game.
+
+## Emitted when the clock passes the hour: 7 at 07:00.
+signal hour_changed(hour: int)
+## Emitted when the clock reaches 24:00. It stands there until start_day().
+signal day_ended
+## Emitted when a new day starts at 06:00, with its number.
+signal day_started(day: int)
+## Emitted when what the farmer carries changes.
+signal items_changed
+
+## The save format's version. Raise it when the save holds something new.
+const SAVE_VERSION := 1
+## The minute of the day a day starts at: 06:00.
+const DAY_START := 6 * 60
+## What the farmer carries at the start of a week: seeds for the field.
+const START_ITEMS := {"seeds_turnip": 6, "seeds_bean": 4, "seeds_pumpkin": 2}
+## Game minutes that pass in one real second: an hour every 15 seconds.
+const MINUTES_PER_SECOND := 4.0
+## Midnight, the end of a day: the clock stops there until the next day.
+const DAY_END := 24 * 60
+## The days in a week. The fair is on the last.
+const WEEK_DAYS := 7
+## The hens in the yard.
+const HENS := 3
+## The fair: on the week's last day, from 09:00 until 18:00.
+const FAIR_OPENS := 9 * 60
+const FAIR_CLOSES := 18 * 60
+## What the judge wants in the basket, and how many of each.
+const FAIR_LIST := {"turnip": 2, "bean": 1, "egg": 1, "pumpkin": 1}
+
+## True while a week is being played: the Farm sets it. On the title screen
+## the clock stands still.
+var running := false
+
+
+func _ready() -> void:
+	# Whoever gains an item says so on the bus; Game is the one that keeps
+	# it. Events is an autoload too, so it exists by now, wherever it is in
+	# the autoload list.
+	Events.item_gained.connect(add_item)
+	Saves.version = SAVE_VERSION
+	# A new week: day 1 at 06:00, no seed yet, the first seeds in the bag,
+	# outside by the farmhouse door ("spot" empty means the map's start).
+	Saves.defaults = {"day": 1, "minute": DAY_START, "seed": 0, "items": START_ITEMS,
+			"map": "outside", "spot": [], "facing": "down", "soil": {}, "eggs": {}}
+
+
+# The clock moves on by the real time since the last frame, whatever the
+# frame rate. Game is an autoload, so pausing the tree stops it too.
+func _process(delta: float) -> void:
+	if running and minute() < DAY_END:
+		set_minute(minute() + delta * MINUTES_PER_SECOND)
+
+
+## The day of the week, 1 to 7.
+func day() -> int:
+	# JSON has one kind of number, so a loaded save holds 1.0, not 1.
+	return int(Saves.state.get("day", 1))
+
+
+## The time of day in minutes since midnight: 390.0 is 06:30.
+func minute() -> float:
+	return float(Saves.state.get("minute", DAY_START))
+
+
+## Sets the clock, and says so when that passes an hour or reaches midnight.
+## The clock never goes past 24:00.
+func set_minute(value: float) -> void:
+	var before := minute()
+	var after := minf(value, DAY_END)
+	Saves.state["minute"] = after
+	# Every hour passed is announced, even if one frame passes two.
+	for hour in range(floori(before / 60.0) + 1, floori(after / 60.0) + 1):
+		hour_changed.emit(hour)
+	if before < DAY_END and after >= DAY_END:
+		day_ended.emit()
+
+
+## The next morning: the next day at 06:00. The crops grow overnight first.
+func start_day() -> void:
+	_grow_crops()
+	_lay_eggs()
+	Saves.state["day"] = day() + 1
+	Saves.state["minute"] = float(DAY_START)
+	day_started.emit(day())
+
+
+# Each hen lays an egg half the time, somewhere in the yard. The places are
+# fractions of the yard, 0 to 1, so the yard's size is the hen house's
+# business. Yesterday's eggs that weren't picked up are gone.
+func _lay_eggs() -> void:
+	var laid := {}
+	for hen in HENS:
+		if randf() < 0.5:
+			laid[str(hen)] = [randf(), randf()]
+	Saves.state["eggs"] = laid
+
+
+## This morning's eggs still in the yard: the hen's number to where it lies.
+func eggs() -> Dictionary:
+	return Saves.state.get("eggs", {})
+
+
+## Takes the egg a hen laid out of the yard.
+func take_egg(hen: String) -> void:
+	var left := eggs().duplicate()
+	left.erase(hen)
+	Saves.state["eggs"] = left
+
+
+# The night: a watered crop grows a stage; one left dry two nights running
+# wilts; a ready crop waits. Then every tile dries out.
+func _grow_crops() -> void:
+	var soil := _soil().duplicate(true)
+	for key: String in soil:
+		var data: Dictionary = soil[key]
+		var crop_id := String(data.get("crop", ""))
+		if crop_id != "" and not data.get("wilted", false) and int(data["stage"]) < crop(crop_id).days():
+			if data.get("wet", false):
+				data["stage"] = int(data["stage"]) + 1
+				data["dry"] = 0
+			else:
+				data["dry"] = int(data.get("dry", 0)) + 1
+				if data["dry"] >= 2:
+					data["wilted"] = true
+		data["wet"] = false
+	Saves.state["soil"] = soil
+
+
+## The week's seed: the same seed, the same week.
+func run_seed() -> int:
+	return int(Saves.state.get("seed", 0))
+
+
+## How many of an item the farmer carries: count("seeds_bean").
+func count(item: String) -> int:
+	return int((Saves.state.get("items", START_ITEMS) as Dictionary).get(item, 0))
+
+
+## Gives the farmer some of an item, or takes some away with a negative
+## amount. An item the farmer has none of left is dropped from the list.
+func add_item(item: String, amount: int) -> void:
+	var items: Dictionary = (Saves.state.get("items", START_ITEMS) as Dictionary).duplicate()
+	var left := count(item) + amount
+	if left > 0:
+		items[item] = left
+	else:
+		items.erase(item)
+	Saves.state["items"] = items
+	items_changed.emit()
+
+
+## The fair's list: item to how many.
+func fair_list() -> Dictionary:
+	return FAIR_LIST
+
+
+## True when the farmer carries everything on the fair's list.
+func basket_full() -> bool:
+	for item: String in fair_list():
+		if count(item) < int(fair_list()[item]):
+			return false
+	return true
+
+
+## True on the fair's day, from 09:00 until 18:00.
+func fair_open() -> bool:
+	return day() == WEEK_DAYS and minute() >= FAIR_OPENS and minute() < FAIR_CLOSES
+
+
+## True once the fair has closed: 18:00 on the last day, or later.
+func fair_over() -> bool:
+	return day() > WEEK_DAYS or (day() == WEEK_DAYS and minute() >= FAIR_CLOSES)
+
+
+## The map the farmer is on, by its scene's name: "outside".
+func map() -> String:
+	return str(Saves.state.get("map", "outside"))
+
+
+## Records the map the farmer is on now.
+func set_map(map_name: String) -> void:
+	Saves.state["map"] = map_name
+
+
+## True if the save says where the farmer stands; false for a new week,
+## which starts at the map's start.
+func has_spot() -> bool:
+	return (Saves.state.get("spot", []) as Array).size() == 2
+
+
+## Where the farmer stands on the map, in pixels.
+func spot() -> Vector2:
+	var at: Array = Saves.state.get("spot", [0, 0])
+	return Vector2(float(at[0]), float(at[1]))
+
+
+## The way the farmer faces: "down", "up", "right" or "left".
+func facing() -> String:
+	return str(Saves.state.get("facing", "down"))
+
+
+## Records where the farmer stands and the way they face, so a save puts
+## them back there.
+func set_spot(at: Vector2, face: String) -> void:
+	Saves.state["spot"] = [at.x, at.y]
+	Saves.state["facing"] = face
+
+
+## The time as a clock shows it: 390.0 is "06:30", 1440.0 "24:00".
+func clock_text(minutes: float) -> String:
+	var whole := floori(minutes + 0.001)
+	return "%02d:%02d" % [floori(whole / 60.0), whole % 60]
+
+
+## The field's tilled cells. The save keeps them as "x,y" keys, as JSON
+## keys must be strings.
+func tilled_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for key: String in _soil():
+		var parts := key.split(",")
+		cells.append(Vector2i(int(parts[0]), int(parts[1])))
+	return cells
+
+
+func is_tilled(cell: Vector2i) -> bool:
+	return _soil().has(_key(cell))
+
+
+## Records a field cell as tilled: dry, nothing planted.
+func till(cell: Vector2i) -> void:
+	_set_soil(cell, {"wet": false, "crop": "", "stage": 0, "dry": 0})
+
+
+## The watered cells.
+func wet_cells() -> Array[Vector2i]:
+	return tilled_cells().filter(func(cell: Vector2i) -> bool: return is_wet(cell))
+
+
+func is_wet(cell: Vector2i) -> bool:
+	return bool(_soil_at(cell).get("wet", false))
+
+
+## Waters a tilled cell.
+func water(cell: Vector2i) -> void:
+	var data := _soil_at(cell)
+	data["wet"] = true
+	_set_soil(cell, data)
+
+
+## The crop planted in a cell, by id ("turnip"), or "" for none.
+func crop_at(cell: Vector2i) -> String:
+	return String(_soil_at(cell).get("crop", ""))
+
+
+## How far the crop in a cell has grown: 0 for a seed.
+func crop_stage(cell: Vector2i) -> int:
+	return int(_soil_at(cell).get("stage", 0))
+
+
+## True if the crop in a cell went dry too long.
+func is_wilted(cell: Vector2i) -> bool:
+	return bool(_soil_at(cell).get("wilted", false))
+
+
+## True if the crop in a cell is ready to pick.
+func is_ready(cell: Vector2i) -> bool:
+	var crop_id := crop_at(cell)
+	return crop_id != "" and not is_wilted(cell) and crop_stage(cell) >= crop(crop_id).days()
+
+
+## Takes the crop out of a cell, picked or dug up: the soil stays tilled.
+func clear_crop(cell: Vector2i) -> void:
+	var data := _soil_at(cell)
+	data["crop"] = ""
+	data["stage"] = 0
+	data["dry"] = 0
+	data.erase("wilted")
+	_set_soil(cell, data)
+
+
+## Plants a crop, by id, in a tilled cell.
+func plant(cell: Vector2i, crop_id: String) -> void:
+	var data := _soil_at(cell)
+	data["crop"] = crop_id
+	data["stage"] = 0
+	data["dry"] = 0
+	_set_soil(cell, data)
+
+
+## A crop's data, by id: data/crops/turnip.tres for "turnip".
+func crop(crop_id: String) -> CropData:
+	return load("res://data/crops/%s.tres" % crop_id) as CropData
+
+
+func _soil() -> Dictionary:
+	return Saves.state.get("soil", {})
+
+
+# One cell's soil, a copy to change and give back to _set_soil.
+func _soil_at(cell: Vector2i) -> Dictionary:
+	return (_soil().get(_key(cell), {}) as Dictionary).duplicate()
+
+
+# Saves.state's dictionaries are never changed in place: a copy is changed
+# and put back, so a dictionary from the save (or from defaults) stays as
+# it was until this line.
+func _set_soil(cell: Vector2i, data: Dictionary) -> void:
+	var soil := _soil().duplicate(true)
+	soil[_key(cell)] = data
+	Saves.state["soil"] = soil
+
+
+func _key(cell: Vector2i) -> String:
+	return "%d,%d" % [cell.x, cell.y]

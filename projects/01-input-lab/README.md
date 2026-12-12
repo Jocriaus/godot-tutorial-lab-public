@@ -1705,12 +1705,12 @@ func _on_save_requested() -> void:
 
 **Why it works:** `JSON.stringify` turns the run's Dictionary into text that
 `FileAccess` writes to `user://saves`, and `JSON.parse` turns it back. The
-new save goes to a `.tmp` file first and is then renamed over the old one: a
-rename happens all at once, so `slot_1.json` is always a whole save, the old
-one or the new one, even if the game crashes while writing. The good save it
-replaces becomes `.bak`, and `_read` turns down a file that isn't JSON or has
-no `version` this game knows, so a broken `slot_1.json` loads its `.bak`
-instead. The pause menu doesn't know where the courier is, so it only asks,
+new save goes to a `.tmp` file first; only once it is written whole does the
+good save it replaces become `.bak` and the `.tmp` become `slot_1.json`. A
+rename happens all at once, so a crash while writing never leaves half a
+save: it leaves the old `slot_1.json`, or, between the two renames, no
+`slot_1.json` but its `.bak`. `_read` turns down a file that is missing, isn't
+JSON or has no `version` this game knows, so then the `.bak` loads instead. The pause menu doesn't know where the courier is, so it only asks,
 with a signal, and the world, which holds the courier, does the saving.
 
 **Screenshot:** ![The slot picker scene: Slot1, Slot2, Slot3 and Back are boxed in the Scene dock under Panel and Menu; the 2D view shows the New Game heading and the three empty slots above Back; Slot1 is selected and its Text, Slot 1: empty, is boxed in the Inspector](../../docs/img/01/step-08.png)
@@ -3323,8 +3323,8 @@ Autoload** and add `scripts/prompts.gd` with the name `Prompts`.
 ### Step 13: Controller hot-plug
 
 **Goal:** a controller plugged in during the game works at once and a
-message at the bottom of the screen says so; pulling it out says so too, and
-the prompts go back to the keyboard.
+message at the bottom of the screen says so; pulling out the one in use says
+so too, and the prompts go back to the keyboard.
 
 **Nodes and settings:**
 
@@ -3450,6 +3450,9 @@ const PAD_GLYPHS: Dictionary[int, Rect2] = {
 ## or the mouse.
 var using_controller := false
 
+# The device number of the controller the player last used, or -1.
+var _last_pad := -1
+
 
 func _ready() -> void:
 	# Keep listening while the game is paused, so the pause menu's prompts
@@ -3464,8 +3467,10 @@ func _input(event: InputEvent) -> void:
 		controller = false
 	elif event is InputEventJoypadButton:
 		controller = true
+		_last_pad = event.device
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_DEADZONE:
 		controller = true
+		_last_pad = event.device
 	if controller != using_controller:
 		using_controller = controller
 		changed.emit()
@@ -3473,15 +3478,16 @@ func _input(event: InputEvent) -> void:
 
 # Godot starts reading a controller the moment it is plugged in, and every
 # action is bound to all devices, so a new controller works at once; this only
-# tells the player. A controller that is pulled out can't be the last device
-# used any more, so the prompts go back to the keyboard.
+# tells the player. If the controller pulled out is the one the player last
+# used, the prompts go back to the keyboard; pulling out another one, such as
+# a second controller lying on the table, changes nothing.
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		var joy_name := Input.get_joy_name(device)
 		Toast.show_message("Controller connected: %s" % joy_name if joy_name != "" else "Controller connected")
 	else:
 		Toast.show_message("Controller disconnected")
-		if using_controller:
+		if using_controller and device == _last_pad:
 			using_controller = false
 			changed.emit()
 
@@ -3515,7 +3521,9 @@ func pad_glyph(action: StringName) -> Texture2D:
 
 **Why it works:** Godot emits `Input.joy_connection_changed` whenever a
 controller is plugged in or pulled out, with its device number and whether
-it is connected now; `Input.get_joy_name` gives the controller's name. A new
+it is connected now; `Input.get_joy_name` gives the controller's name. The
+autoload keeps the device number of the controller used last, so pulling out
+a spare one, such as a second player's, leaves the prompts alone. A new
 controller needs nothing else: every action in the Input Map is bound to
 **All Devices**, so its buttons work the moment Godot sees it. An autoload
 can be a scene as well as a script, which gives the toast its nodes in every
@@ -3799,6 +3807,9 @@ const PAD_NAMES: Dictionary[int, String] = {
 ## or the mouse.
 var using_controller := false
 
+# The device number of the controller the player last used, or -1.
+var _last_pad := -1
+
 
 func _ready() -> void:
 	# Keep listening while the game is paused, so the pause menu's prompts
@@ -3813,8 +3824,10 @@ func _input(event: InputEvent) -> void:
 		controller = false
 	elif event is InputEventJoypadButton:
 		controller = true
+		_last_pad = event.device
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > STICK_DEADZONE:
 		controller = true
+		_last_pad = event.device
 	if controller != using_controller:
 		using_controller = controller
 		changed.emit()
@@ -3822,15 +3835,16 @@ func _input(event: InputEvent) -> void:
 
 # Godot starts reading a controller the moment it is plugged in, and every
 # action is bound to all devices, so a new controller works at once; this only
-# tells the player. A controller that is pulled out can't be the last device
-# used any more, so the prompts go back to the keyboard.
+# tells the player. If the controller pulled out is the one the player last
+# used, the prompts go back to the keyboard; pulling out another one, such as
+# a second controller lying on the table, changes nothing.
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		var joy_name := Input.get_joy_name(device)
 		Toast.show_message("Controller connected: %s" % joy_name if joy_name != "" else "Controller connected")
 	else:
 		Toast.show_message("Controller disconnected")
-		if using_controller:
+		if using_controller and device == _last_pad:
 			using_controller = false
 			changed.emit()
 
@@ -4486,12 +4500,15 @@ func _ready() -> void:
 	_swap.pressed.connect(_on_swap_confirmed)
 	_cancel.pressed.connect(_on_swap_canceled)
 	# While the question shows, the focus stays on its two buttons: up and
-	# down go nowhere, left and right go between them.
+	# down go nowhere; left, right, Tab and Shift+Tab go between them.
 	for answer: Button in [_swap, _cancel]:
+		var other := _cancel if answer == _swap else _swap
 		answer.focus_neighbor_top = ^"."
 		answer.focus_neighbor_bottom = ^"."
-	_swap.focus_neighbor_right = _swap.get_path_to(_cancel)
-	_cancel.focus_neighbor_left = _cancel.get_path_to(_swap)
+		answer.focus_neighbor_left = answer.get_path_to(other)
+		answer.focus_neighbor_right = answer.get_path_to(other)
+		answer.focus_next = answer.get_path_to(other)
+		answer.focus_previous = answer.get_path_to(other)
 
 
 # While the screen waits, every input comes here first and goes no further,
@@ -4657,8 +4674,9 @@ nothing. `InputMap.load_from_project_settings` reloads every action as
 **Project Settings > Input Map** has it, and saving then writes those
 defaults over the old bindings in `settings.cfg`. The question is a panel on
 the same screen rather than a separate window, and its two buttons point
-their focus neighbours at each other, so up and down can't wander off to the
-list behind it. Godot's own **ConfirmationDialog** is a separate window: in
+their focus neighbours, and Tab's next and previous, at each other, so no
+direction can wander off to the list behind it: Godot would otherwise move
+the focus to the nearest control that way, even one under the shade. Godot's own **ConfirmationDialog** is a separate window: in
 a test with 4.7.2, Escape answered it but a controller's B button never
 reached it, so a player with only a controller couldn't say no.
 

@@ -14,7 +14,7 @@ var _labels: Dictionary[int, Label] = {}
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		visible = not visible
 	if not visible:
 		return

@@ -628,8 +628,10 @@ it, so it suits ground and houses. Its mesh is only what you see; the
 CollisionShape3D is what bodies hit, so each mesh that should stop the
 messenger has a shape the same size. Triplanar mapping projects the
 texture onto the mesh from its three sides at one copy per metre, so walls
-of any size show square, unstretched plaster at 32 pixels a metre; the 0.5
-offset lines the copies up with the corners. The map is its own scene so
+of any size show square, unstretched plaster at 32 pixels a metre. The 0.5
+offset puts whole copies at the corners of the 5 m sides and of the 3 m
+height; the 6 m front and back start and end with half a copy (an X
+offset of 0 would line those up too). The map is its own scene so
 that the title screen can show the same village behind its buttons in
 step 6.
 
@@ -1524,10 +1526,10 @@ drawn because **Debug > Enabled** is on. The Output panel still says
 
 **If it goes wrong:**
 
-- *The guard walks on the spot and never gets there.* **Path Height
-  Offset** is 0: the path's corners float half a metre over the guard's
-  feet, so they are always more than 0.5 m away and never reached. Set it
-  to 0.5.
+- *The guard stands still where they start, with the red path drawn, and
+  never sets off.* **Path Height Offset** is 0: the path's corners float
+  half a metre over the guard's feet, so they are always more than 0.5 m
+  away and never reached. Set it to 0.5.
 - *The guard walks straight into the well.* The map has no navigation mesh
   in the village: open `map.tscn`, check that `Navigation` has its blue,
   and save it.
@@ -1995,7 +1997,7 @@ lists every body on layer 2 inside the wedge, and turning `Sight` to the
 doll's heading every frame keeps the wedge in front of the guard
 (`atan2(-x, -z)` is the turn that points −Z, the wedge's forward, along the
 heading). The wedge is a little bigger than the cone (its round end is
-seven flat sides, pushed 2% out), so `sees()` then checks range and angle
+six flat sides, pushed 2% out), so `sees()` then checks range and angle
 exactly, and casts the ray from the eyes to the messenger's chest: a hit
 means something solid is in the way. The fan on the ground uses the same
 ray: 25 directions across the cone, each cut where its ray hits, joined
@@ -3200,17 +3202,28 @@ func physics_update(delta: float) -> void:
 # A point on the navigation mesh near `around`: the mesh's closest point to
 # a spot 2 m to search_radius away in a random direction. A spot behind a
 # wall is close as the crow flies but a long walk round, so a point whose
-# path is longer than search_radius is thrown away and another spot tried.
+# path is longer than search_radius, or doesn't get there at all, is thrown
+# away and another spot tried.
 func _nearby(around: Vector3) -> Vector3:
 	var map := guard.get_world_3d().navigation_map
 	for attempt in 10:
 		var offset := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(2.0, search_radius)
 		var point := NavigationServer3D.map_get_closest_point(map, around + offset)
 		var path := NavigationServer3D.map_get_path(map, around, point, true)
-		if _length(path) <= search_radius:
+		if _reaches(path, point) and _length(path) <= search_radius:
 			point.y = around.y
 			return point
 	return around
+
+
+# Whether a path gets to `point`. To a point on a patch of the mesh the
+# guard can't walk to, such as a yard behind a closed gate, map_get_path()
+# gives the way to the nearest place he can reach, which stops short.
+func _reaches(path: PackedVector3Array, point: Vector3) -> bool:
+	if path.is_empty():
+		return false
+	var last := path[path.size() - 1]
+	return Vector2(last.x, last.z).distance_to(Vector2(point.x, point.z)) < 0.5
 
 
 # The length of a path along the ground.
@@ -3373,7 +3386,9 @@ last saw the messenger, then three spots nearby, each moved onto the
 navigation mesh by `map_get_closest_point()` and kept only if
 `map_get_path()` makes it a short walk, since a spot just behind a wall is
 close but a long way round (`map_get_random_point()` would pick a point
-anywhere on the map). While searching, the guard holds the meter at half,
+anywhere on the map). `_reaches()` also checks that the path ends at the
+point: to a patch of mesh he can't walk to, the path stops short at the
+nearest place he can reach. While searching, the guard holds the meter at half,
 so the "?" stays and a second sighting makes them sure sooner, until
 `machine.time_in_state` reaches `search_time`. Return forgets and walks to
 the nearest route point, and Patrol, entered from Return, goes on from
@@ -4088,8 +4103,9 @@ func _hiding_places(around: Vector3) -> Array[Vector3]:
 	var walks: Dictionary[Vector3, float] = {}
 	for spot: HidingSpot in get_tree().get_nodes_in_group(&"hiding_spots"):
 		var place := NavigationServer3D.map_get_closest_point(map, spot.global_position)
-		var walk := _length(NavigationServer3D.map_get_path(map, around, place, true))
-		if walk <= search_radius:
+		var path := NavigationServer3D.map_get_path(map, around, place, true)
+		var walk := _length(path)
+		if _reaches(path, place) and walk <= search_radius:
 			place.y = around.y
 			places.append(place)
 			walks[place] = walk
@@ -4108,17 +4124,28 @@ func _peek() -> void:
 # A point on the navigation mesh near `around`: the mesh's closest point to
 # a spot 2 m to search_radius away in a random direction. A spot behind a
 # wall is close as the crow flies but a long walk round, so a point whose
-# path is longer than search_radius is thrown away and another spot tried.
+# path is longer than search_radius, or doesn't get there at all, is thrown
+# away and another spot tried.
 func _nearby(around: Vector3) -> Vector3:
 	var map := guard.get_world_3d().navigation_map
 	for attempt in 10:
 		var offset := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(2.0, search_radius)
 		var point := NavigationServer3D.map_get_closest_point(map, around + offset)
 		var path := NavigationServer3D.map_get_path(map, around, point, true)
-		if _length(path) <= search_radius:
+		if _reaches(path, point) and _length(path) <= search_radius:
 			point.y = around.y
 			return point
 	return around
+
+
+# Whether a path gets to `point`. To a point on a patch of the mesh the
+# guard can't walk to, such as a yard behind a closed gate, map_get_path()
+# gives the way to the nearest place he can reach, which stops short.
+func _reaches(path: PackedVector3Array, point: Vector3) -> bool:
+	if path.is_empty():
+		return false
+	var last := path[path.size() - 1]
+	return Vector2(last.x, last.z).distance_to(Vector2(point.x, point.z)) < 0.5
 
 
 # The length of a path along the ground.
@@ -5677,7 +5704,7 @@ The bell:
 orange light from the west, long shadows. Start a **New Game**: it is
 morning, the sun low in the east, and the HUD shows a sun beside the time.
 Wait half a minute: at 09:00 the bell rings. To see the evening without
-waiting ten minutes, set `START_HOUR` in `game.gd` to `19.0` for a moment
+waiting six minutes, set `START_HOUR` in `game.gd` to `19.0` for a moment
 and start a New Game again: the light is orange and low, and at 20:00 the
 bell rings, the light fades, the moonlight comes up blue from the east, and
 the HUD shows the moon. Set `START_HOUR` back to `8.0`.
@@ -7109,11 +7136,13 @@ func _settle() -> void:
 	_doll.heading = Vector3(facing.x, 0.0, facing.z).normalized()
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, working or idle, with a note over the head at work and dots while
@@ -7692,7 +7721,9 @@ swerves, and its `velocity` lets people see where it's heading.
 Avoidance only steers and never changes the path, so a thing that stands
 still belongs in the navigation mesh, like the cart. And someone standing
 on a corner of a walker's path can hold the walker there for good: after
-`HELD_UP_TIME`, a second, they walk on through.
+`HELD_UP_TIME`, a second, they walk on through. Indoors, `_set_inside()`
+turns a villager's avoidance off, so nobody swerves round, or waits for,
+someone who has gone home.
 
 **Screenshot:** ![villager.tscn with Agent selected: Agent is boxed in the Scene dock, and the Inspector's Avoidance section, ticked On, with Radius 0.4 boxed](../../docs/img/08/step-21.png)
 
@@ -7995,23 +8026,35 @@ func tick(_delta: float) -> Status:
 class_name WalkToPlace
 extends VillagerLeaf
 ## An action: walks to the place of the villager's schedule entry and turns
-## the way its marker points. RUNNING on the way, SUCCESS there.
+## the way its marker points. RUNNING on the way, SUCCESS there. FAILURE if
+## the schedule moves on during the walk, so the sequence starts again and
+## IsActivity is asked about the new entry: a wander entry is then wandered,
+## not walked to and stood in.
+
+# The entry this walk set off for, or null before it sets off.
+var _set_off_for: ScheduleEntry = null
 
 
 func tick(_delta: float) -> Status:
 	villager.doing = ""
+	if _set_off_for != null and _set_off_for != villager.entry:
+		_set_off_for = null
+		return Status.FAILURE
 	var place := villager.place_of(villager.entry)
 	if place == null:
 		return Status.FAILURE
 	if not villager.is_walking() and villager.is_at(place.global_position):
+		_set_off_for = null
 		villager.settle(place)
 		return Status.SUCCESS
 	if not villager.is_walking() or not villager.is_heading_for(place.global_position):
 		villager.walk_to(place.global_position)
+	_set_off_for = villager.entry
 	return Status.RUNNING
 
 
 func interrupt() -> void:
+	_set_off_for = null
 	villager.stop()
 ```
 
@@ -8303,11 +8346,13 @@ func _think() -> void:
 	_brain.tick(THINK_TIME)
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, working or idle, with a note over the head at work and dots while
@@ -8349,7 +8394,9 @@ entry ends. A Sequence carries on from its RUNNING child, so nothing is
 done twice, while the Selector, starting from the top, lets `Flee` take
 over the moment a chase comes near and interrupts whatever was running.
 `Wander` comes last: it runs only when nothing before it applies, which
-is the case for a wander entry.
+is the case for a wander entry. Because the Sequence doesn't ask
+`IsActivity` again during a walk, `WalkToPlace` fails when the entry
+changes on the way, and the next tick starts the Sequence again.
 
 **State machine or tree?** The guards keep their state machine, and the
 villagers get a tree, because they want different things:
@@ -9093,11 +9140,13 @@ func _think() -> void:
 	_brain.tick(THINK_TIME)
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, running, working or idle, with a note over the head at work,
@@ -9692,11 +9741,13 @@ func _think() -> void:
 	_brain.tick(THINK_TIME)
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, running, working or idle, with a note over the head at work,
@@ -11256,11 +11307,13 @@ func _on_ai_shown(shown: bool) -> void:
 	_agent.debug_enabled = shown
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, running, working or idle, with a note over the head at work,
@@ -12354,11 +12407,13 @@ func _on_ai_shown(shown: bool) -> void:
 	_agent.debug_enabled = shown
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, running, working or idle, with a note over the head at work,
@@ -12856,11 +12911,13 @@ func _on_ai_shown(shown: bool) -> void:
 	_agent.debug_enabled = shown
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, running, working or idle, with a note over the head at work,
@@ -14398,12 +14455,12 @@ options.
 Scene).
 
 - PASS lines appear one after another for about half a minute.
-- At the end the top line reads **158 passed, 0 failed, 0 pending**, and
+- At the end the top line reads **160 passed, 0 failed, 0 pending**, and
   every line is a green PASS.
 - Press **Up** and **Down**, or the D-pad or the stick, to scroll. Press
   **Escape**, or **B**, to close the window.
 
-![The test screen after the run: "158 passed, 0 failed, 0 pending" at the top, then green PASS lines ending with test_s30_no_paths_out_of_a_scene, a scroll bar on the right, and the keys along the bottom](../../docs/img/08/step-31-game.png)
+![The test screen after the run: "160 passed, 0 failed, 0 pending" at the top, then green PASS lines ending with test_s30_no_paths_out_of_a_scene, a scroll bar on the right, and the keys along the bottom](../../docs/img/08/step-31-game.png)
 
 **If it goes wrong:** *a red line reads `FAIL test_s14_...` or another
 step's number.* The number after `test_s` is the step to look at again, and

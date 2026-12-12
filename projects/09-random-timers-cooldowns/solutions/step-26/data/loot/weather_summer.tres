@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot_entry.gd" id="1_c7gaf"]
+[ext_resource type="Resource" path="res://data/weather/sun.tres" id="2_vym25"]
+[ext_resource type="Resource" path="res://data/weather/cloud.tres" id="3_0icqo"]
+[ext_resource type="Resource" path="res://data/weather/rain.tres" id="4_qc5nn"]
+[ext_resource type="Script" path="res://scripts/loot_table.gd" id="5_xgpqx"]
+
+[sub_resource type="Resource" id="Resource_er8tv"]
+script = ExtResource("1_c7gaf")
+item = ExtResource("2_vym25")
+weight = 7.0
+
+[sub_resource type="Resource" id="Resource_afio2"]
+script = ExtResource("1_c7gaf")
+item = ExtResource("3_0icqo")
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_bi4jj"]
+script = ExtResource("1_c7gaf")
+item = ExtResource("4_qc5nn")
+weight = 2.0
+
+[resource]
+script = ExtResource("5_xgpqx")
+entries = Array[ExtResource("1_c7gaf")]([SubResource("Resource_er8tv"), SubResource("Resource_afio2"), SubResource("Resource_bi4jj")])

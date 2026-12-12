@@ -2150,9 +2150,10 @@ values: `levers[i].toggled.disconnect(_on_lever_toggled)`. Each lambda is
 a new function, though, so writing the same `func(...)` again in
 `disconnect()` finds nothing, and Godot reports "Attempt to disconnect a
 nonexistent connection from 'Lever1:<StaticBody2D#…>'. Signal: 'toggled',
-callable: '<anonymous lambda>(lambda)'". To disconnect a lambda, keep it
-in a variable when you connect it, and pass that variable to
-`disconnect()`. The tests at the end of the lesson look for `bind()`.
+callable: '<anonymous lambda>(self lambda)'" (a self lambda: it calls a
+method of the gate). To disconnect a lambda, keep it in a variable when
+you connect it, and pass that variable to `disconnect()`. The tests at the
+end of the lesson look for `bind()`.
 
 **Screenshot:** ![The levers room with Gate selected: the Scene dock's Lever1, Lever2, Lever3 and Gate rows are boxed; the 2D view shows the portcullis in the left archway and the three levers with their round reaches; the Inspector's Levers, unfolded, lists Lever1, Lever2 and Lever3, boxed](../../docs/img/07/step-12.png)
 
@@ -2378,8 +2379,9 @@ func _on_bump_body_entered(_body: Node2D) -> void:
 	_sound.play()
 	broken.emit(position)
 	# A one-off timer from the scene tree, connected straight to the pot's
-	# own queue_free.
-	get_tree().create_timer(GONE_AFTER).timeout.connect(queue_free)
+	# own queue_free. false: it stops while the game is paused, as the
+	# crack's sound does, so a pause can't cut the sound short.
+	get_tree().create_timer(GONE_AFTER, false).timeout.connect(queue_free)
 
 
 # Connected in the Signals dock: Shards' animation_finished.
@@ -2428,8 +2430,8 @@ func _ready() -> void:
 	for chest: Chest in find_children("*", "Chest"):
 		chest.opened.connect(_on_chest_opened.bind(chest), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		pot.broken.connect(_on_pot_broken, CONNECT_DEFERRED)
 
@@ -2483,9 +2485,10 @@ if chest.opened.is_connected(_on_chest_opened):
 Both work with the bare method, even though it was connected with
 `bind(chest)`. `CONNECT_DEFERRED` makes the call wait until the end of the
 frame. The pot breaks in `body_entered`, while physics is still reporting
-touches; Godot refuses to add an area, such as a coin, to the world until
-it has finished. With the flag, the room's `_on_pot_broken` runs after
-that, and the coin goes in safely. The pot's own changes, switching off
+touches, and adding an area, such as a coin, then makes Godot print
+"Can't change this state while flushing queries". With the flag, the
+room's `_on_pot_broken` runs after physics has finished, and the coin
+goes in cleanly. The pot's own changes, switching off
 its bump and its shape, wait for the same reason, through `set_deferred()`.
 `_drop_coin.call_deferred(at)` inside `_on_pot_broken` would work too; the
 flag puts the choice in one place, where the room connects the pot. The
@@ -2664,8 +2667,8 @@ func _ready() -> void:
 	for chest: Chest in find_children("*", "Chest"):
 		chest.opened.connect(_on_chest_opened.bind(chest), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		pot.broken.connect(_on_pot_broken, CONNECT_DEFERRED)
 
@@ -3035,7 +3038,9 @@ const SPEED := 70.0
 const SWING_REACH := 12.0
 const SWING_DAMAGE := 1
 ## Each facing as a direction.
-const AIM := {"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT}
+const AIM: Dictionary[String, Vector2] = {
+	"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT,
+}
 
 ## Which way they face: "down", "up", "right" or "left", as the animations
 ## are named.
@@ -3151,8 +3156,8 @@ func _ready() -> void:
 	for chest: Chest in find_children("*", "Chest"):
 		chest.opened.connect(_on_chest_opened.bind(chest), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		pot.broken.connect(_on_pot_broken, CONNECT_DEFERRED)
 	# Many signals into one: every slime's died goes to the same function,
@@ -3471,7 +3476,9 @@ const SPEED := 70.0
 const SWING_REACH := 12.0
 const SWING_DAMAGE := 1
 ## Each facing as a direction.
-const AIM := {"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT}
+const AIM: Dictionary[String, Vector2] = {
+	"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT,
+}
 ## Seconds after a hit during which nothing can hurt them, and how many times
 ## they blink in it.
 const SAFE_TIME := 1.0
@@ -5416,8 +5423,8 @@ func _ready() -> void:
 		else:
 			chest.opened.connect(_on_chest_opened.bind(chest, id), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		var id := Game.id_of(pot)
 		if Game.is_marked(id):
@@ -5858,8 +5865,8 @@ func _ready() -> void:
 		else:
 			chest.opened.connect(_on_chest_opened.bind(chest, id), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		var id := Game.id_of(pot)
 		if Game.is_marked(id):
@@ -6398,8 +6405,8 @@ func _ready() -> void:
 		else:
 			chest.opened.connect(_on_chest_opened.bind(chest, id), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		var id := Game.id_of(pot)
 		if Game.is_marked(id):
@@ -6934,9 +6941,8 @@ too, but its button has already played its own sound.
 ### Step 26: No dead ends
 
 **Goal:** make sure no menu can strand the player: the Controls list wraps
-in every direction, the swap question keeps the focus on its two buttons,
-lists scroll to whatever has the focus, and every menu you come back to
-puts you where you were.
+in every direction, lists scroll to whatever has the focus, and every
+menu you come back to puts you where you were.
 
 **Nodes and settings:**
 
@@ -7200,13 +7206,15 @@ func _ready() -> void:
 	_swap.pressed.connect(_on_swap_confirmed)
 	_cancel.pressed.connect(_on_swap_canceled)
 	# While the question shows, the focus stays on its two buttons: up and
-	# down go nowhere, left and right go between them, either way round.
+	# down go nowhere; left, right, Tab and Shift+Tab go between them.
 	for answer: Button in [_swap, _cancel]:
 		var other := _cancel if answer == _swap else _swap
 		answer.focus_neighbor_top = ^"."
 		answer.focus_neighbor_bottom = ^"."
 		answer.focus_neighbor_left = answer.get_path_to(other)
 		answer.focus_neighbor_right = answer.get_path_to(other)
+		answer.focus_next = answer.get_path_to(other)
+		answer.focus_previous = answer.get_path_to(other)
 
 
 # While the screen waits, every input comes here first and goes no further,
@@ -7723,11 +7731,11 @@ func _on_slot_pressed(slot: int) -> void:
 **Why it works:** when a control has no `focus_neighbor_*` set for a
 direction, Godot looks for the nearest focusable control that way, among
 everything under the same top-level Control, whether it is in front or
-behind. That is how **←** on **Swap** used to reach the list behind the
-question: nothing told it to stop at **Cancel**. Setting the neighbours
-yourself, as `_link_grid()` does for every binding and as `MenuButtons`
-already did up and down, replaces the guess with a rule, and the rule can
-wrap round. **Follow Focus** makes a `ScrollContainer` hear the viewport's
+behind. That is how **←** on **Swap** would reach the list behind the
+question, if nothing told it to stop at **Cancel**. Setting the neighbours
+yourself, as the swap question's answers and `MenuButtons` already did and
+as `_link_grid()` now does for every binding, replaces the guess with a
+rule, and the rule can wrap round. **Follow Focus** makes a `ScrollContainer` hear the viewport's
 `gui_focus_changed`, as the cursor does, and scroll the newly focused
 control into view. Remembering is the same idea as the bus: each button's
 `focus_entered` tells its menu, which keeps `_last`, and every screen that
@@ -7768,8 +7776,8 @@ on purpose: **Start**, then the confirm button, should always resume.
 **If it goes wrong:**
 
 - *In the swap question, **←** on Swap jumps into the list behind it.*
-  The answers' left and right neighbours are set only one way: set both
-  on both buttons, as the loop in `_ready()` does.
+  A neighbour is missing on one of the answers: set left, right, next and
+  previous on both buttons, as the loop in `_ready()` does.
 - *Up from the first row picks out **Reset to defaults**, but it stays
   hidden below the list.* **Follow Focus** isn't ticked on the Controls
   screen's `Scroll`.
@@ -9123,12 +9131,12 @@ options.
 Scene).
 
 - PASS lines appear one after another for about fifteen seconds.
-- At the end the top line reads **208 passed, 0 failed, 0 pending**, and
+- At the end the top line reads **209 passed, 0 failed, 0 pending**, and
   every line is a green PASS.
 - Press **Up** and **Down**, or the D-pad or the stick, to scroll. Press
   **Escape**, or **B**, to close the window.
 
-![The test screen after the run: "208 passed, 0 failed, 0 pending" at the top, then green PASS lines, a scroll bar on the right, and the keys along the bottom](../../docs/img/07/step-30-game.png)
+![The test screen after the run: "209 passed, 0 failed, 0 pending" at the top, then green PASS lines, a scroll bar on the right, and the keys along the bottom](../../docs/img/07/step-30-game.png)
 
 **If it goes wrong:** *a red line reads `FAIL test_s23_...` or another
 step's number.* The number after `test_s` is the step to look at again, and

@@ -43,13 +43,19 @@ func _ready() -> void:
 	_start_wave()
 
 
+# The wave being played. A save edited by hand, or made while the arena had
+# more waves, may hold a number past the last one: then the last one plays.
+func _current_wave() -> WaveData:
+	return waves[clampi(Game.wave(), 1, waves.size()) - 1]
+
+
 # Starts the run's wave: a ring blinks on each hatch a turret will rise
 # from, and they rise when SpawnTimer runs out.
 func _start_wave() -> void:
 	for turret in _turrets:
 		turret.queue_free()
 	_turrets.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	_hud.set_wave(Game.wave(), waves.size(), Game.best_wave())
 	_hud.set_turrets(wave.turrets.size())
 	for marker in wave.markers:
@@ -67,7 +73,7 @@ func _raise_turrets() -> void:
 	for ring in _rings:
 		ring.queue_free()
 	_rings.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	for i in wave.turrets.size():
 		var turret := TURRET.instantiate() as Turret
 		turret.data = wave.turrets[i]

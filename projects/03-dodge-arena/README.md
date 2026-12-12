@@ -549,17 +549,21 @@ pillars in it, and see every collision shape the game now has.
 **Why it works:** a TileMapLayer draws a grid of tiles from a TileSet, and
 the TileSet's physics layer gives each painted wall tile a collision
 polygon, here a square the size of the tile. The terraces round the pit are
-only paint for now: step 9 gives their edges collision. Godot has five kinds
-of 2D shape, and choosing one is choosing how exact and how fast a collision
-is:
+only paint for now: step 9 gives their edges collision. Godot has eight kinds
+of 2D shape. These do almost every job, and choosing one is choosing how
+exact and how fast a collision is:
 
 | Shape | Use it for | In this game |
 | --- | --- | --- |
-| Rectangle | boxes and anything tile-sized; fast and exact | crates, the swing's reach |
+| Rectangle | boxes and anything tile-sized; fast and exact | crates, the swing's reach, ledges and gates |
 | Circle | round things and anything that turns; the fastest | pillars, shots, turrets |
 | Capsule | characters: its round ends slide past corners | the fighter's feet |
-| Segment | a thin line with no inside | ledges and gates |
-| Polygon | any other outline; keep it convex | the wall tiles |
+| Segment | a thin line with no inside | none: a thin rectangle does the same here |
+| Polygon (convex or concave) | any other outline; keep it convex | the wall tiles |
+
+The other two are for special cases: WorldBoundary is an endless line, such
+as a floor nothing can fall through, and SeparationRay is a ray that pushes
+its body away, for feet that ride up slopes.
 
 **Screenshot:** ![The TileSet panel at the bottom of the editor: the tile sources list (boxed) holds arena_ground_day and arena_walls_day, the ground sheet is shown with its tiles outlined, and the Inspector's Tile Set (boxed) is the arena TileSet](../../docs/img/03/step-04.png)
 
@@ -1185,6 +1189,10 @@ func _physics_process(delta: float) -> void:
 
 # Walls, pillars and crates are bodies on the walls layer.
 func _on_body_entered(_body: Node2D) -> void:
+	# Touching two things in one frame sends two signals: only the first
+	# counts, and the shot is already on its way out for the second.
+	if is_queued_for_deletion():
+		return
 	burst()
 
 
@@ -1400,11 +1408,17 @@ func _physics_process(delta: float) -> void:
 
 # Walls, pillars and crates are bodies on the walls layer.
 func _on_body_entered(_body: Node2D) -> void:
+	# Touching two things in one frame sends two signals: only the first
+	# counts, and the shot is already on its way out for the second.
+	if is_queued_for_deletion():
+		return
 	burst()
 
 
 # A hurtbox is an area: the shot tells it about the hit.
 func _on_area_entered(area: Area2D) -> void:
+	if is_queued_for_deletion():
+		return
 	if area is Hurtbox:
 		(area as Hurtbox).take_hit(damage)
 		burst()
@@ -1541,8 +1555,8 @@ func set_health(health: int) -> void:
 # Four quick steps left and right, then back to rest.
 func _shake() -> void:
 	var tween := create_tween()
-	for offset: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
-		tween.tween_property(_health, "offset_transform_position", offset, 0.04)
+	for shift: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
+		tween.tween_property(_health, "offset_transform_position", shift, 0.04)
 ```
 
 And the arena connects the three. Replace everything in `scripts/arena.gd`
@@ -1698,6 +1712,9 @@ func _physics_process(delta: float) -> void:
 	if _out:
 		return
 	_count_down(delta)
+	# Blink while untouchable. This comes before the returns below, so the
+	# fighter blinks while dashing or swinging too.
+	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 	if _dodge_left > 0.0:
 		# Mid-dash: the fighter can't steer.
 		velocity = _dodge_direction * DODGE_SPEED
@@ -1716,9 +1733,6 @@ func _physics_process(delta: float) -> void:
 	var animation := ("walk_" if direction != Vector2.ZERO else "idle_") + facing
 	for layer in _layers:
 		layer.play(animation)
-
-	# Blink while untouchable.
-	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 
 
 ## True while a hit would do nothing: just after a hit, or once knocked out.
@@ -1753,8 +1767,9 @@ func _start_dodge(direction: Vector2) -> void:
 	_dodge_left = DODGE_TIME
 	_safe_left = DODGE_SAFE_TIME
 	_cooldown_left = DODGE_COOLDOWN
-	# The physics engine may be in the middle of a step, where an area's
-	# settings can't change: set_deferred changes it once the step is over.
+	# Godot refuses to change an area inside a physics signal, such as a
+	# shot's area_entered; set_deferred changes it at the end of the frame,
+	# so this works wherever it is called from.
 	_hurtbox.set_deferred(&"monitorable", false)
 	dodge_ready_changed.emit(false)
 	_shadow.region_rect = SHADOW_AIR
@@ -1842,13 +1857,13 @@ func set_health(health: int) -> void:
 # Four quick steps left and right, then back to rest.
 func _shake() -> void:
 	var tween := create_tween()
-	for offset: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
-		tween.tween_property(_health, "offset_transform_position", offset, 0.04)
+	for shift: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
+		tween.tween_property(_health, "offset_transform_position", shift, 0.04)
 
 
 ## Shows the dodge pip lit (ready) or grey (cooling down).
-func set_dodge_ready(ready: bool) -> void:
-	_dodge_pip.texture = dodge_ready if ready else dodge_cooling
+func set_dodge_ready(is_ready: bool) -> void:
+	_dodge_pip.texture = dodge_ready if is_ready else dodge_cooling
 ```
 
 And the arena connects the new signal. Replace everything in
@@ -1886,9 +1901,10 @@ func _on_retry_pressed() -> void:
 
 **Why it works:** an area whose **Monitorable** is off can't be found by
 other areas, so for a quarter of a second no shot's `area_entered` fires for
-the hurtbox and shots fly on through. `set_deferred` makes the change once
-the current physics step is over; inside a step, the physics engine refuses
-to change an area. The dash, the safe time and the cooldown are plain
+the hurtbox and shots fly on through. `set_deferred` makes the change at
+the end of the frame. Here a direct change would work too, but inside a
+physics signal, such as a shot's `area_entered`, Godot refuses to change an
+area and says to use `set_deferred`, which works in both places. The dash, the safe time and the cooldown are plain
 numbers counted down in `_physics_process`, so pausing the game freezes all
 three. The dash still uses `move_and_slide()`: walls stop it, and it can go
 down a ledge but not up one.
@@ -2003,11 +2019,17 @@ func _physics_process(delta: float) -> void:
 
 # Walls, pillars and crates are bodies on the walls layer.
 func _on_body_entered(_body: Node2D) -> void:
+	# Touching two things in one frame sends two signals: only the first
+	# counts, and the shot is already on its way out for the second.
+	if is_queued_for_deletion():
+		return
 	burst()
 
 
 # A hurtbox is an area: the shot tells it about the hit.
 func _on_area_entered(area: Area2D) -> void:
+	if is_queued_for_deletion():
+		return
 	if area is Hurtbox:
 		(area as Hurtbox).take_hit(damage)
 		burst()
@@ -2103,6 +2125,9 @@ func _physics_process(delta: float) -> void:
 	if _out:
 		return
 	_count_down(delta)
+	# Blink while untouchable. This comes before the returns below, so the
+	# fighter blinks while dashing or swinging too.
+	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 	if _dodge_left > 0.0:
 		# Mid-dash: the fighter can't steer.
 		velocity = _dodge_direction * DODGE_SPEED
@@ -2129,9 +2154,6 @@ func _physics_process(delta: float) -> void:
 	var animation := ("walk_" if direction != Vector2.ZERO else "idle_") + facing
 	for layer in _layers:
 		layer.play(animation)
-
-	# Blink while untouchable.
-	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 
 
 ## True while a hit would do nothing: just after a hit, or once knocked out.
@@ -2173,8 +2195,9 @@ func _start_dodge(direction: Vector2) -> void:
 	_dodge_left = DODGE_TIME
 	_safe_left = DODGE_SAFE_TIME
 	_cooldown_left = DODGE_COOLDOWN
-	# The physics engine may be in the middle of a step, where an area's
-	# settings can't change: set_deferred changes it once the step is over.
+	# Godot refuses to change an area inside a physics signal, such as a
+	# shot's area_entered; set_deferred changes it at the end of the frame,
+	# so this works wherever it is called from.
 	_hurtbox.set_deferred(&"monitorable", false)
 	dodge_ready_changed.emit(false)
 	_shadow.region_rect = SHADOW_AIR
@@ -2392,8 +2415,8 @@ be knocked back again.
 ![The turret on the balcony blowing up: a gold and orange blast over the wreck of its base](../../docs/img/03/step-14-game-wreck.png)
 
 **If it goes wrong:** *the swing never knocks a shot back.* Select
-`SwingBox`: its **Mask** must have 7 lit, and **Monitorable** must still be
-on. If **Monitoring** is on in the scene, the hitbox works all the time and
+`SwingBox`: its **Mask** must have 7 lit. If **Monitoring** is on in the
+scene, the hitbox works all the time and
 a shot is knocked back without a swing: switch it off.
 
 **Solution:** [solutions/step-14/](solutions/step-14/)
@@ -2579,9 +2602,10 @@ fighter, and turn red while something is in their way.
 ![The arena with collision shapes shown: a red line runs from the turret on the balcony past the left pillar's edge to the fighter standing just behind it; no shot is in flight](../../docs/img/03/step-15-game.png)
 
 **If it goes wrong:** *the turret never fires, even in the open.* `Fit`
-masks something that is always in its way. If its **Collision Mask** has 4,
-`turrets`, the cast hits the turret's own body where it starts. The mask
-must be 1 only.
+masks something that is always in its way. If its **Collision Mask** has 2,
+`fighter`, the cast ends on the fighter it aims at and always touches them.
+The mask must be 1 only. (The turret's own body never counts: a cast's
+**Exclude Parent** is on.)
 
 **Solution:** [solutions/step-15/](solutions/step-15/)
 
@@ -3154,6 +3178,10 @@ func _physics_process(delta: float) -> void:
 # Walls, pillars and crates are bodies on the walls layer. A crate takes
 # the hit.
 func _on_body_entered(body: Node2D) -> void:
+	# Touching two things in one frame sends two signals: only the first
+	# counts, and the shot is already on its way out for the second.
+	if is_queued_for_deletion():
+		return
 	if body is Breakable:
 		(body as Breakable).take_hit(damage)
 	burst()
@@ -3161,6 +3189,8 @@ func _on_body_entered(body: Node2D) -> void:
 
 # A hurtbox is an area: the shot tells it about the hit.
 func _on_area_entered(area: Area2D) -> void:
+	if is_queued_for_deletion():
+		return
 	if area is Hurtbox:
 		(area as Hurtbox).take_hit(damage)
 		burst()
@@ -3259,6 +3289,9 @@ func _physics_process(delta: float) -> void:
 	if _out:
 		return
 	_count_down(delta)
+	# Blink while untouchable. This comes before the returns below, so the
+	# fighter blinks while dashing or swinging too.
+	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 	if _dodge_left > 0.0:
 		# Mid-dash: the fighter can't steer.
 		velocity = _dodge_direction * DODGE_SPEED
@@ -3285,9 +3318,6 @@ func _physics_process(delta: float) -> void:
 	var animation := ("walk_" if direction != Vector2.ZERO else "idle_") + facing
 	for layer in _layers:
 		layer.play(animation)
-
-	# Blink while untouchable.
-	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 
 
 ## Gives health back, up to full.
@@ -3336,8 +3366,9 @@ func _start_dodge(direction: Vector2) -> void:
 	_dodge_left = DODGE_TIME
 	_safe_left = DODGE_SAFE_TIME
 	_cooldown_left = DODGE_COOLDOWN
-	# The physics engine may be in the middle of a step, where an area's
-	# settings can't change: set_deferred changes it once the step is over.
+	# Godot refuses to change an area inside a physics signal, such as a
+	# shot's area_entered; set_deferred changes it at the end of the frame,
+	# so this works wherever it is called from.
 	_hurtbox.set_deferred(&"monitorable", false)
 	dodge_ready_changed.emit(false)
 	_shadow.region_rect = SHADOW_AIR
@@ -4141,13 +4172,13 @@ func set_health(health: int) -> void:
 # Four quick steps left and right, then back to rest.
 func _shake() -> void:
 	var tween := create_tween()
-	for offset: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
-		tween.tween_property(_health, "offset_transform_position", offset, 0.04)
+	for shift: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(2, 0), Vector2(-2, 0), Vector2.ZERO]:
+		tween.tween_property(_health, "offset_transform_position", shift, 0.04)
 
 
 ## Shows the dodge pip lit (ready) or grey (cooling down).
-func set_dodge_ready(ready: bool) -> void:
-	_dodge_pip.texture = dodge_ready if ready else dodge_cooling
+func set_dodge_ready(is_ready: bool) -> void:
+	_dodge_pip.texture = dodge_ready if is_ready else dodge_cooling
 
 
 ## Shows the wave being played, out of how many, and the best wave cleared.
@@ -4215,13 +4246,19 @@ func _ready() -> void:
 	_start_wave()
 
 
+# The wave being played. A save edited by hand, or made while the arena had
+# more waves, may hold a number past the last one: then the last one plays.
+func _current_wave() -> WaveData:
+	return waves[clampi(Game.wave(), 1, waves.size()) - 1]
+
+
 # Starts the run's wave: a ring blinks on each hatch a turret will rise
 # from, and they rise when SpawnTimer runs out.
 func _start_wave() -> void:
 	for turret in _turrets:
 		turret.queue_free()
 	_turrets.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	_hud.set_wave(Game.wave(), waves.size(), Game.best_wave())
 	_hud.set_turrets(wave.turrets.size())
 	for marker in wave.markers:
@@ -4239,7 +4276,7 @@ func _raise_turrets() -> void:
 	for ring in _rings:
 		ring.queue_free()
 	_rings.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	for i in wave.turrets.size():
 		var turret := TURRET.instantiate() as Turret
 		turret.data = wave.turrets[i]
@@ -4506,6 +4543,9 @@ func _physics_process(delta: float) -> void:
 	if _out:
 		return
 	_count_down(delta)
+	# Blink while untouchable. This comes before the returns below, so the
+	# fighter blinks while dashing or swinging too.
+	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 	if _dodge_left > 0.0:
 		# Mid-dash: the fighter can't steer.
 		velocity = _dodge_direction * DODGE_SPEED
@@ -4532,9 +4572,6 @@ func _physics_process(delta: float) -> void:
 	var animation := ("walk_" if direction != Vector2.ZERO else "idle_") + facing
 	for layer in _layers:
 		layer.play(animation)
-
-	# Blink while untouchable.
-	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 
 
 ## Gives health back, up to full.
@@ -4583,8 +4620,9 @@ func _start_dodge(direction: Vector2) -> void:
 	_dodge_left = DODGE_TIME
 	_safe_left = DODGE_SAFE_TIME
 	_cooldown_left = DODGE_COOLDOWN
-	# The physics engine may be in the middle of a step, where an area's
-	# settings can't change: set_deferred changes it once the step is over.
+	# Godot refuses to change an area inside a physics signal, such as a
+	# shot's area_entered; set_deferred changes it at the end of the frame,
+	# so this works wherever it is called from.
 	_hurtbox.set_deferred(&"monitorable", false)
 	dodge_ready_changed.emit(false)
 	_shadow.region_rect = SHADOW_AIR
@@ -4713,13 +4751,19 @@ func _ready() -> void:
 	_start_wave()
 
 
+# The wave being played. A save edited by hand, or made while the arena had
+# more waves, may hold a number past the last one: then the last one plays.
+func _current_wave() -> WaveData:
+	return waves[clampi(Game.wave(), 1, waves.size()) - 1]
+
+
 # Starts the run's wave: a ring blinks on each hatch a turret will rise
 # from, and they rise when SpawnTimer runs out.
 func _start_wave() -> void:
 	for turret in _turrets:
 		turret.queue_free()
 	_turrets.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	_hud.set_wave(Game.wave(), waves.size(), Game.best_wave())
 	_hud.set_turrets(wave.turrets.size())
 	for marker in wave.markers:
@@ -4737,7 +4781,7 @@ func _raise_turrets() -> void:
 	for ring in _rings:
 		ring.queue_free()
 	_rings.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	for i in wave.turrets.size():
 		var turret := TURRET.instantiate() as Turret
 		turret.data = wave.turrets[i]
@@ -5489,13 +5533,19 @@ func _ready() -> void:
 	_start_wave()
 
 
+# The wave being played. A save edited by hand, or made while the arena had
+# more waves, may hold a number past the last one: then the last one plays.
+func _current_wave() -> WaveData:
+	return waves[clampi(Game.wave(), 1, waves.size()) - 1]
+
+
 # Starts the run's wave: a ring blinks on each hatch a turret will rise
 # from, and they rise when SpawnTimer runs out.
 func _start_wave() -> void:
 	for turret in _turrets:
 		turret.queue_free()
 	_turrets.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	_hud.set_wave(Game.wave(), waves.size(), Game.best_wave())
 	_hud.set_turrets(wave.turrets.size())
 	for marker in wave.markers:
@@ -5513,7 +5563,7 @@ func _raise_turrets() -> void:
 	for ring in _rings:
 		ring.queue_free()
 	_rings.clear()
-	var wave := waves[Game.wave() - 1]
+	var wave := _current_wave()
 	for i in wave.turrets.size():
 		var turret := TURRET.instantiate() as Turret
 		turret.data = wave.turrets[i]

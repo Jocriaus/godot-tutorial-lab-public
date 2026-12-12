@@ -88,7 +88,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 	# Blink while hits can't hurt.
 	_doll.visible = _invincible <= 0.0 or int(_invincible * 20.0) % 2 == 0

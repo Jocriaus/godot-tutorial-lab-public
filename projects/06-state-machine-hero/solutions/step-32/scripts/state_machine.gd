@@ -179,12 +179,12 @@ func layers(of: State) -> Array[State]:
 	return chain
 
 
-func _gather(state: State) -> void:
-	state.machine = self
-	_states[state.name] = state
+func _gather(found: State) -> void:
+	found.machine = self
+	_states[found.name] = found
 	# Its children, if it is a parent state. Other nodes below a state,
 	# such as a timer, aren't states.
-	for child in state.get_children():
+	for child in found.get_children():
 		if child is State:
 			_gather(child as State)
 

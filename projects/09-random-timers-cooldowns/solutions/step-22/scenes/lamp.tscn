@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lamp.gd" id="1_lamp"]
+[ext_resource type="SpriteFrames" path="res://assets/art/lamp.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/night_light.gd" id="3_light"]
+[ext_resource type="Texture2D" path="res://assets/art/farm_shadows.png" id="4_shadows"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_post"]
+size = Vector2(6, 4)
+
+[node name="Lamp" type="Node2D"]
+script = ExtResource("1_lamp")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.4)
+z_index = -1
+position = Vector2(0, -1)
+texture = ExtResource("4_shadows")
+hframes = 6
+frame = 5
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"unlit"
+offset = Vector2(0, -16)
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -26)
+color = Color(1, 0.85, 0.55, 1)
+energy = 0.7
+script = ExtResource("3_light")
+
+[node name="Post" type="StaticBody2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="Post"]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_post")
+
+[connection signal="switched" from="Light" to="." method="_on_light_switched"]

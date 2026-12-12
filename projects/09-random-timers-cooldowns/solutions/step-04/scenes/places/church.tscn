@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/places_shadows.png" id="1_5vhm6"]
+[ext_resource type="Texture2D" path="res://assets/art/places.png" id="2_o8bs0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mmuce"]
+size = Vector2(106, 34)
+
+[node name="Church" type="Node2D" unique_id=2017253487]
+y_sort_enabled = true
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1120021986]
+modulate = Color(1, 1, 1, 0.35)
+z_index = -1
+texture = ExtResource("1_5vhm6")
+centered = false
+offset = Vector2(0, -32)
+region_enabled = true
+region_rect = Rect2(128, 128, 128, 128)
+
+[node name="Picture" type="Sprite2D" parent="." unique_id=1938313181]
+position = Vector2(0, 80)
+texture = ExtResource("2_o8bs0")
+centered = false
+offset = Vector2(0, -112)
+region_enabled = true
+region_rect = Rect2(128, 128, 128, 128)
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1329747848]
+
+[node name="Shape" type="CollisionShape2D" parent="Walls" unique_id=639768408]
+position = Vector2(59, 63)
+shape = SubResource("RectangleShape2D_mmuce")

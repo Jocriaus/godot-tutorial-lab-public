@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot_entry.gd" id="1_7xfwm"]
+[ext_resource type="Resource" path="res://data/items/egg.tres" id="2_joj6b"]
+[ext_resource type="Resource" path="res://data/items/turnip.tres" id="3_dkjql"]
+[ext_resource type="Resource" path="res://data/items/bean.tres" id="4_v63mb"]
+[ext_resource type="Resource" path="res://data/items/pumpkin.tres" id="5_cnvbu"]
+[ext_resource type="Resource" path="res://data/items/golden_acorn.tres" id="6_xyj48"]
+[ext_resource type="Script" path="res://scripts/loot_table.gd" id="7_j0fmj"]
+
+[sub_resource type="Resource" id="Resource_bserf"]
+script = ExtResource("1_7xfwm")
+item = ExtResource("2_joj6b")
+weight = 6.0
+most = 2
+
+[sub_resource type="Resource" id="Resource_urtqs"]
+script = ExtResource("1_7xfwm")
+item = ExtResource("3_dkjql")
+weight = 4.0
+most = 2
+
+[sub_resource type="Resource" id="Resource_msrlv"]
+script = ExtResource("1_7xfwm")
+item = ExtResource("4_v63mb")
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_b530h"]
+script = ExtResource("1_7xfwm")
+item = ExtResource("5_cnvbu")
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_5ksdw"]
+script = ExtResource("1_7xfwm")
+item = ExtResource("6_xyj48")
+
+[resource]
+script = ExtResource("7_j0fmj")
+entries = Array[ExtResource("1_7xfwm")]([SubResource("Resource_bserf"), SubResource("Resource_urtqs"), SubResource("Resource_msrlv"), SubResource("Resource_b530h"), SubResource("Resource_5ksdw")])

@@ -50,6 +50,9 @@ const FLAT_NIGHT := Color(0.5, 0.56, 0.8)
 var _safe_for := 0.0
 var _over := false
 
+# The ripple's tween while its ring spreads, so the next zap can stop it.
+var _ripple_tween: Tween
+
 @onready var _hud: Hud = $Hud
 @onready var _field: Node2D = $Field
 @onready var _actors: Node2D = $Field/Actors
@@ -203,12 +206,12 @@ func _blow() -> void:
 
 # The garden appears through a circle that opens from the lantern.
 func _open_wipe() -> void:
-	var material := _cover.material as ShaderMaterial
-	material.set_shader_parameter(&"center", _bearer.global_position + LIGHT_AT)
-	material.set_shader_parameter(&"progress", 1.0)
+	var cover_material := _cover.material as ShaderMaterial
+	cover_material.set_shader_parameter(&"center", _bearer.global_position + LIGHT_AT)
+	cover_material.set_shader_parameter(&"progress", 1.0)
 	_cover.show()
 	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/progress", 0.0, WIPE_TIME)
+	tween.tween_property(cover_material, "shader_parameter/progress", 0.0, WIPE_TIME)
 	tween.tween_callback(_cover.hide)
 
 
@@ -218,10 +221,14 @@ func _open_wipe() -> void:
 func _on_bearer_zapped(at: Vector2) -> void:
 	if not Settings.effects[&"ripple"]:
 		return
-	var material := _ripple.material as ShaderMaterial
-	material.set_shader_parameter(&"center", at)
-	material.set_shader_parameter(&"progress", 0.0)
+	var ripple_material := _ripple.material as ShaderMaterial
+	ripple_material.set_shader_parameter(&"center", at)
+	ripple_material.set_shader_parameter(&"progress", 0.0)
 	_ripple.show()
-	var tween := create_tween()
-	tween.tween_property(material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
-	tween.tween_callback(_ripple.hide)
+	# A zap while a ring still spreads starts a new ring: stop the last tween,
+	# or it would hide the new ring when it ends.
+	if _ripple_tween != null:
+		_ripple_tween.kill()
+	_ripple_tween = create_tween()
+	_ripple_tween.tween_property(ripple_material, "shader_parameter/progress", 1.0, RIPPLE_TIME)
+	_ripple_tween.tween_callback(_ripple.hide)

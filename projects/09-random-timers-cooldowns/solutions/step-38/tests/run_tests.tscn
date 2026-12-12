@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="1_theme"]
+[ext_resource type="Script" path="res://tests/run_tests_screen.gd" id="2_screen"]
+
+[node name="RunTests" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_screen")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0941176, 0.278431, 1)
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Summary" type="Label" parent="Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+text = "Running the tests..."
+autowrap_mode = 3
+
+[node name="Results" type="RichTextLabel" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+scroll_following = true
+
+[node name="Hint" type="Label" parent="Column"]
+layout_mode = 2
+text = "Up and Down: scroll    Escape or B: quit"
+horizontal_alignment = 1

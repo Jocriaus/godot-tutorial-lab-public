@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/farm.gd" id="1_farm"]
+[ext_resource type="PackedScene" path="res://scenes/farmer.tscn" id="3_farmer"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://shell/pause_menu.tscn" id="4_pause"]
+[ext_resource type="PackedScene" path="res://shell/end_screen.tscn" id="5_end"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_farm.wav" id="6_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_door.wav" id="8_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_sleep.wav" id="9_sleep"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_morning.wav" id="10_morning"]
+[ext_resource type="Script" path="res://scripts/day_light.gd" id="11_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_win.wav" id="12_win"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_lose.wav" id="13_lose"]
+[ext_resource type="PackedScene" path="res://scenes/weather.tscn" id="14_weather"]
+
+[node name="Farm" type="Node2D" unique_id=560036020]
+script = ExtResource("1_farm")
+
+[node name="World" type="Node2D" parent="." unique_id=853275397]
+y_sort_enabled = true
+
+[node name="Farmer" parent="World" instance=ExtResource("3_farmer")]
+position = Vector2(232, 228)
+
+[node name="Weather" parent="." instance=ExtResource("14_weather")]
+
+[node name="DayLight" type="CanvasModulate" parent="."]
+script = ExtResource("11_day")
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="Fade" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Black" type="ColorRect" parent="Fade"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="DoorSound" type="AudioStreamPlayer" parent="Fade"]
+stream = ExtResource("8_door")
+bus = &"SFX"
+
+[node name="SleepSound" type="AudioStreamPlayer" parent="Fade"]
+stream = ExtResource("9_sleep")
+bus = &"SFX"
+
+[node name="MorningSound" type="AudioStreamPlayer" parent="Fade"]
+stream = ExtResource("10_morning")
+bus = &"SFX"
+
+[node name="PauseMenu" parent="." instance=ExtResource("4_pause")]
+
+[node name="EndScreen" parent="." instance=ExtResource("5_end")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_music")
+autoplay = true
+bus = &"Music"
+
+[node name="WinSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("12_win")
+bus = &"SFX"
+
+[node name="LoseSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("13_lose")
+bus = &"SFX"

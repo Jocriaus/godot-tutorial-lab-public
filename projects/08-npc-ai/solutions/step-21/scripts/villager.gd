@@ -143,11 +143,13 @@ func _settle() -> void:
 	_doll.heading = Vector3(facing.x, 0.0, facing.z).normalized()
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, working or idle, with a note over the head at work and dots while

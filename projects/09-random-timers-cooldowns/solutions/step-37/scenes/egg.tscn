@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/egg.gd" id="1_egg"]
+[ext_resource type="Texture2D" path="res://assets/art/items.png" id="2_items"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_egg.wav" id="3_sound"]
+[ext_resource type="Script" path="res://scripts/reach.gd" id="4_reach"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 10.0
+
+[node name="Egg" type="Node2D"]
+script = ExtResource("1_egg")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_items")
+offset = Vector2(0, -6)
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 16)
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sound")
+bus = &"SFX"
+
+[node name="Reach" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_reach")
+
+[node name="Shape" type="CollisionShape2D" parent="Reach"]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_reach")
+
+[connection signal="used" from="Reach" to="." method="_on_reach_used"]

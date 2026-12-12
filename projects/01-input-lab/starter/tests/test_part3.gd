@@ -243,13 +243,20 @@ func test_s13_disconnect_switches_to_keyboard() -> Variant:
 		return "needs the Prompts and Toast autoloads"
 	var start: bool = prompts.using_controller
 	var err := ""
+	# The player uses controller 0; pulling out a spare one, 7, changes
+	# nothing, and pulling out 0 switches the prompts back.
 	get_tree().root.push_input(_pad_button(JOY_BUTTON_A))
 	await get_tree().process_frame
 	Input.joy_connection_changed.emit(7, false)
 	await get_tree().process_frame
+	var spare_kept: bool = prompts.using_controller
+	Input.joy_connection_changed.emit(0, false)
+	await get_tree().process_frame
 	var message := toast.get_node("Row/Panel/Message") as Label
-	if prompts.using_controller:
-		err = "after the controller is pulled out, the prompts should switch back to the keyboard"
+	if not spare_kept:
+		err = "pulling out a controller the player isn't using should leave the prompts alone"
+	elif prompts.using_controller:
+		err = "after the controller in use is pulled out, the prompts should switch back to the keyboard"
 	elif not toast.visible or message.text != "Controller disconnected":
 		err = "pulling out a controller should show the toast \"Controller disconnected\""
 	toast.hide()

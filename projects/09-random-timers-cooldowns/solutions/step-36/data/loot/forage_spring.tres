@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot_entry.gd" id="1_bhm1t"]
+[ext_resource type="Resource" path="res://data/items/wild_leek.tres" id="2_xbyqe"]
+[ext_resource type="Resource" path="res://data/items/primrose.tres" id="3_ug544"]
+[ext_resource type="Resource" path="res://data/items/morel.tres" id="4_f7owr"]
+[ext_resource type="Resource" path="res://data/items/golden_acorn.tres" id="5_h61g6"]
+[ext_resource type="Script" path="res://scripts/loot_table.gd" id="6_frmmo"]
+
+[sub_resource type="Resource" id="Resource_bmarm"]
+script = ExtResource("1_bhm1t")
+item = ExtResource("2_xbyqe")
+weight = 12.0
+
+[sub_resource type="Resource" id="Resource_383vr"]
+script = ExtResource("1_bhm1t")
+item = ExtResource("3_ug544")
+weight = 8.0
+
+[sub_resource type="Resource" id="Resource_3hgu1"]
+script = ExtResource("1_bhm1t")
+item = ExtResource("4_f7owr")
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k8gdk"]
+script = ExtResource("1_bhm1t")
+item = ExtResource("5_h61g6")
+
+[resource]
+script = ExtResource("6_frmmo")
+entries = Array[ExtResource("1_bhm1t")]([SubResource("Resource_bmarm"), SubResource("Resource_383vr"), SubResource("Resource_3hgu1"), SubResource("Resource_k8gdk")])

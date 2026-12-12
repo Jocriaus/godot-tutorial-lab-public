@@ -7,6 +7,7 @@ extends CharacterBody2D
 ## falling, facing, the doll's animations, sounds, and hits.
 
 ## Emitted once the hero has fallen and lain still: the game is lost.
+@warning_ignore("unused_signal")
 signal died
 
 ## The running speed, in pixels per second, and how fast the speed changes,
@@ -42,7 +43,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(&"show_states"):
+	if OS.is_debug_build() and Input.is_action_just_pressed(&"show_states"):
 		_label.visible = not _label.visible
 
 

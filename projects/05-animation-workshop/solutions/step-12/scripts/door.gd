@@ -14,11 +14,12 @@ var _runner_near := false
 
 @onready var _player: AnimationPlayer = $Player
 @onready var _shape: CollisionShape2D = $Shape
+@onready var _reach: Area2D = $Reach
 
 
 func _ready() -> void:
-	$Reach.body_entered.connect(_on_reach.bind(true))
-	$Reach.body_exited.connect(_on_reach.bind(false))
+	_reach.body_entered.connect(_on_reach.bind(true))
+	_reach.body_exited.connect(_on_reach.bind(false))
 
 
 func _unhandled_input(event: InputEvent) -> void:

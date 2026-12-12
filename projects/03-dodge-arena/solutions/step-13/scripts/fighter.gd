@@ -59,6 +59,9 @@ func _physics_process(delta: float) -> void:
 	if _out:
 		return
 	_count_down(delta)
+	# Blink while untouchable. This comes before the returns below, so the
+	# fighter blinks while dashing or swinging too.
+	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 	if _dodge_left > 0.0:
 		# Mid-dash: the fighter can't steer.
 		velocity = _dodge_direction * DODGE_SPEED
@@ -77,9 +80,6 @@ func _physics_process(delta: float) -> void:
 	var animation := ("walk_" if direction != Vector2.ZERO else "idle_") + facing
 	for layer in _layers:
 		layer.play(animation)
-
-	# Blink while untouchable.
-	modulate.a = 0.4 if fmod(_untouchable, 0.2) > 0.1 else 1.0
 
 
 ## True while a hit would do nothing: just after a hit, or once knocked out.
@@ -114,8 +114,9 @@ func _start_dodge(direction: Vector2) -> void:
 	_dodge_left = DODGE_TIME
 	_safe_left = DODGE_SAFE_TIME
 	_cooldown_left = DODGE_COOLDOWN
-	# The physics engine may be in the middle of a step, where an area's
-	# settings can't change: set_deferred changes it once the step is over.
+	# Godot refuses to change an area inside a physics signal, such as a
+	# shot's area_entered; set_deferred changes it at the end of the frame,
+	# so this works wherever it is called from.
 	_hurtbox.set_deferred(&"monitorable", false)
 	dodge_ready_changed.emit(false)
 	_shadow.region_rect = SHADOW_AIR

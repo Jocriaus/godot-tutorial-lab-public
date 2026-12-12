@@ -42,8 +42,8 @@ func _ready() -> void:
 
 ## Sets the lantern's glow for `light` out of `full`.
 func show_light(light: int, full: int) -> void:
-	var material := _glow.material as ShaderMaterial
-	material.set_shader_parameter(&"strength", float(light) / full)
+	var glow_material := _glow.material as ShaderMaterial
+	glow_material.set_shader_parameter(&"strength", float(light) / full)
 
 
 ## The hunt is lost: the lantern-bearer kneels by the dark lantern.

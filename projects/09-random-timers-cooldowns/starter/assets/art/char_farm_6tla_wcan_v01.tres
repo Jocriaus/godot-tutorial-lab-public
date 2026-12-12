@@ -1,0 +1,399 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/char_farm_p1_6tla_wcan_v01.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/char_farm_p2_6tla_wcan_v01.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/char_farm_p3_6tla_wcan_v01.png" id="3_sheet"]
+
+[sub_resource type="AtlasTexture" id="p1_f0_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f1_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f2_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f3_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f4_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f4_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f4_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f4_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f4_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(256, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f4_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(320, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f5_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f5_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f5_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f5_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f5_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(256, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f5_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(320, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f6_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f6_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f6_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f6_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f6_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(256, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f6_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(320, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f7_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f7_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f7_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f7_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f7_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(256, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p1_f7_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(320, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f0_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f0_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f0_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f0_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f1_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f1_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f1_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f1_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f2_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f2_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f2_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f2_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f3_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f3_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f3_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f3_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f4_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f4_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f4_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f4_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f5_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f5_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f5_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f5_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f6_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f6_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f6_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f6_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f7_0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f7_1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f7_2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p2_f7_3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(192, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f0_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f0_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f0_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f0_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f1_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f1_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f1_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f1_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f2_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f2_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f2_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f2_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 128, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f3_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f3_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f3_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f3_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f4_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f4_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f4_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f4_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f5_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f5_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f5_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f5_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f6_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f6_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f6_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f6_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 384, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f7_0"]
+atlas = ExtResource("3_sheet")
+region = Rect2(0, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f7_1"]
+atlas = ExtResource("3_sheet")
+region = Rect2(64, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f7_2"]
+atlas = ExtResource("3_sheet")
+region = Rect2(128, 448, 64, 64)
+
+[sub_resource type="AtlasTexture" id="p3_f7_3"]
+atlas = ExtResource("3_sheet")
+region = Rect2(192, 448, 64, 64)
+
+[resource]
+animations = [{"frames": [{"duration": 100.0, "texture": SubResource("p1_f0_0")}], "loop": true, "name": &"idle_down", "speed": 100.0},
+{"frames": [{"duration": 100.0, "texture": SubResource("p1_f1_0")}], "loop": true, "name": &"idle_up", "speed": 100.0},
+{"frames": [{"duration": 100.0, "texture": SubResource("p1_f2_0")}], "loop": true, "name": &"idle_right", "speed": 100.0},
+{"frames": [{"duration": 100.0, "texture": SubResource("p1_f3_0")}], "loop": true, "name": &"idle_left", "speed": 100.0},
+{"frames": [{"duration": 13.5, "texture": SubResource("p1_f4_0")}, {"duration": 13.5, "texture": SubResource("p1_f4_1")}, {"duration": 13.5, "texture": SubResource("p1_f4_2")}, {"duration": 13.5, "texture": SubResource("p1_f4_3")}, {"duration": 13.5, "texture": SubResource("p1_f4_4")}, {"duration": 13.5, "texture": SubResource("p1_f4_5")}], "loop": true, "name": &"walk_down", "speed": 100.0},
+{"frames": [{"duration": 13.5, "texture": SubResource("p1_f5_0")}, {"duration": 13.5, "texture": SubResource("p1_f5_1")}, {"duration": 13.5, "texture": SubResource("p1_f5_2")}, {"duration": 13.5, "texture": SubResource("p1_f5_3")}, {"duration": 13.5, "texture": SubResource("p1_f5_4")}, {"duration": 13.5, "texture": SubResource("p1_f5_5")}], "loop": true, "name": &"walk_up", "speed": 100.0},
+{"frames": [{"duration": 13.5, "texture": SubResource("p1_f6_0")}, {"duration": 13.5, "texture": SubResource("p1_f6_1")}, {"duration": 13.5, "texture": SubResource("p1_f6_2")}, {"duration": 13.5, "texture": SubResource("p1_f6_3")}, {"duration": 13.5, "texture": SubResource("p1_f6_4")}, {"duration": 13.5, "texture": SubResource("p1_f6_5")}], "loop": true, "name": &"walk_right", "speed": 100.0},
+{"frames": [{"duration": 13.5, "texture": SubResource("p1_f7_0")}, {"duration": 13.5, "texture": SubResource("p1_f7_1")}, {"duration": 13.5, "texture": SubResource("p1_f7_2")}, {"duration": 13.5, "texture": SubResource("p1_f7_3")}, {"duration": 13.5, "texture": SubResource("p1_f7_4")}, {"duration": 13.5, "texture": SubResource("p1_f7_5")}], "loop": true, "name": &"walk_left", "speed": 100.0},
+{"frames": [{"duration": 18.0, "texture": SubResource("p2_f0_0")}, {"duration": 6.0, "texture": SubResource("p2_f0_1")}, {"duration": 6.0, "texture": SubResource("p2_f0_2")}, {"duration": 18.0, "texture": SubResource("p2_f0_3")}], "loop": false, "name": &"tilling_down", "speed": 100.0},
+{"frames": [{"duration": 18.0, "texture": SubResource("p2_f1_0")}, {"duration": 6.0, "texture": SubResource("p2_f1_1")}, {"duration": 6.0, "texture": SubResource("p2_f1_2")}, {"duration": 18.0, "texture": SubResource("p2_f1_3")}], "loop": false, "name": &"tilling_up", "speed": 100.0},
+{"frames": [{"duration": 18.0, "texture": SubResource("p2_f2_0")}, {"duration": 6.0, "texture": SubResource("p2_f2_1")}, {"duration": 6.0, "texture": SubResource("p2_f2_2")}, {"duration": 18.0, "texture": SubResource("p2_f2_3")}], "loop": false, "name": &"tilling_right", "speed": 100.0},
+{"frames": [{"duration": 18.0, "texture": SubResource("p2_f3_0")}, {"duration": 6.0, "texture": SubResource("p2_f3_1")}, {"duration": 6.0, "texture": SubResource("p2_f3_2")}, {"duration": 18.0, "texture": SubResource("p2_f3_3")}], "loop": false, "name": &"tilling_left", "speed": 100.0},
+{"frames": [{"duration": 40.0, "texture": SubResource("p2_f4_0")}, {"duration": 24.0, "texture": SubResource("p2_f4_1")}, {"duration": 18.0, "texture": SubResource("p2_f4_2")}, {"duration": 30.0, "texture": SubResource("p2_f4_3")}], "loop": false, "name": &"watering_down", "speed": 100.0},
+{"frames": [{"duration": 40.0, "texture": SubResource("p2_f5_0")}, {"duration": 24.0, "texture": SubResource("p2_f5_1")}, {"duration": 18.0, "texture": SubResource("p2_f5_2")}, {"duration": 30.0, "texture": SubResource("p2_f5_3")}], "loop": false, "name": &"watering_up", "speed": 100.0},
+{"frames": [{"duration": 40.0, "texture": SubResource("p2_f6_0")}, {"duration": 24.0, "texture": SubResource("p2_f6_1")}, {"duration": 18.0, "texture": SubResource("p2_f6_2")}, {"duration": 30.0, "texture": SubResource("p2_f6_3")}], "loop": false, "name": &"watering_right", "speed": 100.0},
+{"frames": [{"duration": 40.0, "texture": SubResource("p2_f7_0")}, {"duration": 24.0, "texture": SubResource("p2_f7_1")}, {"duration": 18.0, "texture": SubResource("p2_f7_2")}, {"duration": 30.0, "texture": SubResource("p2_f7_3")}], "loop": false, "name": &"watering_left", "speed": 100.0},
+{"frames": [{"duration": 30.0, "texture": SubResource("p3_f0_0")}, {"duration": 10.0, "texture": SubResource("p3_f0_1")}, {"duration": 10.0, "texture": SubResource("p3_f0_2")}, {"duration": 10.0, "texture": SubResource("p3_f0_3")}], "loop": false, "name": &"seeding_down", "speed": 100.0},
+{"frames": [{"duration": 30.0, "texture": SubResource("p3_f1_0")}, {"duration": 10.0, "texture": SubResource("p3_f1_1")}, {"duration": 10.0, "texture": SubResource("p3_f1_2")}, {"duration": 10.0, "texture": SubResource("p3_f1_3")}], "loop": false, "name": &"seeding_up", "speed": 100.0},
+{"frames": [{"duration": 30.0, "texture": SubResource("p3_f2_0")}, {"duration": 10.0, "texture": SubResource("p3_f2_1")}, {"duration": 10.0, "texture": SubResource("p3_f2_2")}, {"duration": 10.0, "texture": SubResource("p3_f2_3")}], "loop": false, "name": &"seeding_right", "speed": 100.0},
+{"frames": [{"duration": 30.0, "texture": SubResource("p3_f3_0")}, {"duration": 10.0, "texture": SubResource("p3_f3_1")}, {"duration": 10.0, "texture": SubResource("p3_f3_2")}, {"duration": 10.0, "texture": SubResource("p3_f3_3")}], "loop": false, "name": &"seeding_left", "speed": 100.0},
+{"frames": [{"duration": 10.0, "texture": SubResource("p3_f4_0")}, {"duration": 15.0, "texture": SubResource("p3_f4_1")}, {"duration": 15.0, "texture": SubResource("p3_f4_2")}, {"duration": 20.0, "texture": SubResource("p3_f4_3")}], "loop": false, "name": &"pickup_down", "speed": 100.0},
+{"frames": [{"duration": 10.0, "texture": SubResource("p3_f5_0")}, {"duration": 15.0, "texture": SubResource("p3_f5_1")}, {"duration": 15.0, "texture": SubResource("p3_f5_2")}, {"duration": 20.0, "texture": SubResource("p3_f5_3")}], "loop": false, "name": &"pickup_up", "speed": 100.0},
+{"frames": [{"duration": 10.0, "texture": SubResource("p3_f6_0")}, {"duration": 15.0, "texture": SubResource("p3_f6_1")}, {"duration": 15.0, "texture": SubResource("p3_f6_2")}, {"duration": 20.0, "texture": SubResource("p3_f6_3")}], "loop": false, "name": &"pickup_right", "speed": 100.0},
+{"frames": [{"duration": 10.0, "texture": SubResource("p3_f7_0")}, {"duration": 15.0, "texture": SubResource("p3_f7_1")}, {"duration": 15.0, "texture": SubResource("p3_f7_2")}, {"duration": 20.0, "texture": SubResource("p3_f7_3")}], "loop": false, "name": &"pickup_left", "speed": 100.0}]

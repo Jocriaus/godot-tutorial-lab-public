@@ -57,8 +57,8 @@ func _ready() -> void:
 		else:
 			chest.opened.connect(_on_chest_opened.bind(chest, id), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		var id := Game.id_of(pot)
 		if Game.is_marked(id):

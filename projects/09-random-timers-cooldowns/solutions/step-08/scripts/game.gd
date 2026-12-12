@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: MIT
+extends Node
+## This game's save data, kept in the shell's Saves: the day and the time of
+## day, the week's seed, what the farmer carries, and where they stand. An
+## autoload, reached as Game.
+
+## The save format's version. Raise it when the save holds something new.
+const SAVE_VERSION := 1
+## The minute of the day a day starts at: 06:00.
+const DAY_START := 6 * 60
+## What the farmer carries at the start of a week: seeds for the field.
+const START_ITEMS := {"seeds_turnip": 6, "seeds_bean": 4, "seeds_pumpkin": 2}
+## Game minutes that pass in one real second: an hour every 15 seconds.
+const MINUTES_PER_SECOND := 4.0
+
+## True while a week is being played: the Farm sets it. On the title screen
+## the clock stands still.
+var running := false
+
+
+func _ready() -> void:
+	Saves.version = SAVE_VERSION
+	# A new week: day 1 at 06:00, no seed yet, the first seeds in the bag,
+	# outside by the farmhouse door ("spot" empty means the map's start).
+	Saves.defaults = {"day": 1, "minute": DAY_START, "seed": 0, "items": START_ITEMS,
+			"map": "outside", "spot": [], "facing": "down"}
+
+
+# The clock moves on by the real time since the last frame, whatever the
+# frame rate. Game is an autoload, so pausing the tree stops it too.
+func _process(delta: float) -> void:
+	if running:
+		set_minute(minute() + delta * MINUTES_PER_SECOND)
+
+
+## The day of the week, 1 to 7.
+func day() -> int:
+	# JSON has one kind of number, so a loaded save holds 1.0, not 1.
+	return int(Saves.state.get("day", 1))
+
+
+## The time of day in minutes since midnight: 390.0 is 06:30.
+func minute() -> float:
+	return float(Saves.state.get("minute", DAY_START))
+
+
+func set_minute(value: float) -> void:
+	Saves.state["minute"] = value
+
+
+## The week's seed: the same seed, the same week.
+func run_seed() -> int:
+	return int(Saves.state.get("seed", 0))
+
+
+## How many of an item the farmer carries: count("seeds_bean").
+func count(item: String) -> int:
+	return int((Saves.state.get("items", START_ITEMS) as Dictionary).get(item, 0))
+
+
+## Gives the farmer some of an item, or takes some away with a negative
+## amount. An item the farmer has none of left is dropped from the list.
+func add_item(item: String, amount: int) -> void:
+	var items: Dictionary = (Saves.state.get("items", START_ITEMS) as Dictionary).duplicate()
+	var left := count(item) + amount
+	if left > 0:
+		items[item] = left
+	else:
+		items.erase(item)
+	Saves.state["items"] = items
+
+
+## The map the farmer is on, by its scene's name: "outside".
+func map() -> String:
+	return str(Saves.state.get("map", "outside"))
+
+
+## True if the save says where the farmer stands; false for a new week,
+## which starts at the map's start.
+func has_spot() -> bool:
+	return (Saves.state.get("spot", []) as Array).size() == 2
+
+
+## Where the farmer stands on the map, in pixels.
+func spot() -> Vector2:
+	var at: Array = Saves.state.get("spot", [0, 0])
+	return Vector2(float(at[0]), float(at[1]))
+
+
+## The way the farmer faces: "down", "up", "right" or "left".
+func facing() -> String:
+	return str(Saves.state.get("facing", "down"))
+
+
+## Records where the farmer stands and the way they face, so a save puts
+## them back there.
+func set_spot(at: Vector2, face: String) -> void:
+	Saves.state["spot"] = [at.x, at.y]
+	Saves.state["facing"] = face
+
+
+## The time as a clock shows it: 390.0 is "06:30", 1440.0 "24:00".
+func clock_text(minutes: float) -> String:
+	var whole := floori(minutes + 0.001)
+	return "%02d:%02d" % [floori(whole / 60.0), whole % 60]

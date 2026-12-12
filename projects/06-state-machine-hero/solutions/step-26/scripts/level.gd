@@ -10,6 +10,7 @@ extends Node2D
 ## hero is beaten.
 
 ## Emitted once every enemy in the level is beaten.
+@warning_ignore("unused_signal")
 signal cleared
 
 ## The forest's levels, in order.

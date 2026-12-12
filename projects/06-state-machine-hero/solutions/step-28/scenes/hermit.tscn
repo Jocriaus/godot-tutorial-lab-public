@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/hermit_states/notice.gd" id="15_notice"]
 [ext_resource type="Script" path="res://scripts/hermit_states/talk.gd" id="16_talk"]
 [ext_resource type="Script" path="res://scripts/hermit_states/flee.gd" id="17_flee"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="18_prompt"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="19_theme"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 24)
@@ -103,6 +105,19 @@ shape = SubResource("CircleShape2D_danger")
 [node name="Bubble" parent="." instance=ExtResource("10_bubble")]
 position = Vector2(0, -38)
 
+[node name="TalkPrompt" parent="." instance=ExtResource("18_prompt")]
+visible = false
+offset_left = -24.0
+offset_top = -50.0
+offset_right = 24.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = ExtResource("19_theme")
+alignment = 1
+action = &"talk"
+text = "Talk"
+
 [node name="Effect" type="AnimatedSprite2D" parent="."]
 visible = false
 top_level = true
@@ -131,7 +146,6 @@ fallback = &"Sit"
 [node name="Notice" type="Node" parent="Machine"]
 script = ExtResource("15_notice")
 goes_to = Array[StringName]([&"Talk", &"Flee"])
-time_limit = 0.5
 
 [node name="Talk" type="Node" parent="Machine"]
 script = ExtResource("16_talk")

@@ -36,8 +36,8 @@ func _ready() -> void:
 	for chest: Chest in find_children("*", "Chest"):
 		chest.opened.connect(_on_chest_opened.bind(chest), CONNECT_ONE_SHOT)
 	# CONNECT_DEFERRED: the call waits until the end of the frame. A pot
-	# breaks while physics reports the bump, and no area, such as a coin, can
-	# be added to the world until physics has finished.
+	# breaks while physics reports the bump, and adding an area, such as a
+	# coin, before physics has finished makes Godot print an error.
 	for pot: Pot in find_children("*", "Pot"):
 		pot.broken.connect(_on_pot_broken, CONNECT_DEFERRED)
 

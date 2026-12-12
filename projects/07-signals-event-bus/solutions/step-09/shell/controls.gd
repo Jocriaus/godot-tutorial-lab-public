@@ -57,12 +57,15 @@ func _ready() -> void:
 	_swap.pressed.connect(_on_swap_confirmed)
 	_cancel.pressed.connect(_on_swap_canceled)
 	# While the question shows, the focus stays on its two buttons: up and
-	# down go nowhere, left and right go between them.
+	# down go nowhere; left, right, Tab and Shift+Tab go between them.
 	for answer: Button in [_swap, _cancel]:
+		var other := _cancel if answer == _swap else _swap
 		answer.focus_neighbor_top = ^"."
 		answer.focus_neighbor_bottom = ^"."
-	_swap.focus_neighbor_right = _swap.get_path_to(_cancel)
-	_cancel.focus_neighbor_left = _cancel.get_path_to(_swap)
+		answer.focus_neighbor_left = answer.get_path_to(other)
+		answer.focus_neighbor_right = answer.get_path_to(other)
+		answer.focus_next = answer.get_path_to(other)
+		answer.focus_previous = answer.get_path_to(other)
 
 
 # While the screen waits, every input comes here first and goes no further,

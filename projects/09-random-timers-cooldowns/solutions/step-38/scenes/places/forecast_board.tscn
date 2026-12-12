@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/places_shadows.png" id="1_klhhc"]
+[ext_resource type="Texture2D" path="res://assets/art/places.png" id="2_5mhnm"]
+[ext_resource type="Script" path="res://scripts/forecast_board.gd" id="3_board"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="4_icons"]
+[ext_resource type="Script" path="res://scripts/reach.gd" id="5_reach"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_87pju"]
+size = Vector2(32, 8)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 16.0
+
+[node name="ForecastBoard" type="Node2D" unique_id=1036307936]
+y_sort_enabled = true
+script = ExtResource("3_board")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=2121990205]
+modulate = Color(1, 1, 1, 0.35)
+z_index = -1
+texture = ExtResource("1_klhhc")
+centered = false
+offset = Vector2(0, -32)
+region_enabled = true
+region_rect = Rect2(0, 128, 128, 128)
+
+[node name="Picture" type="Sprite2D" parent="." unique_id=2023769996]
+position = Vector2(0, 80)
+texture = ExtResource("2_5mhnm")
+centered = false
+offset = Vector2(0, -112)
+region_enabled = true
+region_rect = Rect2(0, 128, 128, 128)
+
+[node name="Forecast" type="Sprite2D" parent="Picture"]
+position = Vector2(56, -20)
+texture = ExtResource("4_icons")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1615183774]
+
+[node name="Shape" type="CollisionShape2D" parent="Walls" unique_id=754702899]
+position = Vector2(56, 76)
+shape = SubResource("RectangleShape2D_87pju")
+
+[node name="Reach" type="Area2D" parent="."]
+position = Vector2(56, 84)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_reach")
+
+[node name="Shape" type="CollisionShape2D" parent="Reach"]
+shape = SubResource("CircleShape2D_reach")
+
+[connection signal="used" from="Reach" to="." method="_on_reach_used"]

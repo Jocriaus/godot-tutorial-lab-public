@@ -289,7 +289,7 @@ func test_s10_town_has_parcels_and_mailboxes() -> Variant:
 				err = "%s must be a child of Town, so it sorts with the courier" % node.name
 			elif sprite == null or sprite.region_rect.position != expected:
 				err = "%s is %s but its Sprite shows the picture at %s, expected %s" % [
-						node.name, node.colour, sprite.region_rect.position if sprite else "nothing", expected]
+						node.name, node.colour, str(sprite.region_rect.position) if sprite else "nothing", expected]
 	_close_world(world)
 	return err
 

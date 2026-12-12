@@ -809,19 +809,19 @@ func unlocked() -> int:
 
 
 ## The fewest shots a level was cleared in, or 0 if it hasn't been cleared.
-func best_shots(level: int) -> int:
+func best_shots(number: int) -> int:
 	var best: Dictionary = Saves.state.get("best", {})
-	return int(best.get(str(level), 0))
+	return int(best.get(str(number), 0))
 
 
 ## Records a clear: keeps the fewest shots for the level, and unlocks the
 ## level after it. JSON keys are text, so the level number is saved as one.
-func record_clear(level: int, shots: int) -> void:
+func record_clear(number: int, shots: int) -> void:
 	var best: Dictionary = Saves.state.get("best", {})
-	if best_shots(level) == 0 or shots < best_shots(level):
-		best[str(level)] = shots
+	if best_shots(number) == 0 or shots < best_shots(number):
+		best[str(number)] = shots
 	Saves.state["best"] = best
-	Saves.state["unlocked"] = maxi(unlocked(), level + 1)
+	Saves.state["unlocked"] = maxi(unlocked(), number + 1)
 ```
 
 And replace `scripts/play.gd` with this:
@@ -1228,6 +1228,9 @@ and a ring where it will land, and make the ball land in the ring.
    `res://scripts/aim_preview.gd`.
 2. **On the cart.** Open `cart.tscn` and drag `scenes/aim_preview.tscn`
    onto `Cart`. Rename it `Preview`. Save.
+3. **The stone ball's damping.** You change it in the checkpoint, after a
+   first throw shows why it matters. Don't skip that part: every ball from
+   step 11 on is a copy of the stone ball and keeps its damping.
 
 **Code:** replace `scripts/aim_preview.gd` with this:
 
@@ -1469,9 +1472,9 @@ stops sooner.
 
    ![The game as the ball lands: the dots arc down past the stone ball to the ring, which lies two metres beyond it](../../docs/img/02/step-09-game-short.png)
 
-3. Open `ball_stone.tscn` and select `BallStone`. Under **Linear**, set
-   **Damp Mode** to Replace and leave **Damp** at 0. Under **Angular**, set
-   **Damp** to 4. Save.
+3. Now the change the later steps need. Open `ball_stone.tscn` and select
+   `BallStone`. Under **Linear**, set **Damp Mode** to Replace and leave
+   **Damp** at 0. Under **Angular**, set **Damp** to 4. Save.
 4. Press **F5** and throw the same way: the ball drops into the ring. On the
    ground it rolls a few metres and stops, and the next ball loads sooner.
 
@@ -2131,8 +2134,9 @@ carries its own **Max Impulse**. The glider, 1.5 kg at 21 N·s, leaves at
 its momentum, mass times speed: 50 for the stone ball, 21 for the glider,
 too little to shift a 5 kg block with more blocks pressing down on it.
 **Gravity Scale** multiplies gravity for one body only. At 0.35 the glider
-falls at 3.4 m/s² instead of 9.8, stays up almost three times as long, and
-flies past the stone ball's longest throw (about 30 m). The aim preview
+falls at 3.4 m/s² instead of 9.8, so thrown the same way it would stay up
+almost three times as long; even with its smaller impulse it flies past the
+stone ball's longest throw (about 30 m). The aim preview
 already uses the ball's `gravity_scale`, so its dots follow the glider too.
 
 **Screenshot:** ![The 3D editor with ball_glider.tscn open: the yellow glider ball in the viewport, BallGlider selected and boxed in the Scene dock, and the Inspector's Mass 1.5, Gravity Scale 0.35 and Max Impulse 21 boxed](../../docs/img/02/step-11.png)
@@ -2218,9 +2222,9 @@ bank shot can reach.
 PhysicsMaterial, and the physics engine applies them at every contact.
 
 **Why it works:** when two bodies touch, the engine combines their
-materials. Friction takes the lower of the two (unless one is **Rough**,
-then the higher), so ice at 0.05 on a stone block or the grass at 1 slides
-almost freely. Bounce adds the two, up to 1 (an **Absorbent** material
+materials. Friction takes the lower of the two (unless one is **Rough**:
+then that one's friction counts, and if both are, the higher), so ice at
+0.05 on a stone block or the grass at 1 slides almost freely. Bounce adds the two, up to 1 (an **Absorbent** material
 takes its bounce away instead). The grass and the walls have none, so the
 rubber ball leaves every hit with 80% of its speed and climbs back to
 0.8 × 0.8 = 64% of the height it fell from. The stone ball's bounce is 0:
@@ -2773,8 +2777,6 @@ where the gate guards the tower and the log swings into the target.
    this points it straight up. Click **Node A**'s **Assign...** and pick
    `HedgeRight`, then set **Node B** to `Gate`. Under **Angular Limit**,
    switch **Enable** on and set **Upper** to 100 and **Lower** to 0.
-
-   ![The 3D editor with level_4.tscn open: the plank gate in the gap between the two hedges, the hinge's gizmo at its right edge and the frame behind; Hinge is boxed in the Scene dock, and the Inspector boxes Angular Limit Enable on, Upper 100 and Lower 0, Node A HedgeRight and Node B Gate](../../docs/img/02/step-14.png)
 3. **The pin.** Add a **PinJoint3D** to `Level4` and name it `Pin`. Set its
    **Position** to (0, 6.35, −19), at the top of the chain, just under the
    beam. Set **Node A** to `Frame` and **Node B** to `Log`. Save the scene
@@ -3241,19 +3243,19 @@ func unlocked() -> int:
 
 
 ## The fewest shots a level was cleared in, or 0 if it hasn't been cleared.
-func best_shots(level: int) -> int:
+func best_shots(number: int) -> int:
 	var best: Dictionary = Saves.state.get("best", {})
-	return int(best.get(str(level), 0))
+	return int(best.get(str(number), 0))
 
 
 ## Records a clear: keeps the fewest shots for the level, and unlocks the
 ## level after it. JSON keys are text, so the level number is saved as one.
-func record_clear(level: int, shots: int) -> void:
+func record_clear(number: int, shots: int) -> void:
 	var best: Dictionary = Saves.state.get("best", {})
-	if best_shots(level) == 0 or shots < best_shots(level):
-		best[str(level)] = shots
+	if best_shots(number) == 0 or shots < best_shots(number):
+		best[str(number)] = shots
 	Saves.state["best"] = best
-	Saves.state["unlocked"] = maxi(unlocked(), level + 1)
+	Saves.state["unlocked"] = maxi(unlocked(), number + 1)
 ```
 
 The play scene plays `Game.current` and records each clear. Replace
@@ -4122,7 +4124,7 @@ is.
 
 ![The game window: level 1 with the end screen in the middle, headed Level clear, with Shots 1, par 1, best 1., three gold stars, Next focused and Title below it; the HUD at the top left says Shots 1/5](../../docs/img/02/step-17-game.png)
 
-![The game window: level 1 with the end screen headed Out of shots, saying A target is still standing., with Retry focused and Title below it; the HUD at the top left says Shots 5/5](../../docs/img/02/step-17-game-out.png)
+![The game window: level 2 with the end screen headed Out of shots, saying A target is still standing., with Retry focused and Title below it; the HUD at the top left says Shots 5/5, and the prompt at the bottom left says E Next ball](../../docs/img/02/step-17-game-out.png)
 
 **If it goes wrong:**
 
@@ -6008,8 +6010,9 @@ Try these in your own project. Run the tests after each one: most should
 still pass, and a failing one will tell you what your change touched.
 
 1. **A sixth level.** Duplicate `levels/level_5.tscn` and
-   `levels/level_5.tres`, build a new tower, and give the new LevelInfo its
-   scene, shots and par. Add it to the list `Game` reads.
+   `levels/level_5.tres` as `level_6.tscn` and `level_6.tres`, build a new
+   tower, and give the new LevelInfo its scene, shots and par. `Game` finds
+   `level_6.tres` by its number and puts it after level 5.
 2. **An iron ball.** Duplicate `scenes/ball_stone.tscn`, set its **Mass** to
    8 and its material to `tex_iron.tres`, and add it to a level's **Ammo**.
    With the same impulse it leaves the cup much more slowly: raise its

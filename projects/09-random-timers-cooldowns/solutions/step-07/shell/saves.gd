@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: MIT
+extends Node
+## The three save slots, user://saves/slot_1.json to slot_3.json, and the run
+## being played. A save is written to slot_N.json.tmp first and then renamed
+## over slot_N.json, and the good save it replaces is kept as slot_N.json.bak.
+## A crash while writing never leaves a half-written save, and a slot whose
+## main file is missing or broken loads its .bak. An autoload, reached as
+## Saves.
+##
+## Saves knows nothing about the game. The game says what a new run holds
+## (defaults) and which save format it writes (version), and keeps its own
+## values in state.
+
+## Emitted just before a slot is written, so the game can put anything it
+## keeps elsewhere into state first.
+signal saving
+
+const SLOTS := 3
+
+## Where the saves go. The tests point it at a folder of their own.
+var save_dir := "user://saves"
+## The save format's version. A save from a later version counts as broken.
+var version := 1
+## A new run's state. A save that is missing a key gets the key's value from
+## here when it loads.
+var defaults: Dictionary = {}
+## The slot this run saves to, 1 to 3.
+var slot := 1
+## The run's name, typed at New Game; "" for a run with none.
+var slot_name := ""
+## The run's state, saved and loaded whole.
+var state: Dictionary = {}
+
+
+## Starts a new run, with a name, that will save to a slot.
+func new_run(to_slot: int, run_name := "") -> void:
+	slot = to_slot
+	slot_name = run_name
+	state = defaults.duplicate(true)
+
+
+func slot_path(n: int) -> String:
+	return "%s/slot_%d.json" % [save_dir, n]
+
+
+## Saves the run to its slot. Returns OK, or the error that stopped it.
+func save_run() -> Error:
+	saving.emit()
+	DirAccess.make_dir_recursive_absolute(save_dir)
+	var path := slot_path(slot)
+	var data := {"version": version, "saved_at": Time.get_datetime_string_from_system(),
+			"name": slot_name, "state": state}
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	# Only a good save becomes the backup; a broken one is just replaced.
+	if not _read(path).is_empty():
+		DirAccess.rename_absolute(path, path + ".bak")
+	return DirAccess.rename_absolute(path + ".tmp", path)
+
+
+## Loads a slot, from its .bak if the main file is missing or broken. Returns
+## false, and changes nothing, if neither is good.
+func load_run(n: int) -> bool:
+	var data := _good_save(n)
+	if data.is_empty():
+		return false
+	slot = n
+	# A save made before saves had names has no "name": get() gives the
+	# default instead, so old saves still load.
+	slot_name = str(data.get("name", ""))
+	state = defaults.duplicate(true)
+	state.merge(data["state"], true)
+	return true
+
+
+## When the slot was last saved, as "2026-12-05T14:03:00", or "" if the slot
+## has no good save.
+func saved_at(n: int) -> String:
+	return str(_good_save(n).get("saved_at", ""))
+
+
+## The name the slot was saved with, or "" if it has none: an empty slot, or
+## a save from before names.
+func name_of(n: int) -> String:
+	return str(_good_save(n).get("name", ""))
+
+
+func has_any_save() -> bool:
+	for n in range(1, SLOTS + 1):
+		if saved_at(n) != "":
+			return true
+	return false
+
+
+# A slot's save, from its .bak if the main file is missing or broken, or an
+# empty Dictionary if neither is good.
+func _good_save(n: int) -> Dictionary:
+	var data := _read(slot_path(n))
+	if data.is_empty():
+		data = _read(slot_path(n) + ".bak")
+	return data
+
+
+# A save file's contents if it is good: JSON holding a version this game
+# knows and a state. A missing or broken file gives an empty Dictionary.
+func _read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or json.data is not Dictionary:
+		return {}
+	var data: Dictionary = json.data
+	var saved_version: Variant = data.get("version")
+	if saved_version is not float or saved_version < 1 or saved_version > version:
+		return {}
+	if data.get("state") is not Dictionary:
+		return {}
+	return data

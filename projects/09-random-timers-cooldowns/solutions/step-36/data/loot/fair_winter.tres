@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot_entry.gd" id="1_fskk1"]
+[ext_resource type="Resource" path="res://data/items/holly.tres" id="2_xm7eq"]
+[ext_resource type="Resource" path="res://data/items/pine_cone.tres" id="3_8gwnt"]
+[ext_resource type="Resource" path="res://data/items/snow_root.tres" id="4_tskjs"]
+[ext_resource type="Resource" path="res://data/items/egg.tres" id="5_ssxn3"]
+[ext_resource type="Script" path="res://scripts/loot_table.gd" id="6_qhfk7"]
+
+[sub_resource type="Resource" id="Resource_xkl4x"]
+script = ExtResource("1_fskk1")
+item = ExtResource("2_xm7eq")
+weight = 4.0
+most = 3
+
+[sub_resource type="Resource" id="Resource_uuaj1"]
+script = ExtResource("1_fskk1")
+item = ExtResource("3_8gwnt")
+weight = 3.0
+most = 2
+
+[sub_resource type="Resource" id="Resource_wni71"]
+script = ExtResource("1_fskk1")
+item = ExtResource("4_tskjs")
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_7rkwa"]
+script = ExtResource("1_fskk1")
+item = ExtResource("5_ssxn3")
+weight = 3.0
+most = 2
+
+[resource]
+script = ExtResource("6_qhfk7")
+entries = Array[ExtResource("1_fskk1")]([SubResource("Resource_xkl4x"), SubResource("Resource_uuaj1"), SubResource("Resource_wni71"), SubResource("Resource_7rkwa")])

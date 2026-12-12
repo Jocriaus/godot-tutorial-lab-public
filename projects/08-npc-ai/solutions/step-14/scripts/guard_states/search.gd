@@ -61,17 +61,28 @@ func physics_update(delta: float) -> void:
 # A point on the navigation mesh near `around`: the mesh's closest point to
 # a spot 2 m to search_radius away in a random direction. A spot behind a
 # wall is close as the crow flies but a long walk round, so a point whose
-# path is longer than search_radius is thrown away and another spot tried.
+# path is longer than search_radius, or doesn't get there at all, is thrown
+# away and another spot tried.
 func _nearby(around: Vector3) -> Vector3:
 	var map := guard.get_world_3d().navigation_map
 	for attempt in 10:
 		var offset := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(2.0, search_radius)
 		var point := NavigationServer3D.map_get_closest_point(map, around + offset)
 		var path := NavigationServer3D.map_get_path(map, around, point, true)
-		if _length(path) <= search_radius:
+		if _reaches(path, point) and _length(path) <= search_radius:
 			point.y = around.y
 			return point
 	return around
+
+
+# Whether a path gets to `point`. To a point on a patch of the mesh the
+# guard can't walk to, such as a yard behind a closed gate, map_get_path()
+# gives the way to the nearest place he can reach, which stops short.
+func _reaches(path: PackedVector3Array, point: Vector3) -> bool:
+	if path.is_empty():
+		return false
+	var last := path[path.size() - 1]
+	return Vector2(last.x, last.z).distance_to(Vector2(point.x, point.z)) < 0.5
 
 
 # The length of a path along the ground.

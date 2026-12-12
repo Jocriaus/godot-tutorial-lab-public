@@ -19,7 +19,9 @@ const SPEED := 70.0
 const SWING_REACH := 12.0
 const SWING_DAMAGE := 1
 ## Each facing as a direction.
-const AIM := {"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT}
+const AIM: Dictionary[String, Vector2] = {
+	"down": Vector2.DOWN, "up": Vector2.UP, "right": Vector2.RIGHT, "left": Vector2.LEFT,
+}
 ## Seconds after a hit during which nothing can hurt them, and how many times
 ## they blink in it.
 const SAFE_TIME := 1.0

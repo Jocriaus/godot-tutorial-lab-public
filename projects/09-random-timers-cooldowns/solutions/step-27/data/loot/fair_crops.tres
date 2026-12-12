@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot_entry.gd" id="1_wt5ig"]
+[ext_resource type="Resource" path="res://data/items/turnip.tres" id="2_6c52b"]
+[ext_resource type="Resource" path="res://data/items/bean.tres" id="3_tfbg4"]
+[ext_resource type="Resource" path="res://data/items/pumpkin.tres" id="4_avaw7"]
+[ext_resource type="Script" path="res://scripts/loot_table.gd" id="5_xx3vh"]
+
+[sub_resource type="Resource" id="Resource_v3oal"]
+script = ExtResource("1_wt5ig")
+item = ExtResource("2_6c52b")
+weight = 4.0
+most = 3
+
+[sub_resource type="Resource" id="Resource_yun4y"]
+script = ExtResource("1_wt5ig")
+item = ExtResource("3_tfbg4")
+weight = 3.0
+most = 2
+
+[sub_resource type="Resource" id="Resource_5dkjr"]
+script = ExtResource("1_wt5ig")
+item = ExtResource("4_avaw7")
+weight = 2.0
+
+[resource]
+script = ExtResource("5_xx3vh")
+entries = Array[ExtResource("1_wt5ig")]([SubResource("Resource_v3oal"), SubResource("Resource_yun4y"), SubResource("Resource_5dkjr")])

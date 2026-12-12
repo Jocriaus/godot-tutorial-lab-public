@@ -655,7 +655,7 @@ func test_s12_a_shot_takes_one_health() -> Variant:
 	var arena := await _open_quiet_arena()
 	var fighter := arena.get_node("Field/Actors/Fighter") as Node2D
 	var heard: Array[int] = []
-	fighter.connect(&"health_changed", func(health: int) -> void: heard.append(health))
+	fighter.connect(&"health_changed", func(value: int) -> void: heard.append(value))
 	var shot := _shoot(arena, fighter.position + Vector2(30, -3), Vector2.LEFT)
 	var gone := await _gone_within(shot, 40)
 	var health := _health()
@@ -900,7 +900,7 @@ func test_s13_cooldown_holds_for_half_a_second() -> Variant:
 	var arena := await _open_quiet_arena()
 	var fighter := arena.get_node("Field/Actors/Fighter") as CharacterBody2D
 	var heard: Array[bool] = []
-	fighter.connect(&"dodge_ready_changed", func(ready: bool) -> void: heard.append(ready))
+	fighter.connect(&"dodge_ready_changed", func(is_ready: bool) -> void: heard.append(is_ready))
 	fighter.position = Vector2(110, 118)
 	await _hold([&"move_right"], 3)
 	await _tap(&"dodge")
@@ -937,7 +937,7 @@ func test_s13_hud_pip_and_dust() -> Variant:
 		arena.free()
 		_restore_saves(saved)
 		return "the HUD needs Strip > DodgePip, a TextureRect"
-	var ready := (pip.texture as AtlasTexture).region
+	var lit := (pip.texture as AtlasTexture).region
 	await _tap(&"dodge")
 	await _wait_physics(2)
 	var cooling := (pip.texture as AtlasTexture).region
@@ -949,9 +949,9 @@ func test_s13_hud_pip_and_dust() -> Variant:
 	var again := (pip.texture as AtlasTexture).region
 	arena.free()
 	_restore_saves(saved)
-	if ready != Rect2(16, 0, 16, 16) or cooling != Rect2(32, 0, 16, 16) or again != ready:
+	if lit != Rect2(16, 0, 16, 16) or cooling != Rect2(32, 0, 16, 16) or again != lit:
 		return "the dodge pip shows regions %s, %s, %s; expected ready (16, 0), cooling (32, 0), ready" % [
-				ready.position, cooling.position, again.position]
+				lit.position, cooling.position, again.position]
 	if dust != 1:
 		return "a dodge left %d dust puffs beside the fighter, expected 1" % dust
 	return ""

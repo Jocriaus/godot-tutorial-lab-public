@@ -7,6 +7,7 @@ extends CharacterBody2D
 ## sees and feels, and what a hit does.
 
 ## Emitted once, when the third hit beats it.
+@warning_ignore("unused_signal")
 signal beaten
 
 const GRAVITY := 700.0

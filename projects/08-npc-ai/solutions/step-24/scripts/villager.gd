@@ -242,11 +242,13 @@ func _think() -> void:
 	_brain.tick(THINK_TIME)
 
 
-# Indoors the villager is out of sight and out of everyone's way.
+# Indoors the villager is out of sight and out of everyone's way: on no
+# physics layer, and no avoidance agent that others steer round.
 func _set_inside(value: bool) -> void:
 	inside = value
 	visible = not inside
 	collision_layer = 0 if inside else 4
+	_agent.avoidance_enabled = not inside
 
 
 # Walking, running, working or idle, with a note over the head at work,

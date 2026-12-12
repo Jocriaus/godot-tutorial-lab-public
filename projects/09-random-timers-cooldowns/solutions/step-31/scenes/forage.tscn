@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/forage.gd" id="1_forage"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pickup.wav" id="3_sound"]
+[ext_resource type="Script" path="res://scripts/reach.gd" id="4_reach"]
+[ext_resource type="SpriteFrames" path="res://assets/art/farm_effects.tres" id="5_effects"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_reach"]
+radius = 10.0
+
+[node name="Forage" type="Node2D" groups=["keen"]]
+script = ExtResource("1_forage")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+offset = Vector2(0, -6)
+
+[node name="Glow" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(0, -6)
+sprite_frames = ExtResource("5_effects")
+animation = &"keen_glow"
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sound")
+bus = &"SFX"
+
+[node name="Reach" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_reach")
+
+[node name="Shape" type="CollisionShape2D" parent="Reach"]
+position = Vector2(0, -3)
+shape = SubResource("CircleShape2D_reach")
+
+[connection signal="used" from="Reach" to="." method="_on_reach_used"]

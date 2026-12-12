@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/loot_entry.gd" id="1_tsvwn"]
+[ext_resource type="Resource" path="res://data/items/chestnut.tres" id="2_ubthd"]
+[ext_resource type="Resource" path="res://data/items/rosehip.tres" id="3_nui2d"]
+[ext_resource type="Resource" path="res://data/items/porcini.tres" id="4_mj8qg"]
+[ext_resource type="Resource" path="res://data/items/golden_acorn.tres" id="5_h0u3o"]
+[ext_resource type="Script" path="res://scripts/loot_table.gd" id="6_si858"]
+
+[sub_resource type="Resource" id="Resource_nglp1"]
+script = ExtResource("1_tsvwn")
+item = ExtResource("2_ubthd")
+weight = 12.0
+
+[sub_resource type="Resource" id="Resource_3ixoq"]
+script = ExtResource("1_tsvwn")
+item = ExtResource("3_nui2d")
+weight = 8.0
+
+[sub_resource type="Resource" id="Resource_qj7uy"]
+script = ExtResource("1_tsvwn")
+item = ExtResource("4_mj8qg")
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ftg4v"]
+script = ExtResource("1_tsvwn")
+item = ExtResource("5_h0u3o")
+
+[resource]
+script = ExtResource("6_si858")
+entries = Array[ExtResource("1_tsvwn")]([SubResource("Resource_nglp1"), SubResource("Resource_3ixoq"), SubResource("Resource_qj7uy"), SubResource("Resource_ftg4v")])

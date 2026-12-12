@@ -38,16 +38,16 @@ func unlocked() -> int:
 
 
 ## The fewest shots a level was cleared in, or 0 if it hasn't been cleared.
-func best_shots(level: int) -> int:
+func best_shots(number: int) -> int:
 	var best: Dictionary = Saves.state.get("best", {})
-	return int(best.get(str(level), 0))
+	return int(best.get(str(number), 0))
 
 
 ## Records a clear: keeps the fewest shots for the level, and unlocks the
 ## level after it. JSON keys are text, so the level number is saved as one.
-func record_clear(level: int, shots: int) -> void:
+func record_clear(number: int, shots: int) -> void:
 	var best: Dictionary = Saves.state.get("best", {})
-	if best_shots(level) == 0 or shots < best_shots(level):
-		best[str(level)] = shots
+	if best_shots(number) == 0 or shots < best_shots(number):
+		best[str(number)] = shots
 	Saves.state["best"] = best
-	Saves.state["unlocked"] = maxi(unlocked(), level + 1)
+	Saves.state["unlocked"] = maxi(unlocked(), number + 1)
