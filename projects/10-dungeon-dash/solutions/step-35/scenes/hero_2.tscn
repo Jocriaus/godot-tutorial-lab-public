@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="1_hero"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_0bas_body_v02.tres" id="2_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_1out_tunc_v02.tres" id="3_tunic"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_4har_tail_v01.tres" id="4_hair"]
+
+[node name="Hero" instance=ExtResource("1_hero")]
+player = 2
+
+[node name="Body" parent="Doll"]
+sprite_frames = ExtResource("2_body")
+
+[node name="Outfit" parent="Doll"]
+sprite_frames = ExtResource("3_tunic")
+
+[node name="Hair" parent="Doll"]
+sprite_frames = ExtResource("4_hair")

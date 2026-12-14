@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: MIT
+extends Node3D
+## The dungeon: the scene the game plays in. It draws its 3D at the menus'
+## pixel size, so the blocks are pixel art like everything else. The hero
+## starts where the save says, and a save records where they stand. A run
+## with a seed builds the room the hero is in from the floor's plan, one
+## room at a time, and the next when they walk out of a door. A hero out of
+## hearts ends the run.
+
+## What the key room and the chest room hold.
+const KEY_SCENE := preload("res://scenes/key.tscn")
+const CHEST_SCENE := preload("res://scenes/chest.tscn")
+## How many coins a chest holds, least and most.
+const CHEST_COINS := Vector2i(8, 15)
+
+# The floor's plan, in a run with a seed.
+var _plan: FloorPlan
+
+@onready var _hero: Hero = $Hero
+@onready var _camera: FollowCamera = $Camera
+@onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _end_screen: EndScreen = $EndScreen
+@onready var _lose_sound: AudioStreamPlayer = $LoseSound
+
+
+func _ready() -> void:
+	Saves.saving.connect(_on_saving)
+	_hero.fell.connect(_on_hero_fell)
+	if Game.seed_text() != "":
+		_plan = Game.floor_plan(Game.floor_number())
+		print("Floor %d of seed %s:\n%s" % [Game.floor_number(), Game.seed_text(), _plan])
+		# The scene's own foes are for a run without a seed.
+		for child in get_children():
+			if child.is_in_group(&"foes"):
+				child.free()
+		_build_room()
+		Events.foe_fell.connect(_on_foe_fell)
+		# The pause menu shows the seed as it was typed, to share the run.
+		_pause_menu.footer = "Seed: %s" % Game.seed_text()
+	# A new run leaves the hero where the scene has them; Continue puts them
+	# back where they were.
+	if Game.has_spot():
+		_hero.place(Game.spot(), Game.heading())
+		# The camera looked at the scene's spot in its own _ready; look at the
+		# hero's at once instead of gliding there.
+		_camera.jump()
+	print("Dungeon Dash ready: slot %d, floor %d, %d half hearts, %d coins, %d keys" % [
+			Saves.slot, Game.floor_number(), Game.hearts(), Game.coins(), Game.keys()])
+	get_window().size_changed.connect(_fit_pixels)
+	_fit_pixels()
+
+
+# A run with a seed: the room the hero is in comes from the floor's plan, its
+# template with only the doors that lead to rooms, in place of the room
+# before. A fight room or the key room gets its foes until it is cleared;
+# the key room holds the key and the chest room the chest; the door to the
+# stairs is locked until a key opens it. The scene's own room is for a run
+# without a seed.
+func _build_room() -> Room:
+	var at := Game.room()
+	var room := (load(_plan.templates[at]) as PackedScene).instantiate() as Room
+	room.open_doors = _plan.doors[at]
+	var old := $Room
+	remove_child(old)
+	old.free()
+	room.name = "Room"
+	add_child(room)
+	move_child(room, 0)
+	room.left.connect(_on_room_left)
+	var kind := _plan.kinds[at]
+	if (kind == FloorPlan.Kind.FIGHT or kind == FloorPlan.Kind.KEY) and not Game.is_cleared(at):
+		_fill(room, at)
+	if kind == FloorPlan.Kind.KEY and not Game.is_looted(at):
+		var key := KEY_SCENE.instantiate() as Pickup
+		key.position = Room.MIDDLE
+		key.taken.connect(Game.set_looted.bind(at))
+		room.add_child(key)
+	elif kind == FloorPlan.Kind.CHEST:
+		var chest := CHEST_SCENE.instantiate() as Chest
+		chest.position = Room.MIDDLE
+		var rng := Game.rng_for(Game.floor_number(), "chest")
+		chest.coins = rng.randi_range(CHEST_COINS.x, CHEST_COINS.y)
+		chest.opened.connect(Game.set_looted.bind(at))
+		room.add_child(chest)
+		if Game.is_looted(at):
+			chest.show_open()
+	if at == _plan.lock_room and not Game.is_unlocked():
+		var door := room.door_on(_plan.lock_side)
+		door.lock()
+		door.unlocked.connect(Game.set_unlocked)
+	return room
+
+
+# Puts foes from the floor's table on the room's spawn points. The room has
+# a generator of its own, so it holds the same foes whichever way the hero
+# comes in.
+func _fill(room: Room, at: Vector2i) -> void:
+	var rng := Game.rng_for(Game.floor_number(), "enemies %d,%d" % [at.x, at.y])
+	var spots := room.spawn_points()
+	var foes := Game.foe_table(Game.floor_number()).roll(rng)
+	for i in mini(foes.size(), spots.size()):
+		var foe := foes[i].instantiate() as Node3D
+		foe.position = spots[i]
+		room.add_child(foe)
+
+
+# The hero walked out of the door on `side`. The physics step that noticed
+# is still running: change rooms once it is done.
+func _on_room_left(side: Door.Side) -> void:
+	_change_room.call_deferred(side)
+
+
+# The room beyond the door on `side` takes this one's place. The hero stands
+# just inside its door back, facing into the room, and the camera cuts to
+# them.
+func _change_room(side: Door.Side) -> void:
+	Game.set_room(Game.room() + FloorPlan.STEPS[side])
+	var room := _build_room()
+	var door := room.door_on(((side + 2) % 4) as Door.Side)
+	_hero.place(door.entry(), door.basis.z)
+	_camera.jump()
+
+
+# A foe fell. If no other foe is left, the room is cleared, and stays so.
+func _on_foe_fell(foe: Node3D) -> void:
+	for other in get_tree().get_nodes_in_group(&"foes"):
+		if other != foe and not other.is_queued_for_deletion():
+			return
+	Game.set_cleared(Game.room())
+
+
+# The window shows the 320x180 menus scaled up a whole number of times: 4 in
+# a 1280x720 window, 6 at 1920x1080. Drawing the 3D at one over that keeps
+# one 3D pixel the size of one menu pixel at any window size.
+func _fit_pixels() -> void:
+	var factor := get_window().get_stretch_transform().x.x
+	get_viewport().scaling_3d_scale = 1.0 / factor
+
+
+# Just before a save: where the hero stands is where Continue will put them.
+func _on_saving() -> void:
+	Game.set_spot(_hero.position, _hero.heading())
+
+
+# The hero is out of hearts: the run is lost. The end screen pauses the game,
+# and the music with it; the sound plays on through the pause.
+func _on_hero_fell() -> void:
+	_lose_sound.play()
+	_end_screen.open("Fallen", "The dungeon keeps you this time.")

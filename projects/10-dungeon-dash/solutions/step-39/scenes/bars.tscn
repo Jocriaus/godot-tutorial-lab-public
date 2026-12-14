@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bars.gd" id="1_bars"]
+[ext_resource type="SpriteFrames" path="res://assets/art/prop_bars.tres" id="2_frames"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_bars.wav" id="3_sound"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bars"]
+size = Vector3(1, 2, 0.2)
+
+[node name="Bars" type="StaticBody3D"]
+script = ExtResource("1_bars")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_bars")
+disabled = true
+
+[node name="Picture" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+cast_shadow = 0
+pixel_size = 0.0625
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("2_frames")
+animation = &"open"
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"Dungeon"
+stream = ExtResource("3_sound")

@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="3_icons"]
+[ext_resource type="Script" path="res://scripts/mini_map.gd" id="4_map"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_banner.png" id="5_banner"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coin"]
+atlas = ExtResource("3_icons")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_key"]
+atlas = ExtResource("3_icons")
+region = Rect2(64, 0, 16, 16)
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Corner" type="VBoxContainer" parent="."]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 52.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_override_constants/separation = 2
+
+[node name="Hearts" type="HBoxContainer" parent="Corner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Pockets" type="HBoxContainer" parent="Corner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="CoinIcon" type="TextureRect" parent="Corner/Pockets"]
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_coin")
+
+[node name="Coins" type="Label" parent="Corner/Pockets"]
+layout_mode = 2
+mouse_filter = 2
+text = "0"
+vertical_alignment = 1
+
+[node name="KeyIcon" type="TextureRect" parent="Corner/Pockets"]
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_key")
+
+[node name="Keys" type="Label" parent="Corner/Pockets"]
+layout_mode = 2
+mouse_filter = 2
+text = "0"
+vertical_alignment = 1
+
+[node name="Map" type="Control" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 44.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("4_map")
+
+[node name="Banner" type="NinePatchRect" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -96.0
+offset_top = 24.0
+offset_right = 96.0
+offset_bottom = 44.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+texture = ExtResource("5_banner")
+patch_margin_left = 8
+patch_margin_top = 5
+patch_margin_right = 8
+patch_margin_bottom = 5
+
+[node name="Text" type="Label" parent="Banner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Floor 1: The Cellars"
+horizontal_alignment = 1
+vertical_alignment = 1

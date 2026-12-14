@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/torch.gd" id="1_torch"]
+[ext_resource type="SpriteFrames" path="res://assets/art/prop_torch.tres" id="2_burn"]
+
+[node name="Torch" type="Node3D"]
+script = ExtResource("1_torch")
+
+[node name="Flame" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.01)
+cast_shadow = 0
+pixel_size = 0.0625
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("2_burn")
+animation = &"burn"
+autoplay = "burn"
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.4)
+light_color = Color(1, 0.65098, 0.301961, 1)
+light_energy = 2.0
+omni_range = 6.0

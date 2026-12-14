@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+class_name Door
+extends Node3D
+## A doorway in the middle of one side of a room: its bars, the light that
+## comes through it, and Entry, where a hero who comes in by it stands. It
+## sits on the wall's inner face with its +Z pointing into the room, the
+## side the bars keep clear. A room walls up each door the floor doesn't
+## open.
+
+## The sides of a room, in the order of Room's open_doors flags.
+enum Side { NORTH, EAST, SOUTH, WEST }
+
+## Which side of the room it is on.
+@export var side := Side.NORTH
+## How many blocks high its gap in the wall is, from the floor.
+@export_range(1, 3) var height := 2
+
+
+## The cells of its gap in the room's Blocks, from the floor up. A door is a
+## child of its room, so its position is in the room's space.
+func gap_cells() -> Array[Vector3i]:
+	# Half a block out of the room from the door is the middle of the gap.
+	var middle := position - basis.z * 0.5
+	var cells: Array[Vector3i] = []
+	for level in height:
+		cells.append(Vector3i(floori(middle.x), level, floori(middle.z)))
+	return cells
+
+
+## Where a hero who comes in by this door stands, in the room's space.
+func entry() -> Vector3:
+	return transform * ($Entry as Node3D).position

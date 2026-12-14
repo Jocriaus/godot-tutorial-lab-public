@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hero.gd" id="1_hero"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="3_doll"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_0bas_body_v01.tres" id="4_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_1out_tunc_v01.tres" id="5_tunic"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_4har_crop_v01.tres" id="6_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_5hat_helm_v01.tres" id="7_helm"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_6tla_swrd_v01.tres" id="8_sword"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hero"]
+radius = 0.3
+height = 1.6
+
+[node name="Hero" type="CharacterBody3D"]
+collision_layer = 2
+script = ExtResource("1_hero")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_hero")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.6)
+pixel_size = 0.0625
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(64, 48, 64, 48)
+
+[node name="Doll" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("3_doll")
+
+[node name="Body" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.0
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("4_body")
+animation = &"idle_down"
+
+[node name="Outfit" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.01
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("5_tunic")
+animation = &"idle_down"
+
+[node name="Hair" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.02
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("6_hair")
+animation = &"idle_down"
+
+[node name="Helm" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.03
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("7_helm")
+animation = &"idle_down"
+
+[node name="Sword" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.04
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("8_sword")
+animation = &"idle_down"

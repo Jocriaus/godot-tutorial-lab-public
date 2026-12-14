@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_props.png" id="1_props"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stairs"]
+size = Vector3(0.6, 1, 0.6)
+
+[node name="Stairs" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_stairs")
+
+[node name="Sign" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, -0.75)
+cast_shadow = 0
+offset = Vector2(0, 16)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("1_props")
+region_enabled = true
+region_rect = Rect2(128, 64, 32, 32)

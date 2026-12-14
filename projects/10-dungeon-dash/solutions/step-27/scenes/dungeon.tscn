@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon.gd" id="1_dungeon"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/hall.tscn" id="2_room"]
+[ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="3_hero"]
+[ext_resource type="PackedScene" path="res://shell/pause_menu.tscn" id="4_pause"]
+[ext_resource type="PackedScene" path="res://shell/end_screen.tscn" id="5_end"]
+[ext_resource type="AudioStream" path="res://assets/audio/music_dungeon.wav" id="6_music"]
+[ext_resource type="Script" path="res://scripts/depth_blur.gd" id="9_blur"]
+[ext_resource type="Shader" path="res://shaders/depth_blur.gdshader" id="10_blur"]
+[ext_resource type="Script" path="res://scripts/follow_camera.gd" id="12_follow"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="14_hud"]
+[ext_resource type="PackedScene" path="res://scenes/blob.tscn" id="15_blob"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_lose.wav" id="16_lose"]
+[ext_resource type="PackedScene" path="res://scenes/archer.tscn" id="17_archer"]
+[ext_resource type="PackedScene" path="res://scenes/bat.tscn" id="18_bat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_stairs.wav" id="19_stairs"]
+
+[sub_resource type="Environment" id="Environment_dark"]
+background_mode = 1
+background_color = Color(0.0313725, 0.0196078, 0.0509804, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45098, 0.45098, 0.6, 1)
+ambient_light_energy = 0.35
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.0313725, 0.0196078, 0.0509804, 1)
+fog_density = 1.0
+fog_depth_begin = 28.0
+fog_depth_end = 38.0
+glow_enabled = true
+glow_intensity = 1.5
+glow_hdr_threshold = 0.2
+
+[sub_resource type="QuadMesh" id="QuadMesh_screen"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+render_priority = -1
+shader = ExtResource("10_blur")
+
+[node name="Dungeon" type="Node3D"]
+script = ExtResource("1_dungeon")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+open_doors = 1
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 6.5, 15, 30.481)
+fov = 20.0
+script = ExtResource("12_follow")
+target = NodePath("../Hero")
+
+[node name="DepthBlur" type="MeshInstance3D" parent="Camera" node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_screen")
+material_override = SubResource("ShaderMaterial_blur")
+script = ExtResource("9_blur")
+target = NodePath("../../Hero")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 0, 0)
+light_color = Color(0.74902, 0.8, 1, 1)
+light_energy = 0.25
+shadow_enabled = true
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_dark")
+
+[node name="Blob" parent="." instance=ExtResource("15_blob")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 3.5)
+
+[node name="Archer" parent="." instance=ExtResource("17_archer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1.5)
+
+[node name="Bat" parent="." instance=ExtResource("18_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.7, 1.5)
+
+[node name="Hero" parent="." instance=ExtResource("3_hero")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 5.5)
+
+[node name="Hud" parent="." instance=ExtResource("14_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("4_pause")]
+
+[node name="EndScreen" parent="." instance=ExtResource("5_end")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_music")
+autoplay = true
+bus = &"Music"
+
+[node name="LoseSound" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("16_lose")
+bus = &"SFX"
+
+[node name="StairsSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("19_stairs")
+bus = &"SFX"

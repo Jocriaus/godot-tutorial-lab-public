@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hero.gd" id="1_hero"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="3_doll"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_0bas_body_v01.tres" id="4_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_1out_tunc_v01.tres" id="5_tunic"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_4har_crop_v01.tres" id="6_hair"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_5hat_helm_v01.tres" id="7_helm"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_hero_6tla_swrd_v01.tres" id="8_sword"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="9_machine"]
+[ext_resource type="Script" path="res://scripts/hero_states/idle.gd" id="10_idle"]
+[ext_resource type="Script" path="res://scripts/hero_states/run.gd" id="11_run"]
+[ext_resource type="Script" path="res://scripts/hero_states/attack.gd" id="12_attack"]
+[ext_resource type="Script" path="res://scripts/hero_states/dodge.gd" id="13_dodge"]
+[ext_resource type="Script" path="res://scripts/hero_states/hurt.gd" id="14_hurt"]
+[ext_resource type="Script" path="res://scripts/hero_states/down.gd" id="15_down"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="16_hitbox"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="17_hurtbox"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sword"]
+size = Vector3(1, 1, 0.9)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hero"]
+radius = 0.3
+height = 1.6
+
+[node name="Hero" type="CharacterBody3D" groups=["heroes"]]
+collision_layer = 2
+script = ExtResource("1_hero")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_hero")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.6)
+pixel_size = 0.0625
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(64, 48, 64, 48)
+
+[node name="Doll" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("3_doll")
+
+[node name="Body" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.0
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("4_body")
+animation = &"idle_down"
+
+[node name="Outfit" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.01
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("5_tunic")
+animation = &"idle_down"
+
+[node name="Hair" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.02
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("6_hair")
+animation = &"idle_down"
+
+[node name="Helm" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.03
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("7_helm")
+animation = &"idle_down"
+
+[node name="Sword" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.04
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("8_sword")
+animation = &"idle_down"
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"Dungeon"
+
+[node name="Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("9_machine")
+initial_state = NodePath("Idle")
+from_anywhere = Array[StringName]([&"Hurt"])
+
+[node name="Idle" type="Node" parent="Machine"]
+script = ExtResource("10_idle")
+goes_to = Array[StringName]([&"Run", &"Attack", &"Dodge"])
+
+[node name="Run" type="Node" parent="Machine"]
+script = ExtResource("11_run")
+goes_to = Array[StringName]([&"Idle", &"Attack", &"Dodge"])
+
+[node name="Attack" type="Node" parent="Machine"]
+script = ExtResource("12_attack")
+goes_to = Array[StringName]([&"Idle", &"Run"])
+time_limit = 0.8
+fallback = &"Idle"
+
+[node name="Dodge" type="Node" parent="Machine"]
+script = ExtResource("13_dodge")
+goes_to = Array[StringName]([&"Idle", &"Run"])
+time_limit = 0.5
+fallback = &"Idle"
+
+[node name="Cooldown" type="Timer" parent="Machine/Dodge"]
+process_callback = 0
+wait_time = 0.5
+one_shot = true
+
+[node name="Hurt" type="Node" parent="Machine"]
+script = ExtResource("14_hurt")
+goes_to = Array[StringName]([&"Idle", &"Run", &"Down"])
+time_limit = 0.5
+fallback = &"Idle"
+
+[node name="Down" type="Node" parent="Machine"]
+script = ExtResource("15_down")
+
+[node name="SwordHit" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("16_hitbox")
+
+[node name="Shape" type="CollisionShape3D" parent="SwordHit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.65)
+shape = SubResource("BoxShape3D_sword")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("17_hurtbox")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_hero")
+
+[node name="Grace" type="Timer" parent="."]
+process_callback = 0
+wait_time = 1.0
+one_shot = true

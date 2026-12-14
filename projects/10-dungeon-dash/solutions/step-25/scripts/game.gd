@@ -1,0 +1,236 @@
+# SPDX-License-Identifier: MIT
+extends Node
+## This game's save data, kept in the shell's Saves: the run's seed, the
+## floor and the room the hero is in, the hero's hearts, coins and keys,
+## where they stand, and how many drops the run has rolled. It also makes
+## the run's seeded generators and the plan of each floor. An autoload,
+## reached as Game.
+
+## The hearts, the coins or the keys went up or down. The HUD listens.
+signal changed
+
+## The save format's version. Raise it when the save holds something new.
+const SAVE_VERSION := 1
+## Full health in half hearts: three hearts of two halves each.
+const MAX_HEARTS := 6
+## The room a floor starts in, on the floor's 5 x 5 grid of rooms: the middle.
+const START_ROOM := [2, 2]
+## The longest seed the keyboard takes: letters, digits and spaces.
+const SEED_LENGTH := 12
+## The room templates: every scene in this folder is a room a floor can use.
+const ROOMS_DIR := "res://scenes/rooms"
+## Each floor's foes, floor 1 first.
+const FOE_TABLES: Array[String] = ["res://data/foes/cellars.tres",
+		"res://data/foes/flooded.tres", "res://data/foes/ember.tres"]
+
+
+func _ready() -> void:
+	Saves.version = SAVE_VERSION
+	# A new run: no seed yet ("seed_text" is the seed as typed), floor 1, the
+	# middle room, no rooms cleared or looted, the locked door locked, full
+	# hearts, empty pockets, the hero where the room puts them ("spot"
+	# empty), facing the camera, and no drops rolled yet.
+	Saves.defaults = {"seed": 0, "seed_text": "", "floor": 1, "room": START_ROOM,
+			"cleared": [], "looted": [], "unlocked": false, "hearts": MAX_HEARTS,
+			"coins": 0, "keys": 0, "spot": [], "heading": [0.0, 1.0], "drops": 0}
+	# A seed to try a floor with: run the dungeon on its own (F6) with
+	# "-- --seed=MOSS" in Project Settings > Editor > Run > Main Run Args.
+	# New Game starts a run afresh, so the title's way never sees it.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--seed="):
+			set_seed_text(arg.trim_prefix("--seed="))
+
+
+## The run's seed: the same seed, the same floors.
+func run_seed() -> int:
+	# JSON has one kind of number, so a loaded save holds 1.0, not 1.
+	return int(Saves.state.get("seed", 0))
+
+
+## The seed as the player typed it, for the pause menu: "" until one is set.
+## A run without a seed (a test, or the dungeon run on its own) plays the
+## dungeon scene's own room.
+func seed_text() -> String:
+	return String(Saves.state.get("seed_text", ""))
+
+
+## Sets the run's seed from what the player typed. Nothing at all picks a
+## number at random, from the global generator: the one roll that should be
+## different every time.
+func set_seed_text(typed: String) -> void:
+	var text := typed.strip_edges()
+	if text == "":
+		text = str(randi() % 1000000)
+	Saves.state["seed_text"] = text
+	Saves.state["seed"] = seed_from_text(text)
+
+
+## The floor the hero is on: 1 the Cellars, 2 the Flooded Halls, 3 the Ember
+## Vault.
+func floor_number() -> int:
+	return int(Saves.state.get("floor", 1))
+
+
+## The room the hero is in, on the floor's 5 x 5 grid of rooms.
+func room() -> Vector2i:
+	var at: Array = Saves.state.get("room", START_ROOM)
+	return Vector2i(int(at[0]), int(at[1]))
+
+
+## Moves the hero to another room of the floor.
+func set_room(at: Vector2i) -> void:
+	Saves.state["room"] = [at.x, at.y]
+
+
+## True if the hero has cleared that room of the floor: its foes stay gone.
+func is_cleared(at: Vector2i) -> bool:
+	return _cell_text(at) in (Saves.state.get("cleared", []) as Array)
+
+
+## Marks a room of the floor cleared.
+func set_cleared(at: Vector2i) -> void:
+	var cleared: Array = Saves.state.get("cleared", [])
+	if not _cell_text(at) in cleared:
+		cleared.append(_cell_text(at))
+	Saves.state["cleared"] = cleared
+
+
+## True if that room's prize is taken: the key picked up, or the chest
+## opened.
+func is_looted(at: Vector2i) -> bool:
+	return _cell_text(at) in (Saves.state.get("looted", []) as Array)
+
+
+## Marks a room's prize taken.
+func set_looted(at: Vector2i) -> void:
+	var looted: Array = Saves.state.get("looted", [])
+	if not _cell_text(at) in looted:
+		looted.append(_cell_text(at))
+	Saves.state["looted"] = looted
+
+
+## True once the floor's locked door has been opened with a key.
+func is_unlocked() -> bool:
+	return bool(Saves.state.get("unlocked", false))
+
+
+func set_unlocked() -> void:
+	Saves.state["unlocked"] = true
+
+
+## The hero's health in half hearts, 0 to MAX_HEARTS.
+func hearts() -> int:
+	return int(Saves.state.get("hearts", MAX_HEARTS))
+
+
+## Heals the hero, or hurts them with a negative amount, in half hearts. It
+## never goes below none or above full.
+func add_hearts(amount: int) -> void:
+	Saves.state["hearts"] = clampi(hearts() + amount, 0, MAX_HEARTS)
+	changed.emit()
+
+
+func coins() -> int:
+	return int(Saves.state.get("coins", 0))
+
+
+## Adds coins, or takes some away with a negative amount, never below none.
+func add_coins(amount: int) -> void:
+	Saves.state["coins"] = maxi(coins() + amount, 0)
+	changed.emit()
+
+
+func keys() -> int:
+	return int(Saves.state.get("keys", 0))
+
+
+## Adds keys, or uses some with a negative amount, never below none.
+func add_keys(amount: int) -> void:
+	Saves.state["keys"] = maxi(keys() + amount, 0)
+	changed.emit()
+
+
+## True if the save says where the hero stands; false for a new run, which
+## starts where the room puts them.
+func has_spot() -> bool:
+	return (Saves.state.get("spot", []) as Array).size() == 3
+
+
+## Where the hero stands, in metres.
+func spot() -> Vector3:
+	var at: Array = Saves.state.get("spot", [0, 0, 0])
+	return Vector3(float(at[0]), float(at[1]), float(at[2]))
+
+
+## The way the hero faces along the ground.
+func heading() -> Vector3:
+	var way: Array = Saves.state.get("heading", [0.0, 1.0])
+	return Vector3(float(way[0]), 0.0, float(way[1]))
+
+
+## Records where the hero stands and the way they face, so a save puts them
+## back there.
+func set_spot(at: Vector3, way: Vector3) -> void:
+	Saves.state["spot"] = [at.x, at.y, at.z]
+	Saves.state["heading"] = [way.x, way.z]
+
+
+## A generator for one use ("layout", "enemies", "drops") on one floor: the
+## same seed, floor and use always give the same numbers, and drawing from
+## one use never moves another's.
+func rng_for(on_floor: int, use: String) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_from_text("%d:%d:%s" % [run_seed(), on_floor, use])
+	return rng
+
+
+## The rooms of a floor, made from the run's seed: the "layout" stream walks
+## them out and the "templates" stream picks each one's scene.
+func floor_plan(on_floor: int) -> FloorPlan:
+	return FloorPlan.make(rng_for(on_floor, "layout"), rng_for(on_floor, "templates"),
+			room_templates())
+
+
+## Every scene in ROOMS_DIR, in the order of their names, so a seed picks
+## the same template on every computer.
+func room_templates() -> PackedStringArray:
+	var paths := PackedStringArray()
+	for file in ResourceLoader.list_directory(ROOMS_DIR):
+		if file.ends_with(".tscn"):
+			paths.append(ROOMS_DIR.path_join(file))
+	paths.sort()
+	return paths
+
+
+## The foes a floor's fight rooms are filled from.
+func foe_table(on_floor: int) -> FoeTable:
+	return load(FOE_TABLES[clampi(on_floor, 1, FOE_TABLES.size()) - 1]) as FoeTable
+
+
+## A generator for the next drop. The save counts the run's drops, so its
+## nth drop draws the same numbers every time, and a loaded run goes on
+## where it was.
+func next_drop_rng() -> RandomNumberGenerator:
+	var count := int(Saves.state.get("drops", 0))
+	Saves.state["drops"] = count + 1
+	return rng_for(floor_number(), "drops %d" % count)
+
+
+## The number a seed's text stands for, as game 09's: digits alone are that
+## number; anything else is hashed in capitals, so "Moss" and "MOSS" are the
+## same seed.
+func seed_from_text(text: String) -> int:
+	if text.is_valid_int():
+		return text.to_int()
+	# FNV-1a, 32 bits: a hash of our own, the same in every version of Godot,
+	# and below 2^32, a number the JSON save keeps exactly.
+	var number := 2166136261
+	for byte in text.to_upper().to_utf8_buffer():
+		number = ((number ^ byte) * 16777619) & 0xFFFFFFFF
+	return number
+
+
+# A room's cell as text, "3,2": a save keeps text exactly, where JSON would
+# turn the numbers of a Vector2i into 3.0 and 2.0.
+func _cell_text(at: Vector2i) -> String:
+	return "%d,%d" % [at.x, at.y]

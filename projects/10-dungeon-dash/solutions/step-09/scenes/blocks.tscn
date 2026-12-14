@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/art/block_floor_a_cellars.tres" id="1_floor_a"]
+[ext_resource type="Material" path="res://assets/art/block_floor_b_cellars.tres" id="2_floor_b"]
+[ext_resource type="Material" path="res://assets/art/block_floor_c_cellars.tres" id="3_floor_c"]
+[ext_resource type="Material" path="res://assets/art/block_floor_cracked_cellars.tres" id="4_floor_cracked"]
+[ext_resource type="Material" path="res://assets/art/block_wall_cellars.tres" id="5_wall"]
+[ext_resource type="Material" path="res://assets/art/block_wall_b_cellars.tres" id="6_wall_b"]
+[ext_resource type="Material" path="res://assets/art/block_pillar_cellars.tres" id="7_pillar"]
+[ext_resource type="Material" path="res://assets/art/block_pillar_lo_cellars.tres" id="8_pillar_lo"]
+[ext_resource type="Material" path="res://assets/art/block_pillar_hi_cellars.tres" id="9_pillar_hi"]
+[ext_resource type="Material" path="res://assets/art/block_door_frame_l_cellars.tres" id="10_door_frame_l"]
+[ext_resource type="Material" path="res://assets/art/block_door_frame_r_cellars.tres" id="11_door_frame_r"]
+[ext_resource type="Material" path="res://assets/art/block_stairs_cellars.tres" id="12_stairs"]
+[ext_resource type="Material" path="res://assets/art/block_water_cellars.tres" id="13_water"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_block"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_block"]
+
+[node name="Blocks" type="Node3D"]
+
+[node name="floor_a" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("1_floor_a")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="floor_a"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="floor_a/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="floor_b" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("2_floor_b")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="floor_b"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="floor_b/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="floor_c" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("3_floor_c")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="floor_c"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="floor_c/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="floor_cracked" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("4_floor_cracked")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="floor_cracked"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="floor_cracked/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("5_wall")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="wall"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="wall/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="wall_b" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("6_wall_b")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="wall_b"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="wall_b/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("7_pillar")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="pillar"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="pillar/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="pillar_lo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("8_pillar_lo")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="pillar_lo"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="pillar_lo/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="pillar_hi" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("9_pillar_hi")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="pillar_hi"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="pillar_hi/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="door_frame_l" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 2)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("10_door_frame_l")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="door_frame_l"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="door_frame_l/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="door_frame_r" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("11_door_frame_r")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="door_frame_r"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="door_frame_r/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="stairs" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("12_stairs")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="stairs"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="stairs/StaticBody3D"]
+shape = SubResource("BoxShape3D_block")
+
+[node name="water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+mesh = SubResource("BoxMesh_block")
+surface_material_override/0 = ExtResource("13_water")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="water"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="water/StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_block")

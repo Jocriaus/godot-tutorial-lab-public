@@ -22,6 +22,7 @@ controller.
 - [07 Signals and Event Bus](projects/07-signals-event-bus/README.md)
 - [08 NPC AI](projects/08-npc-ai/README.md)
 - [09 Random, Timers and Cooldowns](projects/09-random-timers-cooldowns/README.md)
+- [10 Dungeon Dash](projects/10-dungeon-dash/README.md)
 
 ## How a lesson works
 

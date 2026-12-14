@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/archer.gd" id="1_archer"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="Script" path="res://scripts/doll.gd" id="3_doll"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_archer_0bas_skel_v01.tres" id="4_body"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_archer_1out_hood_v01.tres" id="5_hood"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_archer_6tla_bow_v01.tres" id="6_bow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/fx_telegraph.tres" id="7_glint"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="8_hurtbox"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="9_machine"]
+[ext_resource type="Script" path="res://scripts/archer_states/watch.gd" id="10_watch"]
+[ext_resource type="Script" path="res://scripts/archer_states/retreat.gd" id="11_retreat"]
+[ext_resource type="Script" path="res://scripts/archer_states/aim.gd" id="12_aim"]
+[ext_resource type="Script" path="res://scripts/archer_states/shoot.gd" id="13_shoot"]
+[ext_resource type="Script" path="res://scripts/archer_states/hurt.gd" id="14_hurt"]
+[ext_resource type="Resource" path="res://data/loot/archer.tres" id="15_drops"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_archer"]
+radius = 0.3
+height = 1.6
+
+[node name="Archer" type="CharacterBody3D" groups=["foes"]]
+collision_layer = 16
+script = ExtResource("1_archer")
+drops = ExtResource("15_drops")
+health = 2
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_archer")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.6)
+pixel_size = 0.0625
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(64, 48, 64, 48)
+
+[node name="Doll" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("3_doll")
+
+[node name="Body" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.0
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("4_body")
+animation = &"idle_down"
+
+[node name="Hood" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.01
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("5_hood")
+animation = &"idle_down"
+
+[node name="Bow" type="AnimatedSprite3D" parent="Doll"]
+sorting_offset = 0.02
+cast_shadow = 0
+offset = Vector2(0, 11)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("6_bow")
+animation = &"idle_down"
+
+[node name="Glint" type="AnimatedSprite3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.4)
+cast_shadow = 0
+pixel_size = 0.0625
+billboard = 1
+no_depth_test = true
+texture_filter = 0
+sprite_frames = ExtResource("7_glint")
+animation = &"glint"
+
+[node name="Sight" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("8_hurtbox")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_archer")
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.3
+target_desired_distance = 0.3
+path_height_offset = 0.5
+height = 1.6
+radius = 0.3
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
+[node name="Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("9_machine")
+initial_state = NodePath("Watch")
+from_anywhere = Array[StringName]([&"Hurt"])
+
+[node name="Watch" type="Node" parent="Machine"]
+script = ExtResource("10_watch")
+goes_to = Array[StringName]([&"Retreat", &"Aim"])
+
+[node name="Retreat" type="Node" parent="Machine"]
+script = ExtResource("11_retreat")
+goes_to = Array[StringName]([&"Watch"])
+time_limit = 1.4
+fallback = &"Watch"
+
+[node name="Cooldown" type="Timer" parent="Machine/Retreat"]
+process_callback = 0
+wait_time = 1.0
+one_shot = true
+
+[node name="Aim" type="Node" parent="Machine"]
+script = ExtResource("12_aim")
+goes_to = Array[StringName]([&"Shoot", &"Watch"])
+time_limit = 0.9
+fallback = &"Watch"
+
+[node name="Cooldown" type="Timer" parent="Machine/Aim"]
+process_callback = 0
+wait_time = 1.5
+one_shot = true
+
+[node name="Shoot" type="Node" parent="Machine"]
+script = ExtResource("13_shoot")
+goes_to = Array[StringName]([&"Watch"])
+time_limit = 0.6
+fallback = &"Watch"
+
+[node name="Hurt" type="Node" parent="Machine"]
+script = ExtResource("14_hurt")
+goes_to = Array[StringName]([&"Watch"])
+time_limit = 1.5
+fallback = &"Watch"

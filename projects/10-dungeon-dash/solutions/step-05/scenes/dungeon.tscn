@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon.gd" id="1_dungeon"]
+[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="2_room"]
+
+[sub_resource type="Environment" id="Environment_dark"]
+background_mode = 1
+background_color = Color(0.0313725, 0.0196078, 0.0509804, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45098, 0.45098, 0.6, 1)
+ambient_light_energy = 0.5
+
+[node name="Dungeon" type="Node3D"]
+script = ExtResource("1_dungeon")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 6.5, 15, 30.481)
+fov = 20.0
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 0, 0)
+light_color = Color(0.74902, 0.8, 1, 1)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_dark")

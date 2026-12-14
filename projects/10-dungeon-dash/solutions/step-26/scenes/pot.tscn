@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pot.gd" id="1_pot"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_props.png" id="3_props"]
+[ext_resource type="Shader" path="res://shaders/sprite_flash.gdshader" id="4_flash"]
+[ext_resource type="SpriteFrames" path="res://assets/art/prop_pot_break.tres" id="5_break"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="6_hurtbox"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pot.wav" id="7_sound"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pot"]
+height = 0.8
+radius = 0.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("4_flash")
+shader_parameter/sprite_texture = ExtResource("3_props")
+shader_parameter/flash = 0.0
+
+[node name="Pot" type="StaticBody3D"]
+script = ExtResource("1_pot")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("CylinderShape3D_pot")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.6)
+pixel_size = 0.0625
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(64, 48, 64, 48)
+
+[node name="Picture" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_flash")
+cast_shadow = 0
+offset = Vector2(0, 16)
+pixel_size = 0.0625
+texture_filter = 0
+texture = ExtResource("3_props")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="Break" type="AnimatedSprite3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+offset = Vector2(0, 16)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("5_break")
+animation = &"break_a"
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("6_hurtbox")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("CylinderShape3D_pot")
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_sound")
+bus = &"SFX"

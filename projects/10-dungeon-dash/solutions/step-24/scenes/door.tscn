@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/door.gd" id="1_83dcw"]
+[ext_resource type="PackedScene" path="res://scenes/bars.tscn" id="2_la1wf"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
+size = Vector3(1, 2, 0.5)
+
+[node name="Door" type="Node3D" unique_id=837622839]
+script = ExtResource("1_83dcw")
+
+[node name="Bars" parent="." unique_id=1625366823 instance=ExtResource("2_la1wf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+
+[node name="Light" type="AreaLight3D" parent="." unique_id=311628043]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1, 0)
+light_color = Color(0.619608, 0.721569, 1, 1)
+light_energy = 16.0
+area_range = 3.0
+area_size = Vector2(1, 2)
+
+[node name="Entry" type="Marker3D" parent="." unique_id=299789628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+
+[node name="Exit" type="Area3D" parent="." unique_id=1544190127]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Exit" unique_id=702135418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.5)
+shape = SubResource("BoxShape3D_exit")

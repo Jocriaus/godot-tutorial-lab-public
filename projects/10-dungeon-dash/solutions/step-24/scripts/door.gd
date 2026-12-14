@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+class_name Door
+extends Node3D
+## A doorway in the middle of one side of a room: its bars, the light that
+## comes through it, Entry, where a hero who comes in by it stands, and
+## Exit, an area in the niche beyond the bars that tells when a hero walks
+## out. It sits on the wall's inner face with its +Z pointing into the room,
+## the side the bars keep clear. A room walls up each door the floor
+## doesn't open.
+
+## A hero walked out through the doorway, into the niche beyond it.
+signal crossed
+
+## The sides of a room, in the order of Room's open_doors flags.
+enum Side { NORTH, EAST, SOUTH, WEST }
+
+## Which side of the room it is on.
+@export var side := Side.NORTH
+## How many blocks high its gap in the wall is, from the floor.
+@export_range(1, 3) var height := 2
+
+
+func _ready() -> void:
+	($Exit as Area3D).body_entered.connect(func(_body: Node3D) -> void: crossed.emit())
+
+
+## The cells of its gap in the room's Blocks, from the floor up. A door is a
+## child of its room, so its position is in the room's space.
+func gap_cells() -> Array[Vector3i]:
+	# Half a block out of the room from the door is the middle of the gap.
+	var middle := position - basis.z * 0.5
+	var cells: Array[Vector3i] = []
+	for level in height:
+		cells.append(Vector3i(floori(middle.x), level, floori(middle.z)))
+	return cells
+
+
+## The cells of the niche outside its gap, from the floor below up to the
+## tallest wall: the floor beyond the doorway and the walls round it. A room
+## clears them when it walls the door up, so nothing sticks out of the room.
+func niche_cells() -> Array[Vector3i]:
+	var middle := position - basis.z * 0.5
+	var cells: Array[Vector3i] = []
+	for out in range(1, 3):
+		for across in range(-1, 2):
+			var at := middle - basis.z * out + basis.x * across
+			for level in range(-1, 3):
+				cells.append(Vector3i(floori(at.x), level, floori(at.z)))
+	return cells
+
+
+## Where a hero who comes in by this door stands, in the room's space.
+func entry() -> Vector3:
+	return transform * ($Entry as Node3D).position

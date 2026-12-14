@@ -1,0 +1,127 @@
+# SPDX-License-Identifier: MIT
+class_name Hero
+extends CharacterBody3D
+## The hero. Their Machine decides what they do, one state at a time; the
+## states move them with walk() and stop(), and show it with show_action().
+## Their sword's reach is a Hitbox, and hits reach them through a Hurtbox.
+## They walk the way the stick or keys point, in eight directions, as the
+## camera sees it: up walks away from the camera.
+
+## Emitted once the hero has fallen for good, out of hearts. The Down state
+## emits it, not this script: the @warning_ignore tells the editor that is
+## meant.
+@warning_ignore("unused_signal")
+signal fell
+
+## How long a hit's flash takes to fade, in seconds.
+const FLASH_TIME := 0.2
+
+## Walking speed, in metres a second.
+@export var speed := 3.0
+
+## While on, hits can't hurt the hero: during a dodge.
+var invulnerable := false
+
+@onready var _doll: Doll = $Doll
+@onready var _machine: StateMachine = $Machine
+@onready var _voice: AudioStreamPlayer = $Voice
+@onready var _sword: Hitbox = $SwordHit
+@onready var _grace: Timer = $Grace
+
+
+func _ready() -> void:
+	($Hurtbox as Hurtbox).hit.connect(_on_hit)
+
+
+func _physics_process(delta: float) -> void:
+	# The state sets the speed along the ground; falling is the same in every
+	# state.
+	_machine.physics_update(delta)
+	# The sword's reach turns with the hero, so it is in front of them by the
+	# time a swing strikes.
+	_sword.rotation.y = atan2(heading().x, heading().z)
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity += get_gravity() * delta
+	move_and_slide()
+
+
+## The way the stick or keys point, along the ground, as the camera sees it;
+## zero when they rest.
+func input_direction() -> Vector3:
+	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	return _from_camera(input)
+
+
+## Walks the way `direction` points, facing it.
+func walk(direction: Vector3) -> void:
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
+	_doll.heading = direction
+
+
+## Stands still on the ground.
+func stop() -> void:
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+
+## Turns to face a way along the ground.
+func face(way: Vector3) -> void:
+	_doll.heading = way
+
+
+## Shows an action from its first frame, and returns how long it takes, in
+## seconds.
+func show_action(action: String) -> float:
+	_doll.start(action)
+	return _doll.length(action)
+
+
+## Swings the sword's reach: hurts whatever is in front of the hero now.
+func strike() -> void:
+	_sword.strike()
+
+
+## Plays a sound from the hero.
+func play_sound(stream: AudioStream) -> void:
+	_voice.stream = stream
+	_voice.play()
+
+
+## The way the hero faces along the ground.
+func heading() -> Vector3:
+	return _doll.heading
+
+
+## Puts the hero somewhere at once, standing still, facing a way along the
+## ground.
+func place(at: Vector3, way: Vector3) -> void:
+	position = at
+	velocity = Vector3.ZERO
+	_doll.heading = way
+
+
+# A hit reached the hero's hurtbox. During a dodge, for a moment after the
+# last hit, or once fallen, it does nothing; else it takes its half hearts,
+# flashes the hero white and sends them reeling.
+func _on_hit(damage: int, _from: Vector3) -> void:
+	if invulnerable or not _grace.is_stopped() or _machine.state.name == &"Down":
+		return
+	Game.add_hearts(-damage)
+	_grace.start()
+	create_tween().tween_method(_doll.flash, 1.0, 0.0, FLASH_TIME)
+	_machine.transition_to(&"Hurt")
+
+
+# A direction on the ground for the stick's or keys' input, as the camera sees
+# it: (0, -1), up, is away from the camera.
+func _from_camera(input: Vector2) -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return Vector3(input.x, 0.0, input.y)
+	var view := camera.global_basis
+	var right := Vector3(view.x.x, 0.0, view.x.z).normalized()
+	var back := Vector3(view.z.x, 0.0, view.z.z).normalized()
+	return right * input.x + back * input.y

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/door.gd" id="1_83dcw"]
+[ext_resource type="PackedScene" path="res://scenes/bars.tscn" id="2_la1wf"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_props.png" id="3_props"]
+[ext_resource type="Script" path="res://scripts/reach.gd" id="4_reach"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_key.wav" id="5_unlock"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_locked.wav" id="6_locked"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit"]
+size = Vector3(1, 2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lock"]
+size = Vector3(1, 2, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_reach"]
+size = Vector3(1.6, 2, 1.5)
+
+[node name="Door" type="Node3D" unique_id=837622839]
+script = ExtResource("1_83dcw")
+
+[node name="Bars" parent="." unique_id=1625366823 instance=ExtResource("2_la1wf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+
+[node name="Light" type="AreaLight3D" parent="." unique_id=311628043]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1, 0)
+light_color = Color(0.619608, 0.721569, 1, 1)
+light_energy = 16.0
+area_range = 3.0
+area_size = Vector2(1, 2)
+
+[node name="Entry" type="Marker3D" parent="." unique_id=299789628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+
+[node name="Exit" type="Area3D" parent="." unique_id=1544190127]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Exit" unique_id=702135418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.5)
+shape = SubResource("BoxShape3D_exit")
+
+[node name="Lock" type="StaticBody3D" parent="." unique_id=1873503921]
+visible = false
+
+[node name="Shape" type="CollisionShape3D" parent="Lock" unique_id=1302556417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.3)
+shape = SubResource("BoxShape3D_lock")
+disabled = true
+
+[node name="Picture" type="Sprite3D" parent="Lock" unique_id=946355728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.3)
+cast_shadow = 0
+pixel_size = 0.0625
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+texture = ExtResource("3_props")
+region_enabled = true
+region_rect = Rect2(64, 64, 32, 32)
+
+[node name="Reach" type="Area3D" parent="Lock" unique_id=1197052853]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_reach")
+
+[node name="Shape" type="CollisionShape3D" parent="Lock/Reach" unique_id=388541070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.75)
+shape = SubResource("BoxShape3D_reach")
+
+[node name="Unlock" type="AudioStreamPlayer" parent="Lock" unique_id=1630998214]
+stream = ExtResource("5_unlock")
+bus = &"Dungeon"
+
+[node name="Locked" type="AudioStreamPlayer" parent="Lock" unique_id=2061485390]
+stream = ExtResource("6_locked")
+bus = &"Dungeon"

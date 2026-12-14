@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/warden.gd" id="1_warden"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/boss_warden.tres" id="3_frames"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="5_hitbox"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="6_machine"]
+[ext_resource type="Script" path="res://scripts/warden_states/idle.gd" id="7_idle"]
+[ext_resource type="Script" path="res://scripts/warden_states/walk.gd" id="8_walk"]
+[ext_resource type="Script" path="res://scripts/warden_states/slam.gd" id="9_slam"]
+[ext_resource type="Script" path="res://scripts/warden_states/stagger.gd" id="10_stagger"]
+[ext_resource type="Script" path="res://scripts/warden_states/sweep.gd" id="11_sweep"]
+[ext_resource type="Script" path="res://scripts/warden_states/summon.gd" id="12_summon"]
+[ext_resource type="Script" path="res://scripts/warden_states/fall.gd" id="13_fall"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
+height = 3.0
+radius = 0.9
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hurt"]
+height = 3.5
+radius = 1.1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sweep"]
+size = Vector3(4, 2, 2.2)
+
+[node name="Warden" type="CharacterBody3D" groups=["foes"]]
+collision_layer = 16
+script = ExtResource("1_warden")
+health = 24
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_body")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(2, 0, 0, 0, 0, 2, 0, -2, 0, 0, 0.02, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.6)
+pixel_size = 0.0625
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(128, 48, 64, 48)
+
+[node name="Picture" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+offset = Vector2(0, 58)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("3_frames")
+animation = &"idle_down"
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("CylinderShape3D_hurt")
+
+[node name="Sweep" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("5_hitbox")
+damage = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Sweep"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.4)
+shape = SubResource("BoxShape3D_sweep")
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
+[node name="Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("6_machine")
+initial_state = NodePath("Idle")
+from_anywhere = Array[StringName]([&"Fall"])
+
+[node name="Idle" type="Node" parent="Machine"]
+script = ExtResource("7_idle")
+goes_to = Array[StringName]([&"Walk"])
+
+[node name="Walk" type="Node" parent="Machine"]
+script = ExtResource("8_walk")
+goes_to = Array[StringName]([&"Slam", &"Sweep", &"Summon"])
+
+[node name="Slam" type="Node" parent="Machine"]
+script = ExtResource("9_slam")
+goes_to = Array[StringName]([&"Stagger"])
+time_limit = 1.5
+fallback = &"Stagger"
+
+[node name="Stagger" type="Node" parent="Machine"]
+script = ExtResource("10_stagger")
+goes_to = Array[StringName]([&"Walk"])
+time_limit = 2.3
+fallback = &"Walk"
+
+[node name="Sweep" type="Node" parent="Machine"]
+script = ExtResource("11_sweep")
+goes_to = Array[StringName]([&"Walk"])
+time_limit = 1.2
+fallback = &"Walk"
+
+[node name="Summon" type="Node" parent="Machine"]
+script = ExtResource("12_summon")
+goes_to = Array[StringName]([&"Walk"])
+time_limit = 1.4
+fallback = &"Walk"
+
+[node name="Fall" type="Node" parent="Machine"]
+script = ExtResource("13_fall")

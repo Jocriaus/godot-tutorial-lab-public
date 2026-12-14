@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shell/prompt_hint.gd" id="1_hint"]
+[ext_resource type="Texture2D" path="res://assets/ui/prompt_glyphs.png" id="2_icons"]
+
+[sub_resource type="StyleBoxTexture" id="keycap"]
+content_margin_left = 3.0
+content_margin_top = 1.0
+content_margin_right = 3.0
+content_margin_bottom = 0.0
+texture = ExtResource("2_icons")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+region_rect = Rect2(0, 0, 12, 12)
+
+[node name="PromptHint" type="HBoxContainer"]
+theme_override_constants/separation = 3
+script = ExtResource("1_hint")
+
+[node name="Key" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("keycap")
+
+[node name="KeyName" type="Label" parent="Key"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0784314, 0.0941176, 0.278431, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "E"
+horizontal_alignment = 1
+
+[node name="Glyph" type="TextureRect" parent="."]
+layout_mode = 2
+stretch_mode = 3
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+text = "Deliver"
+vertical_alignment = 1

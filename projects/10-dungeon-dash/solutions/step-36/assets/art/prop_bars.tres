@@ -1,0 +1,49 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/prop_bars.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="f0_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f1_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 32, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f1_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 32, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f1_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 32, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f1_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 32, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f2_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 64, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f2_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(16, 64, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f2_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 64, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f2_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 64, 16, 32)
+
+[sub_resource type="AtlasTexture" id="f3_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 96, 16, 32)
+
+[resource]
+animations = [{"frames": [{"duration": 100.0, "texture": SubResource("f0_0")}], "loop": true, "name": &"closed", "speed": 100.0},
+{"frames": [{"duration": 8.0, "texture": SubResource("f1_0")}, {"duration": 8.0, "texture": SubResource("f1_1")}, {"duration": 8.0, "texture": SubResource("f1_2")}, {"duration": 8.0, "texture": SubResource("f1_3")}], "loop": false, "name": &"rise", "speed": 100.0},
+{"frames": [{"duration": 5.0, "texture": SubResource("f2_0")}, {"duration": 5.0, "texture": SubResource("f2_1")}, {"duration": 5.0, "texture": SubResource("f2_2")}, {"duration": 5.0, "texture": SubResource("f2_3")}], "loop": false, "name": &"drop", "speed": 100.0},
+{"frames": [{"duration": 100.0, "texture": SubResource("f3_0")}], "loop": true, "name": &"open", "speed": 100.0}]

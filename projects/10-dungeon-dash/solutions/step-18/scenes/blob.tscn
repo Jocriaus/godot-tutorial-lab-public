@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/blob.gd" id="1_blob"]
+[ext_resource type="Texture2D" path="res://assets/art/dungeon_shadows.png" id="2_shadow"]
+[ext_resource type="SpriteFrames" path="res://assets/art/mob_blob.tres" id="3_frames"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="5_hitbox"]
+[ext_resource type="Script" path="res://scripts/state_machine.gd" id="6_machine"]
+[ext_resource type="Script" path="res://scripts/blob_states/wander.gd" id="7_wander"]
+[ext_resource type="Script" path="res://scripts/blob_states/chase.gd" id="8_chase"]
+[ext_resource type="Script" path="res://scripts/blob_states/lunge.gd" id="9_lunge"]
+[ext_resource type="Script" path="res://scripts/blob_states/hurt.gd" id="10_hurt"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_body"]
+radius = 0.4
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hurt"]
+radius = 0.55
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bite"]
+radius = 0.5
+
+[node name="Blob" type="CharacterBody3D" groups=["foes"]]
+collision_layer = 16
+script = ExtResource("1_blob")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("SphereShape3D_body")
+
+[node name="Shadow" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.02, 0)
+sorting_offset = -1.0
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.6)
+pixel_size = 0.0625
+texture_filter = 0
+texture = ExtResource("2_shadow")
+region_enabled = true
+region_rect = Rect2(0, 48, 64, 48)
+
+[node name="Picture" type="AnimatedSprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+offset = Vector2(0, 13)
+pixel_size = 0.0625
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("SphereShape3D_hurt")
+
+[node name="Bite" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("5_hitbox")
+
+[node name="Shape" type="CollisionShape3D" parent="Bite"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("SphereShape3D_bite")
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.3
+target_desired_distance = 0.3
+path_height_offset = 0.5
+height = 0.8
+radius = 0.4
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
+[node name="Machine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("6_machine")
+initial_state = NodePath("Wander")
+from_anywhere = Array[StringName]([&"Hurt"])
+
+[node name="Wander" type="Node" parent="Machine"]
+script = ExtResource("7_wander")
+goes_to = Array[StringName]([&"Chase"])
+
+[node name="Chase" type="Node" parent="Machine"]
+script = ExtResource("8_chase")
+goes_to = Array[StringName]([&"Wander", &"Lunge"])
+
+[node name="Lunge" type="Node" parent="Machine"]
+script = ExtResource("9_lunge")
+goes_to = Array[StringName]([&"Chase"])
+time_limit = 0.8
+fallback = &"Chase"
+
+[node name="Cooldown" type="Timer" parent="Machine/Lunge"]
+process_callback = 0
+wait_time = 1.0
+one_shot = true
+
+[node name="Hurt" type="Node" parent="Machine"]
+script = ExtResource("10_hurt")
+goes_to = Array[StringName]([&"Chase"])
+time_limit = 0.8
+fallback = &"Chase"

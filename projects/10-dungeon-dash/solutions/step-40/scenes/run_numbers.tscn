@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run_numbers.gd" id="1_numbers"]
+
+[node name="RunNumbers" type="GridContainer"]
+mouse_filter = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 0
+columns = 2
+script = ExtResource("1_numbers")
+
+[node name="FloorName" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Floor"
+
+[node name="Floor" type="Label" parent="."]
+layout_mode = 2
+text = "3: The Ember Vault"
+horizontal_alignment = 2
+
+[node name="FoesName" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Foes felled"
+
+[node name="Foes" type="Label" parent="."]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 2
+
+[node name="CoinsName" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Coins"
+
+[node name="Coins" type="Label" parent="."]
+layout_mode = 2
+text = "0"
+horizontal_alignment = 2
+
+[node name="TimeName" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Time"
+
+[node name="Time" type="Label" parent="."]
+layout_mode = 2
+text = "0:00"
+horizontal_alignment = 2

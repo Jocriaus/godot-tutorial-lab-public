@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FoeTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/foe_table.gd" id="1_table"]
+[ext_resource type="PackedScene" path="res://scenes/blob.tscn" id="2_blob"]
+[ext_resource type="PackedScene" path="res://scenes/archer.tscn" id="3_archer"]
+[ext_resource type="PackedScene" path="res://scenes/bat.tscn" id="4_bat"]
+
+[resource]
+script = ExtResource("1_table")
+foes = Array[PackedScene]([ExtResource("2_blob"), ExtResource("3_archer"), ExtResource("4_bat")])
+weights = PackedFloat32Array(3, 1, 1)
+least = 2
+most = 3
