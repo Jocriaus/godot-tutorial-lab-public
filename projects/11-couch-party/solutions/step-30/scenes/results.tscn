@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/results.gd" id="1_2q2pa"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_ujvko"]
+[ext_resource type="Texture2D" path="res://assets/ui/rules_card.png" id="3_44tbk"]
+[ext_resource type="Theme" path="res://scenes/card_theme.tres" id="4_6uev3"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="5_00qb5"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="6_00fns"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_coin.wav" id="7_f8ry2"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lmve7"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_44tbk")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jmcgi"]
+atlas = ExtResource("5_00qb5")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_it16x"]
+atlas = ExtResource("5_00qb5")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bpdww"]
+atlas = ExtResource("5_00qb5")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_odafc"]
+atlas = ExtResource("5_00qb5")
+region = Rect2(0, 0, 16, 16)
+
+[node name="Results" type="CanvasLayer" unique_id=1546418878]
+layer = 6
+script = ExtResource("1_2q2pa")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1612374944]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.0784314, 0.0941176, 0.278431, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Dim" unique_id=879018561]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Dim/Center" unique_id=325335742]
+layout_mode = 2
+theme = ExtResource("2_ujvko")
+theme_override_styles/panel = SubResource("StyleBoxTexture_lmve7")
+
+[node name="Lines" type="VBoxContainer" parent="Dim/Center/Card" unique_id=1829668434]
+layout_mode = 2
+theme = ExtResource("4_6uev3")
+theme_override_constants/separation = 2
+
+[node name="Rows" type="VBoxContainer" parent="Dim/Center/Card/Lines" unique_id=317244398]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Row1" type="HBoxContainer" parent="Dim/Center/Card/Lines/Rows" unique_id=630459542]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Place" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row1" unique_id=1994398126]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+stretch_mode = 3
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Rows/Row1" unique_id=2141314210]
+layout_mode = 2
+text = "P1"
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Dim/Center/Card/Lines/Rows/Row1" unique_id=1324058811]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "Pip"
+vertical_alignment = 1
+
+[node name="CoinIcon" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row1" unique_id=1220964189]
+layout_mode = 2
+texture = SubResource("AtlasTexture_jmcgi")
+stretch_mode = 3
+
+[node name="Coins" type="Label" parent="Dim/Center/Card/Lines/Rows/Row1" unique_id=1078648674]
+layout_mode = 2
+text = "+10"
+vertical_alignment = 1
+
+[node name="Row2" type="HBoxContainer" parent="Dim/Center/Card/Lines/Rows" unique_id=479537473]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Place" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row2" unique_id=198260911]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+stretch_mode = 3
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Rows/Row2" unique_id=391110228]
+layout_mode = 2
+text = "P2"
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Dim/Center/Card/Lines/Rows/Row2" unique_id=1153926556]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "Pip"
+vertical_alignment = 1
+
+[node name="CoinIcon" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row2" unique_id=890599687]
+layout_mode = 2
+texture = SubResource("AtlasTexture_it16x")
+stretch_mode = 3
+
+[node name="Coins" type="Label" parent="Dim/Center/Card/Lines/Rows/Row2" unique_id=799208439]
+layout_mode = 2
+text = "+10"
+vertical_alignment = 1
+
+[node name="Row3" type="HBoxContainer" parent="Dim/Center/Card/Lines/Rows" unique_id=274116197]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Place" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row3" unique_id=1372650536]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+stretch_mode = 3
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Rows/Row3" unique_id=1841821178]
+layout_mode = 2
+text = "P3"
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Dim/Center/Card/Lines/Rows/Row3" unique_id=1989380984]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "Pip"
+vertical_alignment = 1
+
+[node name="CoinIcon" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row3" unique_id=187595175]
+layout_mode = 2
+texture = SubResource("AtlasTexture_bpdww")
+stretch_mode = 3
+
+[node name="Coins" type="Label" parent="Dim/Center/Card/Lines/Rows/Row3" unique_id=74299348]
+layout_mode = 2
+text = "+10"
+vertical_alignment = 1
+
+[node name="Row4" type="HBoxContainer" parent="Dim/Center/Card/Lines/Rows" unique_id=1058642206]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Place" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row4" unique_id=1825393744]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+stretch_mode = 3
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Rows/Row4" unique_id=1247217957]
+layout_mode = 2
+text = "P4"
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Dim/Center/Card/Lines/Rows/Row4" unique_id=1958075089]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "Pip"
+vertical_alignment = 1
+
+[node name="CoinIcon" type="TextureRect" parent="Dim/Center/Card/Lines/Rows/Row4" unique_id=2081942414]
+layout_mode = 2
+texture = SubResource("AtlasTexture_odafc")
+stretch_mode = 3
+
+[node name="Coins" type="Label" parent="Dim/Center/Card/Lines/Rows/Row4" unique_id=1472601252]
+layout_mode = 2
+text = "+10"
+vertical_alignment = 1
+
+[node name="Continue" parent="Dim/Center/Card/Lines" unique_id=330266486 instance=ExtResource("6_00fns")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+action = &"action"
+text = "Continue"
+
+[node name="CloseTimer" type="Timer" parent="." unique_id=1536774309]
+one_shot = true
+
+[node name="CoinSound" type="AudioStreamPlayer" parent="." unique_id=1015546023]
+stream = ExtResource("7_f8ry2")
+bus = &"SFX"

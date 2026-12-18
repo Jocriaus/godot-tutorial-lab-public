@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/guest.tscn" id="1_guest"]
+[ext_resource type="Script" path="res://scripts/tower_guest.gd" id="2_tower"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_jump.wav" id="3_jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_land.wav" id="4_land"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_side"]
+size = Vector2(10, 20)
+
+[node name="TowerGuest" instance=ExtResource("1_guest")]
+collision_mask = 5
+motion_mode = 0
+script = ExtResource("2_tower")
+
+[node name="Shadow" parent="." index="0"]
+visible = false
+
+[node name="Shape" parent="." index="2"]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_side")
+
+[node name="JumpSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_jump")
+bus = &"SFX"
+
+[node name="LandSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_land")
+bus = &"SFX"

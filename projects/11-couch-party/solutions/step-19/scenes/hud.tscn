@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/seat_corner.tscn" id="1_ahhtf"]
+
+[node name="Hud" type="CanvasLayer" unique_id=2049814050]
+layer = 4
+
+[node name="Screen" type="MarginContainer" parent="." unique_id=2145105416]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Corner1" parent="Screen" unique_id=1831749352 instance=ExtResource("1_ahhtf")]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+
+[node name="Corner2" parent="Screen" unique_id=1216566716 instance=ExtResource("1_ahhtf")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+seat = 1
+
+[node name="Corner3" parent="Screen" unique_id=1922680487 instance=ExtResource("1_ahhtf")]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+seat = 2
+
+[node name="Corner4" parent="Screen" unique_id=1051703926 instance=ExtResource("1_ahhtf")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+seat = 3

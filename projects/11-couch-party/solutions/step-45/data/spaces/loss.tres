@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BoardSpace" format=3]
+
+[ext_resource type="Script" path="res://scripts/board_space.gd" id="1_space"]
+
+[resource]
+script = ExtResource("1_space")
+kind = 1
+coins = -3
+tile = Vector2i(5, 4)

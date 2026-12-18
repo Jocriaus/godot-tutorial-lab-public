@@ -1,0 +1,161 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="1_hno44"]
+[ext_resource type="Texture2D" path="res://assets/ui/seat_cards.png" id="2_hk04r"]
+[ext_resource type="Script" path="res://scripts/seat_card.gd" id="3_eetwb"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="4_w1n5j"]
+[ext_resource type="PackedScene" path="res://scenes/doll.tscn" id="5_w1n5j"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_colour.wav" id="6_sq3ej"]
+[ext_resource type="Script" path="res://scripts/player_input.gd" id="7_6q2t5"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq3ej"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_hk04r")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+region_rect = Rect2(32, 0, 32, 32)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6q2t5"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_hk04r")
+texture_margin_left = 8.0
+texture_margin_top = 14.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+region_rect = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7vhhm"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hxh7s"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stbbg"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tmp7a"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_upmyq"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w1n5j"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(35, 18, 10, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sq3ej"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(51, 18, 10, 12)
+
+[node name="SeatCard" type="PanelContainer" unique_id=1805589891]
+custom_minimum_size = Vector2(72, 0)
+size_flags_horizontal = 3
+theme = ExtResource("1_hno44")
+theme_override_styles/panel = SubResource("StyleBoxTexture_sq3ej")
+script = ExtResource("3_eetwb")
+taken_style = SubResource("StyleBoxTexture_6q2t5")
+open_style = SubResource("StyleBoxTexture_sq3ej")
+host_icon = SubResource("AtlasTexture_7vhhm")
+person_icon = SubResource("AtlasTexture_hxh7s")
+cpu_icon = SubResource("AtlasTexture_stbbg")
+
+[node name="Lines" type="VBoxContainer" parent="." unique_id=1646785485]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Number" type="Label" parent="Lines" unique_id=271980165]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Player 1"
+horizontal_alignment = 1
+
+[node name="Picture" type="HBoxContainer" parent="Lines" unique_id=1967244333]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Lines/Picture" unique_id=1259662102]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_stbbg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stage" type="Control" parent="Lines/Picture" unique_id=1975115196]
+custom_minimum_size = Vector2(28, 40)
+layout_mode = 2
+
+[node name="Doll" parent="Lines/Picture/Stage" unique_id=1824242655 instance=ExtResource("5_w1n5j")]
+position = Vector2(14, 39)
+
+[node name="Arrows" type="VBoxContainer" parent="Lines/Picture" unique_id=608859852]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Up" type="TextureRect" parent="Lines/Picture/Arrows" unique_id=1410615230]
+layout_mode = 2
+texture = SubResource("AtlasTexture_tmp7a")
+
+[node name="Down" type="TextureRect" parent="Lines/Picture/Arrows" unique_id=1351798251]
+layout_mode = 2
+texture = SubResource("AtlasTexture_upmyq")
+
+[node name="Name" type="Label" parent="Lines" unique_id=698457801]
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Pip"
+horizontal_alignment = 1
+
+[node name="Colour" type="HBoxContainer" parent="Lines" unique_id=1363309410]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Left" type="TextureRect" parent="Lines/Colour" unique_id=1272139193]
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_w1n5j")
+
+[node name="ColourName" type="Label" parent="Lines/Colour" unique_id=850453519]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Red"
+horizontal_alignment = 1
+
+[node name="Right" type="TextureRect" parent="Lines/Colour" unique_id=146657433]
+layout_mode = 2
+size_flags_vertical = 4
+texture = SubResource("AtlasTexture_sq3ej")
+
+[node name="Who" type="Label" parent="Lines" unique_id=1457530555]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "CPU"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="PickSound" type="AudioStreamPlayer" parent="." unique_id=2059811724]
+stream = ExtResource("6_sq3ej")
+bus = &"SFX"
+
+[node name="PlayerInput" type="Node" parent="." unique_id=132117290]
+script = ExtResource("7_6q2t5")

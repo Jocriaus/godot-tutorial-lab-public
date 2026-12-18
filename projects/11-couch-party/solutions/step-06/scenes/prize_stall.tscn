@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/props_big.png" id="1_wmmgg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_perkb"]
+size = Vector2(52, 10)
+
+[node name="PrizeStall" type="Node2D" unique_id=1001993667]
+
+[node name="Picture" type="Sprite2D" parent="." unique_id=783556928]
+texture = ExtResource("1_wmmgg")
+offset = Vector2(0, -29)
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 64)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=276693078]
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=451285]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_perkb")

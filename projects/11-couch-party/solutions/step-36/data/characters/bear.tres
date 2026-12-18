@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Character" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_bear_v01.tres" id="1_rm5xb"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="2_84qnp"]
+[ext_resource type="Script" path="res://scripts/character.gd" id="3_4ofnr"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_2clo_bear_v01.tres" id="4_r46o3"]
+
+[resource]
+script = ExtResource("3_4ofnr")
+id = "bear"
+display_name = "Bear"
+body = ExtResource("1_rm5xb")
+tail = ExtResource("4_r46o3")
+hat = ExtResource("2_84qnp")

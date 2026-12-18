@@ -1,0 +1,9 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://scenes/join.tscn" id="1_join"]
+
+[node name="FreePlayJoin" instance=ExtResource("1_join")]
+party_scene = "res://scenes/free_play.tscn"
+
+[node name="Heading" parent="Layout/Top" index="1"]
+text = "Free Play"

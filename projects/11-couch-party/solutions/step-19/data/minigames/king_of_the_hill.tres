@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MinigameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigame_data.gd" id="1_8iuxs"]
+
+[resource]
+script = ExtResource("1_8iuxs")
+id = "king_of_the_hill"
+display_name = "King of the Hill"
+rules = "Stand alone on the stage to score. Shove the others off!"
+scene = "res://scenes/minigames/king_of_the_hill.tscn"

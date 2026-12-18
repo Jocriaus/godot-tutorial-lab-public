@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MinigameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigame_data.gd" id="1_npch6"]
+
+[resource]
+script = ExtResource("1_npch6")
+id = "cannon_cove"
+display_name = "Cannon Cove"
+kind = 1
+rules = "One fires the cannon: four hits wins. The rest, dodge!"
+action = "Shove"
+solo_action = "Fire"
+scene = "res://scenes/minigames/cannon_cove.tscn"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MinigameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigame_data.gd" id="1_npch6"]
+
+[resource]
+script = ExtResource("1_npch6")
+id = "coin_grab"
+display_name = "Coin Grab"
+rules = "Grab the falling coins. A shove knocks theirs loose!"
+scene = "res://scenes/minigames/coin_grab.tscn"

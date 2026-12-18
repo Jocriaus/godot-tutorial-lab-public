@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT
+class_name Guest
+extends CharacterBody2D
+## A guest at the party, seen from above: a paper doll that walks in any
+## direction and faces the way it last walked, in one of four facings. Only
+## its own player's device moves it, and their action button makes it wave.
+
+## Walking speed, in pixels a second.
+const SPEED := 80.0
+## How long a wave lasts, in seconds: once round the four frames of 0.16 s.
+const WAVE_TIME := 0.64
+
+## The device this guest's player plays with. All Devices takes them all,
+## for one player alone.
+@export_enum("All Devices:-1", "Keyboard:16", "Controller 1:0", "Controller 2:1",
+		"Controller 3:2", "Controller 4:3") var device := PlayerInput.ALL_DEVICES:
+	set(value):
+		device = value
+		if input != null:
+			input.device = value
+
+## Which way the guest faces: "down", "up", "right" or "left", as the
+## animations are named.
+var facing := "down"
+
+# How long the wave has still to run, in seconds.
+var _waving := 0.0
+
+## The guest's player's actions, from their device only.
+@onready var input: PlayerInput = $PlayerInput
+@onready var _doll: Node2D = $Doll
+
+
+func _ready() -> void:
+	input.device = device
+
+
+func _physics_process(delta: float) -> void:
+	var direction := input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	velocity = direction * SPEED
+	move_and_slide()
+	if input.is_action_just_pressed(&"action"):
+		_waving = WAVE_TIME
+	_waving = maxf(_waving - delta, 0.0)
+	if direction != Vector2.ZERO:
+		_waving = 0.0
+		facing = _facing_for(direction)
+		_play("walk_" + facing)
+	elif _waving > 0.0:
+		_play("wave_down")
+	else:
+		_play("idle_" + facing)
+
+
+# The facing nearest a direction. Across wins a tie, so a diagonal faces the
+# side.
+func _facing_for(direction: Vector2) -> String:
+	if absf(direction.x) >= absf(direction.y):
+		return "right" if direction.x > 0.0 else "left"
+	return "down" if direction.y > 0.0 else "up"
+
+
+# Plays one animation on every layer of the doll. Each starts it on the same
+# frame, so the layers stay together.
+func _play(animation: String) -> void:
+	for layer: AnimatedSprite2D in _doll.get_children():
+		layer.play(animation)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MinigameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigame_data.gd" id="1_npch6"]
+
+[resource]
+script = ExtResource("1_npch6")
+id = "fruit_basket"
+display_name = "Fruit Basket"
+kind = 1
+rules = "One shakes the tree. Catch more than you miss; rotten stuns!"
+action = "Shove"
+solo_action = "Shake"
+scene = "res://scenes/minigames/fruit_basket.tscn"

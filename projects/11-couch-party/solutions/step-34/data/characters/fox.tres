@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Character" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_fox_v01.tres" id="1_adait"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="2_piaqs"]
+[ext_resource type="Script" path="res://scripts/character.gd" id="3_sg867"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_2clo_fox_v01.tres" id="4_oed2c"]
+
+[resource]
+script = ExtResource("3_sg867")
+id = "fox"
+display_name = "Fox"
+body = ExtResource("1_adait")
+tail = ExtResource("4_oed2c")
+hat = ExtResource("2_piaqs")

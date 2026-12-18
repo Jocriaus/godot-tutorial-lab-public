@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shell/end_screen.gd" id="1_end"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+[ext_resource type="Script" path="res://shell/menu_buttons.gd" id="3_menu"]
+
+[node name="EndScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_end")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+color = Color(0.0784314, 0.0941176, 0.278431, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="Dim"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -40.0
+offset_right = 80.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Menu" type="VBoxContainer" parent="Dim/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+script = ExtResource("3_menu")
+
+[node name="Heading" type="Label" parent="Dim/Panel/Menu"]
+layout_mode = 2
+text = "Level clear"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Dim/Panel/Menu"]
+layout_mode = 2
+text = "Cleared in 3 shots."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Next" type="Button" parent="Dim/Panel/Menu"]
+layout_mode = 2
+text = "Next"
+
+[node name="ToTitle" type="Button" parent="Dim/Panel/Menu"]
+layout_mode = 2
+text = "Title"

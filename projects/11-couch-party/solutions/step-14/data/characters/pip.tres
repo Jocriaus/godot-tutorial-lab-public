@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Character" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_human_v01.tres" id="1_eec5c"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_4har_bob_v01.tres" id="2_5tcb6"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="3_0f0hy"]
+[ext_resource type="Script" path="res://scripts/character.gd" id="4_y1233"]
+
+[resource]
+script = ExtResource("4_y1233")
+id = "pip"
+display_name = "Pip"
+body = ExtResource("1_eec5c")
+hair = ExtResource("2_5tcb6")
+hat = ExtResource("3_0f0hy")

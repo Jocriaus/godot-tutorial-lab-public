@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Character" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_human_v01.tres" id="1_sd5c5"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_4har_curl_v01.tres" id="2_8veb7"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="3_7lb8q"]
+[ext_resource type="Script" path="res://scripts/character.gd" id="4_cvw5s"]
+
+[resource]
+script = ExtResource("4_cvw5s")
+id = "wren"
+display_name = "Wren"
+body = ExtResource("1_sd5c5")
+hair = ExtResource("2_8veb7")
+hat = ExtResource("3_7lb8q")

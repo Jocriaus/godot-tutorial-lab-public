@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="1_hno44"]
+[ext_resource type="Texture2D" path="res://assets/ui/seat_cards.png" id="2_hk04r"]
+[ext_resource type="Script" path="res://scripts/seat_card.gd" id="3_eetwb"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="4_w1n5j"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_sq3ej"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_hk04r")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+region_rect = Rect2(32, 0, 32, 32)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6q2t5"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_hk04r")
+texture_margin_left = 8.0
+texture_margin_top = 14.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+region_rect = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7vhhm"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hxh7s"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stbbg"]
+atlas = ExtResource("4_w1n5j")
+region = Rect2(48, 0, 16, 16)
+
+[node name="SeatCard" type="PanelContainer" unique_id=1805589891]
+custom_minimum_size = Vector2(72, 0)
+size_flags_horizontal = 3
+theme = ExtResource("1_hno44")
+theme_override_styles/panel = SubResource("StyleBoxTexture_sq3ej")
+script = ExtResource("3_eetwb")
+taken_style = SubResource("StyleBoxTexture_6q2t5")
+open_style = SubResource("StyleBoxTexture_sq3ej")
+host_icon = SubResource("AtlasTexture_7vhhm")
+person_icon = SubResource("AtlasTexture_hxh7s")
+cpu_icon = SubResource("AtlasTexture_stbbg")
+
+[node name="Lines" type="VBoxContainer" parent="." unique_id=1646785485]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Number" type="Label" parent="Lines" unique_id=271980165]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Player 1"
+horizontal_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Lines" unique_id=1259662102]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = SubResource("AtlasTexture_stbbg")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Who" type="Label" parent="Lines" unique_id=1457530555]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "CPU"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Role" type="Label" parent="Lines" unique_id=1452139566]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+text = "Open"
+horizontal_alignment = 1
+autowrap_mode = 2

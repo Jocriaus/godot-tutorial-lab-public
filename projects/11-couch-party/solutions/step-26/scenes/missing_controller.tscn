@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/missing_controller.gd" id="1_3njhy"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_syyka"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="3_u7pg0"]
+
+[node name="MissingController" type="CanvasLayer" unique_id=239184128]
+process_mode = 3
+layer = 25
+visible = false
+script = ExtResource("1_3njhy")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1622791236]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_syyka")
+color = Color(0.0784314, 0.0941176, 0.278431, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="Dim" unique_id=1367071529]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Lines" type="VBoxContainer" parent="Dim/Panel" unique_id=1222810017]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Dim/Panel/Lines" unique_id=1049566685]
+layout_mode = 2
+text = "Controller Missing"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Dim/Panel/Lines" unique_id=1697815926]
+layout_mode = 2
+text = "Player 1: Pad 1"
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="Dim/Panel/Lines" unique_id=1034840270]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Plug it back in, or press Action on a free controller or key set."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Hints" type="HBoxContainer" parent="Dim/Panel/Lines" unique_id=208072162]
+layout_mode = 2
+alignment = 1
+
+[node name="TakeHint" parent="Dim/Panel/Lines/Hints" unique_id=761588033 instance=ExtResource("3_u7pg0")]
+layout_mode = 2
+action = &"action"
+text = "Take the Seat"
+
+[node name="Cpu" type="Button" parent="Dim/Panel/Lines" unique_id=551684100]
+layout_mode = 2
+text = "Let a CPU Play"

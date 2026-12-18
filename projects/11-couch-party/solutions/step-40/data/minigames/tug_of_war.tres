@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MinigameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigame_data.gd" id="1_npch6"]
+
+[resource]
+script = ExtResource("1_npch6")
+id = "tug_of_war"
+display_name = "Tug of War"
+kind = 2
+rules = "Pull on the beat of the music: a pull in time counts double!"
+action = "Pull"
+scene = "res://scenes/minigames/tug_of_war.tscn"

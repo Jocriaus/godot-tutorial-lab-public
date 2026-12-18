@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigame.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/coin_grab.gd" id="2_grab"]
+[ext_resource type="Resource" path="res://data/minigames/coin_grab.tres" id="3_data"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_coin.wav" id="4_coin"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_coin_loss.wav" id="5_loss"]
+
+[node name="CoinGrab" instance=ExtResource("1_base")]
+script = ExtResource("2_grab")
+data = ExtResource("3_data")
+
+[node name="Coins" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="SpawnTimer" type="Timer" parent="."]
+
+[node name="CoinSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_coin")
+bus = &"SFX"
+
+[node name="LossSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_loss")
+bus = &"SFX"

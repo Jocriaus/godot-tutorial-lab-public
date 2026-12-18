@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Character" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_rabbit_v01.tres" id="1_q647c"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="2_7ufbm"]
+[ext_resource type="Script" path="res://scripts/character.gd" id="3_rhdsd"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_2clo_rabbit_v01.tres" id="4_fdyt1"]
+
+[resource]
+script = ExtResource("3_rhdsd")
+id = "rabbit"
+display_name = "Rabbit"
+body = ExtResource("1_q647c")
+tail = ExtResource("4_fdyt1")
+hat = ExtResource("2_7ufbm")

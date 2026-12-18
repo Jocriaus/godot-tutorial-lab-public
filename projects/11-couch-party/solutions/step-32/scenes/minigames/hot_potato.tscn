@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigame.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/hot_potato.gd" id="2_potato"]
+[ext_resource type="Resource" path="res://data/minigames/hot_potato.tres" id="3_data"]
+[ext_resource type="SpriteFrames" path="res://assets/art/parcel.tres" id="4_parcel"]
+[ext_resource type="SpriteFrames" path="res://assets/art/party_effects.tres" id="5_effects"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_fizz.wav" id="6_fizz"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_bang.wav" id="7_bang"]
+
+[node name="HotPotato" instance=ExtResource("1_base")]
+script = ExtResource("2_potato")
+data = ExtResource("3_data")
+
+[node name="Parcel" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("4_parcel")
+animation = &"fizz"
+offset = Vector2(0, -16)
+
+[node name="Bang" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("5_effects")
+animation = &"bang"
+offset = Vector2(0, -10)
+
+[node name="FuseTimer" type="Timer" parent="."]
+process_callback = 0
+one_shot = true
+
+[node name="FizzSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_fizz")
+bus = &"SFX"
+
+[node name="BangSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_bang")
+bus = &"SFX"

@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="1_cpqt5"]
+[ext_resource type="Script" path="res://scripts/join.gd" id="2_kux8f"]
+[ext_resource type="PackedScene" path="res://scenes/seat_card.tscn" id="3_ixcef"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="4_n7vdr"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_join.wav" id="5_gsc47"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_leave.wav" id="6_ef626"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_colour.wav" id="7_pick"]
+[ext_resource type="Script" path="res://scripts/player_input.gd" id="8_input"]
+
+[node name="Join" type="Control" unique_id=1729526749]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_cpqt5")
+script = ExtResource("2_kux8f")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1000896462]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0941176, 0.278431, 1)
+
+[node name="Layout" type="VBoxContainer" parent="." unique_id=1443389245]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="Layout" unique_id=867404927]
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Layout/Top" unique_id=1499740597]
+layout_mode = 2
+focus_mode = 0
+text = "Back"
+
+[node name="Heading" type="Label" parent="Layout/Top" unique_id=1000360629]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Who's playing?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Start" type="Button" parent="Layout/Top" unique_id=441788544]
+layout_mode = 2
+focus_mode = 0
+disabled = true
+text = "Start"
+
+[node name="Lengths" type="HBoxContainer" parent="Layout" unique_id=1388702411]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Ten" type="Button" parent="Layout/Lengths" unique_id=1388702412]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_pressed_color = Color(0.988235, 0.945098, 0.470588, 1)
+toggle_mode = true
+text = "10 turns"
+
+[node name="Fifteen" type="Button" parent="Layout/Lengths" unique_id=1388702413]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_pressed_color = Color(0.988235, 0.945098, 0.470588, 1)
+toggle_mode = true
+text = "15 turns"
+
+[node name="Twenty" type="Button" parent="Layout/Lengths" unique_id=1388702414]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_pressed_color = Color(0.988235, 0.945098, 0.470588, 1)
+toggle_mode = true
+text = "20 turns"
+
+[node name="Seats" type="HBoxContainer" parent="Layout" unique_id=1979484528]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="Seat1" parent="Layout/Seats" unique_id=1805589891 instance=ExtResource("3_ixcef")]
+layout_mode = 2
+
+[node name="Seat2" parent="Layout/Seats" unique_id=49825543 instance=ExtResource("3_ixcef")]
+layout_mode = 2
+seat = 1
+
+[node name="Seat3" parent="Layout/Seats" unique_id=472941351 instance=ExtResource("3_ixcef")]
+layout_mode = 2
+seat = 2
+
+[node name="Seat4" parent="Layout/Seats" unique_id=898708824 instance=ExtResource("3_ixcef")]
+layout_mode = 2
+seat = 3
+
+[node name="Hints" type="HFlowContainer" parent="Layout" unique_id=590303011]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+alignment = 1
+
+[node name="JoinHint" parent="Layout/Hints" unique_id=2066743011 instance=ExtResource("4_n7vdr")]
+layout_mode = 2
+action = &"action"
+text = "Join / Start"
+
+[node name="LeaveHint" parent="Layout/Hints" unique_id=1637762669 instance=ExtResource("4_n7vdr")]
+layout_mode = 2
+action = &"pause"
+text = "Leave"
+
+[node name="JoinSound" type="AudioStreamPlayer" parent="." unique_id=1426898140]
+stream = ExtResource("5_gsc47")
+bus = &"SFX"
+
+[node name="LeaveSound" type="AudioStreamPlayer" parent="." unique_id=1861402568]
+stream = ExtResource("6_ef626")
+bus = &"SFX"
+
+[node name="PickSound" type="AudioStreamPlayer" parent="." unique_id=1388702415]
+stream = ExtResource("7_pick")
+bus = &"SFX"
+
+[node name="HostInput" type="Node" parent="." unique_id=1388702416]
+script = ExtResource("8_input")

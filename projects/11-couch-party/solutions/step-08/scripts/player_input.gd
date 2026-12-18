@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: MIT
+class_name PlayerInput
+extends Node
+## One player's actions, read from their own device only. Godot's Input
+## answers for every device at once, which is right for one player; with two,
+## a press on either would move both guests. Every input event says which
+## device sent it, in InputEvent.device: a controller's number from 0, 16
+## (DEVICE_ID_KEYBOARD) for the keyboard and 32 (DEVICE_ID_MOUSE) for the
+## mouse, which no guest uses. A player on one device takes only that
+## device's presses, and asks Input what that device holds. A player on
+## ALL_DEVICES plays alone, and asks Input as before.
+
+## Every device at once: the player plays alone.
+const ALL_DEVICES := -1
+## The keyboard.
+const KEYBOARD := InputEvent.DEVICE_ID_KEYBOARD
+
+## The device this player plays with: ALL_DEVICES, KEYBOARD, or a
+## controller's number from 0.
+var device := ALL_DEVICES:
+	set(value):
+		device = value
+		_down.clear()
+		_pressed.clear()
+
+# The actions held down on this player's device, as its events said, so a
+# held stick, which sends event after event, or a key that repeats, counts
+# as one press.
+var _down: Dictionary[StringName, bool] = {}
+# The actions pressed on this player's device since the last physics step
+# ended.
+var _pressed: Dictionary[StringName, bool] = {}
+
+
+func _ready() -> void:
+	# Last in every physics step, after the guest and everything that reads
+	# this, so a press counts for one whole step. Always, so a key let go
+	# while the game is paused still counts as let go.
+	process_physics_priority = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _input(event: InputEvent) -> void:
+	# An InputEventAction comes from a test or an on-screen button: its
+	# device, 0 unless set, names no controller.
+	if device == ALL_DEVICES or event.device != device or event is InputEventAction:
+		return
+	for action in InputMap.get_actions():
+		if event.is_action_pressed(action) and not _down.has(action):
+			_down[action] = true
+			_pressed[action] = true
+		elif event.is_action_released(action):
+			_down.erase(action)
+
+
+func _physics_process(_delta: float) -> void:
+	_pressed.clear()
+
+
+## True on the physics step after the action was pressed on this player's
+## device, as Input.is_action_just_pressed() is for every device.
+func is_action_just_pressed(action: StringName) -> bool:
+	if device == ALL_DEVICES:
+		return Input.is_action_just_pressed(action)
+	return _pressed.has(action)
+
+
+## How far the action is held on this player's device, 0 to 1.
+func get_action_strength(action: StringName) -> float:
+	if device == ALL_DEVICES:
+		return Input.get_action_strength(action)
+	var most := 0.0
+	for binding in InputMap.action_get_events(action):
+		most = maxf(most, _held(binding, InputMap.action_get_deadzone(action)))
+	return most
+
+
+## The way four actions point, as Input.get_vector() gives it, from this
+## player's device.
+func get_vector(left: StringName, right: StringName, up: StringName, down: StringName) -> Vector2:
+	if device == ALL_DEVICES:
+		return Input.get_vector(left, right, up, down)
+	var way := Vector2(get_action_strength(right) - get_action_strength(left),
+			get_action_strength(down) - get_action_strength(up))
+	return way.limit_length(1.0)
+
+
+# How far one of an action's bindings is held on this player's device. Input
+# keeps the keyboard's keys, and each controller's buttons and sticks by its
+# number.
+func _held(binding: InputEvent, deadzone: float) -> float:
+	if binding is InputEventKey and device == KEYBOARD:
+		var key := binding as InputEventKey
+		if key.physical_keycode != KEY_NONE:
+			return 1.0 if Input.is_physical_key_pressed(key.physical_keycode) else 0.0
+		return 1.0 if Input.is_key_pressed(key.keycode) else 0.0
+	if binding is InputEventJoypadButton and device != KEYBOARD:
+		return 1.0 if Input.is_joy_button_pressed(device, (binding as InputEventJoypadButton).button_index) else 0.0
+	if binding is InputEventJoypadMotion and device != KEYBOARD:
+		var motion := binding as InputEventJoypadMotion
+		var along := Input.get_joy_axis(device, motion.axis) * signf(motion.axis_value)
+		return clampf(inverse_lerp(deadzone, 1.0, along), 0.0, 1.0)
+	return 0.0

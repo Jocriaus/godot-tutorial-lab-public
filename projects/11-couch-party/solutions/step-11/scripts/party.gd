@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: MIT
+extends Node
+## This game's save data, kept in the shell's Saves: the party's seed and
+## turn, and its four seats. A seat has a character, a colour, a person or a
+## CPU playing it, coins, trophies and a space on the board. An autoload,
+## reached as Party.
+
+## The save format's version. Raise it only when a key changes meaning: a
+## key that is new gets its default when an older save loads.
+const SAVE_VERSION := 1
+## The seats round the board. Seats count from 0: seat 0 is player 1.
+const SEATS := 4
+
+## The device each seat's person plays with, as PlayerInput numbers them:
+## a key set or a controller, or PlayerInput.NOBODY while the seat is open.
+## Not saved: a device's number can change between one evening and the
+## next, so on the join screen each person presses a button to take a seat.
+var devices: Array[int] = []
+
+
+func _ready() -> void:
+	Saves.version = SAVE_VERSION
+	# A new party: no seed until the party starts, the first turn, and four
+	# seats.
+	Saves.defaults = {"seed": 0, "turn": 1, "seats": new_seats()}
+	free_all_seats()
+
+
+## Opens every seat, as the join screen does when it opens.
+func free_all_seats() -> void:
+	devices.clear()
+	for n in SEATS:
+		devices.append(PlayerInput.NOBODY)
+
+
+## The device seat n's person plays with, or PlayerInput.NOBODY.
+func device(n: int) -> int:
+	return devices[n]
+
+
+## The seat a device holds, or -1 if it holds none.
+func seat_of(player_device: int) -> int:
+	return devices.find(player_device)
+
+
+## Seats a device's person in the first open seat, with the first character
+## nobody else has, and returns the seat: -1 if the device holds a seat
+## already or every seat is taken.
+func join(player_device: int) -> int:
+	if seat_of(player_device) != -1:
+		return -1
+	var n := devices.find(PlayerInput.NOBODY)
+	if n != -1:
+		devices[n] = player_device
+		offer_character(n)
+	return n
+
+
+## Opens seat n again, and frees its character for the others.
+func leave(n: int) -> void:
+	devices[n] = PlayerInput.NOBODY
+	_seat(n)["character"] = ""
+
+
+## True if a seat other than seat n has this character.
+func is_taken(id: String, n: int) -> bool:
+	for other in SEATS:
+		if other != n and character(other) == id:
+			return true
+	return false
+
+
+## Keeps seat n's character if no other seat has it, or else gives it the
+## first one nobody has.
+func offer_character(n: int) -> void:
+	if character(n) != "" and not is_taken(character(n), n):
+		return
+	for each in Cast.ALL:
+		if not is_taken(each.id, n):
+			_seat(n)["character"] = each.id
+			return
+
+
+## Moves seat n to the next character along Cast.ALL, down the list (1) or
+## up it (-1), past any that another seat has, round from the end to the
+## start.
+func next_character(n: int, step: int) -> void:
+	var count := Cast.ALL.size()
+	var at := Cast.index_of(character(n))
+	for i in count - 1:
+		at = posmod(at + step, count)
+		if not is_taken(Cast.ALL[at].id, n):
+			_seat(n)["character"] = Cast.ALL[at].id
+			return
+
+
+## The host's seat: the first seat a person holds, or -1 with nobody seated.
+## The host starts the party.
+func host() -> int:
+	for n in SEATS:
+		if devices[n] != PlayerInput.NOBODY:
+			return n
+	return -1
+
+
+## Starts the party as the seats stand: a CPU plays every open seat, with a
+## character nobody else has. A new party gets its seed here; a party
+## carried on keeps its own.
+func start() -> void:
+	for n in SEATS:
+		_seat(n)["cpu"] = devices[n] == PlayerInput.NOBODY
+		offer_character(n)
+	if party_seed() == 0:
+		Saves.state["seed"] = randi_range(1, 0x7fffffff)
+
+
+## Four seats as a new party has them: each a CPU in a colour of its own,
+## with no character chosen, no coins or trophies, on the start space.
+func new_seats() -> Array:
+	var seats: Array = []
+	for n in SEATS:
+		seats.append({"character": "", "colour": n, "cpu": true,
+				"coins": 0, "trophies": 0, "space": 0})
+	return seats
+
+
+## The party's seed: the same seed, the same dice, events and minigames.
+func party_seed() -> int:
+	# JSON has one kind of number, so a loaded save holds 1.0, not 1.
+	return int(Saves.state.get("seed", 0))
+
+
+## The turn being played, from 1.
+func turn() -> int:
+	return int(Saves.state.get("turn", 1))
+
+
+## The id of the character seat n plays, such as "fox"; "" until one is
+## chosen.
+func character(n: int) -> String:
+	return str(_seat(n)["character"])
+
+
+## Seat n's colour, as a number from 0.
+func colour(n: int) -> int:
+	return int(_seat(n)["colour"])
+
+
+## True if a CPU plays seat n, false if a person does.
+func is_cpu(n: int) -> bool:
+	return bool(_seat(n)["cpu"])
+
+
+func coins(n: int) -> int:
+	return int(_seat(n)["coins"])
+
+
+## Adds coins to seat n, or takes some away with a negative amount, never
+## below none.
+func add_coins(n: int, amount: int) -> void:
+	_seat(n)["coins"] = maxi(coins(n) + amount, 0)
+
+
+func trophies(n: int) -> int:
+	return int(_seat(n)["trophies"])
+
+
+## Adds trophies to seat n, or takes some away, never below none.
+func add_trophies(n: int, amount: int) -> void:
+	_seat(n)["trophies"] = maxi(trophies(n) + amount, 0)
+
+
+## The space seat n stands on, counted round the board from the start.
+func space(n: int) -> int:
+	return int(_seat(n)["space"])
+
+
+# Seat n's values in the run's state. A state with no seats yet, before any
+# run has started, gets a new party's.
+func _seat(n: int) -> Dictionary:
+	if not Saves.state.has("seats"):
+		Saves.state["seats"] = new_seats()
+	return Saves.state["seats"][n]

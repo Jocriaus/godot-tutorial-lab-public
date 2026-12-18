@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="1_3kfs0"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_corner.png" id="2_ggs2h"]
+[ext_resource type="Script" path="res://scripts/seat_corner.gd" id="3_o36ix"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="4_l08u6"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="5_k1o6q"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rxy35"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+texture = ExtResource("2_ggs2h")
+texture_margin_left = 6.0
+texture_margin_top = 4.0
+texture_margin_right = 6.0
+texture_margin_bottom = 4.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74i7n"]
+atlas = ExtResource("5_k1o6q")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ctw07"]
+atlas = ExtResource("5_k1o6q")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_odp7g"]
+atlas = ExtResource("5_k1o6q")
+region = Rect2(16, 0, 16, 16)
+
+[node name="SeatCorner" type="PanelContainer" unique_id=1831749352]
+mouse_filter = 2
+theme = ExtResource("1_3kfs0")
+theme_override_styles/panel = SubResource("StyleBoxTexture_rxy35")
+script = ExtResource("3_o36ix")
+
+[node name="Lines" type="VBoxContainer" parent="." unique_id=1640275271]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Who" type="HBoxContainer" parent="Lines" unique_id=1357795195]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Number" type="Label" parent="Lines/Who" unique_id=819271893]
+layout_mode = 2
+text = "P1"
+
+[node name="Button" parent="Lines/Who" unique_id=1367791561 instance=ExtResource("4_l08u6")]
+visible = false
+layout_mode = 2
+action = &"action"
+text = ""
+
+[node name="Cpu" type="TextureRect" parent="Lines/Who" unique_id=208418491]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_74i7n")
+stretch_mode = 3
+
+[node name="Score" type="HBoxContainer" parent="Lines" unique_id=1454590960]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="CoinIcon" type="TextureRect" parent="Lines/Score" unique_id=631869097]
+layout_mode = 2
+texture = SubResource("AtlasTexture_ctw07")
+stretch_mode = 3
+
+[node name="Coins" type="Label" parent="Lines/Score" unique_id=801453717]
+layout_mode = 2
+text = "0"
+
+[node name="TrophyIcon" type="TextureRect" parent="Lines/Score" unique_id=1142221761]
+layout_mode = 2
+texture = SubResource("AtlasTexture_odp7g")
+stretch_mode = 3
+
+[node name="Trophies" type="Label" parent="Lines/Score" unique_id=2093047499]
+layout_mode = 2
+text = "0"

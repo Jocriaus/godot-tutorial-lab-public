@@ -1,0 +1,221 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rules_card.gd" id="1_1ms76"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_qhdap"]
+[ext_resource type="Texture2D" path="res://assets/ui/rules_card.png" id="3_gwk4g"]
+[ext_resource type="Theme" path="res://scenes/card_theme.tres" id="4_e8llo"]
+[ext_resource type="PackedScene" path="res://shell/prompt_hint.tscn" id="5_nogr8"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons.png" id="6_ol5pv"]
+[ext_resource type="AudioStream" path="res://assets/audio/ui_confirm.wav" id="7_buk5h"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_cx33p"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_gwk4g")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ogx1n"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h22ti"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_52brx"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xb6hp"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shfmc"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jty8v"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4sgk6"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ah08l"]
+atlas = ExtResource("6_ol5pv")
+region = Rect2(96, 0, 16, 16)
+
+[node name="RulesCard" type="CanvasLayer" unique_id=1786087769]
+layer = 6
+script = ExtResource("1_1ms76")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1373865775]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.0784314, 0.0941176, 0.278431, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Dim" unique_id=1393250436]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Card" type="PanelContainer" parent="Dim/Center" unique_id=1372735268]
+layout_mode = 2
+theme = ExtResource("2_qhdap")
+theme_override_styles/panel = SubResource("StyleBoxTexture_cx33p")
+
+[node name="Lines" type="VBoxContainer" parent="Dim/Center/Card" unique_id=1816685070]
+layout_mode = 2
+theme = ExtResource("4_e8llo")
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Dim/Center/Card/Lines" unique_id=917086579]
+layout_mode = 2
+text = "Minigame"
+horizontal_alignment = 1
+
+[node name="Kind" type="Label" parent="Dim/Center/Card/Lines" unique_id=345320993]
+layout_mode = 2
+text = "Free-for-all"
+horizontal_alignment = 1
+
+[node name="Rules" type="Label" parent="Dim/Center/Card/Lines" unique_id=862417973]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+text = "The rules."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Action" type="Label" parent="Dim/Center/Card/Lines" unique_id=352206294]
+layout_mode = 2
+text = "Shove:"
+horizontal_alignment = 1
+
+[node name="Seats" type="GridContainer" parent="Dim/Center/Card/Lines" unique_id=1135723528]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="Seat1" type="HBoxContainer" parent="Dim/Center/Card/Lines/Seats" unique_id=380453965]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Seats/Seat1" unique_id=167528706]
+layout_mode = 2
+text = "P1"
+
+[node name="Button" parent="Dim/Center/Card/Lines/Seats/Seat1" unique_id=33321793 instance=ExtResource("5_nogr8")]
+visible = false
+layout_mode = 2
+action = &"action"
+text = ""
+
+[node name="Cpu" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat1" unique_id=675872128]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_ogx1n")
+stretch_mode = 3
+
+[node name="Ready" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat1" unique_id=450383363]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_h22ti")
+stretch_mode = 3
+
+[node name="Seat2" type="HBoxContainer" parent="Dim/Center/Card/Lines/Seats" unique_id=374712157]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Seats/Seat2" unique_id=491135511]
+layout_mode = 2
+text = "P2"
+
+[node name="Button" parent="Dim/Center/Card/Lines/Seats/Seat2" unique_id=2083561782 instance=ExtResource("5_nogr8")]
+visible = false
+layout_mode = 2
+action = &"action"
+text = ""
+
+[node name="Cpu" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat2" unique_id=1063325374]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_52brx")
+stretch_mode = 3
+
+[node name="Ready" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat2" unique_id=23446524]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_xb6hp")
+stretch_mode = 3
+
+[node name="Seat3" type="HBoxContainer" parent="Dim/Center/Card/Lines/Seats" unique_id=2142144432]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Seats/Seat3" unique_id=641635908]
+layout_mode = 2
+text = "P3"
+
+[node name="Button" parent="Dim/Center/Card/Lines/Seats/Seat3" unique_id=1450286092 instance=ExtResource("5_nogr8")]
+visible = false
+layout_mode = 2
+action = &"action"
+text = ""
+
+[node name="Cpu" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat3" unique_id=109240453]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_shfmc")
+stretch_mode = 3
+
+[node name="Ready" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat3" unique_id=865280485]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_jty8v")
+stretch_mode = 3
+
+[node name="Seat4" type="HBoxContainer" parent="Dim/Center/Card/Lines/Seats" unique_id=555035893]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Number" type="Label" parent="Dim/Center/Card/Lines/Seats/Seat4" unique_id=1115793905]
+layout_mode = 2
+text = "P4"
+
+[node name="Button" parent="Dim/Center/Card/Lines/Seats/Seat4" unique_id=1234584655 instance=ExtResource("5_nogr8")]
+visible = false
+layout_mode = 2
+action = &"action"
+text = ""
+
+[node name="Cpu" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat4" unique_id=546938326]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_4sgk6")
+stretch_mode = 3
+
+[node name="Ready" type="TextureRect" parent="Dim/Center/Card/Lines/Seats/Seat4" unique_id=1251608192]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_ah08l")
+stretch_mode = 3
+
+[node name="CloseTimer" type="Timer" parent="." unique_id=136987388]
+one_shot = true
+
+[node name="ReadySound" type="AudioStreamPlayer" parent="." unique_id=1880898534]
+stream = ExtResource("7_buk5h")
+bus = &"SFX"

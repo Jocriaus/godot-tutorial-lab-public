@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/minigame.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/quick_draw.gd" id="2_draw"]
+[ext_resource type="Resource" path="res://data/minigames/quick_draw.tres" id="3_data"]
+[ext_resource type="SpriteFrames" path="res://assets/art/bell.tres" id="4_bell"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_bell.wav" id="5_ring"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_false.wav" id="6_false"]
+
+[node name="QuickDraw" instance=ExtResource("1_base")]
+script = ExtResource("2_draw")
+data = ExtResource("3_data")
+
+[node name="Bell" type="AnimatedSprite2D" parent="."]
+position = Vector2(160, 64)
+sprite_frames = ExtResource("4_bell")
+animation = &"still"
+
+[node name="RoundTimer" type="Timer" parent="."]
+process_callback = 0
+one_shot = true
+
+[node name="BellSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_ring")
+bus = &"SFX"
+
+[node name="FalseSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_false")
+bus = &"SFX"

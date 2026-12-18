@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/debug_pads.gd" id="1_pads"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit.tres" id="2_theme"]
+
+[node name="DebugPads" type="CanvasLayer"]
+process_mode = 3
+layer = 30
+script = ExtResource("1_pads")
+
+[node name="Panel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 4.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+
+[node name="Lines" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Lines"]
+layout_mode = 2
+text = "Pretend controller"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Panel/Lines"]
+layout_mode = 2
+text = "Pad 4: unplugged"
+horizontal_alignment = 1
+
+[node name="Plug" type="Button" parent="Panel/Lines"]
+layout_mode = 2
+focus_mode = 0
+text = "Plug in Pad 4"
+
+[node name="Keys" type="Label" parent="Panel/Lines"]
+layout_mode = 2
+text = "Stick: I J K L
+A: U  B: O  Start: P"
+horizontal_alignment = 1

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MinigameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigame_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "last_one_standing"
+display_name = "Last One Standing"
+rules = "Stay on the raft as its planks sink. Shove the others in!"
+scene = "res://scenes/minigames/last_one_standing.tscn"

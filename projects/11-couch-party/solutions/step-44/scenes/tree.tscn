@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/party_shadows.png" id="1_vplca"]
+[ext_resource type="Texture2D" path="res://assets/art/props_big.png" id="2_viusy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qd6xs"]
+size = Vector2(12, 6)
+
+[node name="Tree" type="Node2D" unique_id=1783196110]
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1871957190]
+modulate = Color(1, 1, 1, 0.35)
+z_index = -1
+texture = ExtResource("1_vplca")
+region_enabled = true
+region_rect = Rect2(128, 0, 32, 16)
+
+[node name="Picture" type="Sprite2D" parent="." unique_id=902162335]
+texture = ExtResource("2_viusy")
+offset = Vector2(0, -29)
+region_enabled = true
+region_rect = Rect2(64, 0, 64, 64)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=514385827]
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=962254741]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_qd6xs")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Character" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_cat_v01.tres" id="1_k4wt6"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="2_tqpsg"]
+[ext_resource type="Script" path="res://scripts/character.gd" id="3_xi03d"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_2clo_cat_v01.tres" id="4_vydng"]
+
+[resource]
+script = ExtResource("3_xi03d")
+id = "cat"
+display_name = "Cat"
+body = ExtResource("1_k4wt6")
+tail = ExtResource("4_vydng")
+hat = ExtResource("2_tqpsg")

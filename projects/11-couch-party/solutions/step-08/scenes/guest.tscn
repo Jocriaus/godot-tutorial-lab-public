@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guest.gd" id="1_hacci"]
+[ext_resource type="Texture2D" path="res://assets/art/party_shadows.png" id="2_hfk16"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_human_v01.tres" id="3_o0lx4"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_1out_party_v01.tres" id="4_30hhe"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_4har_bob_v01.tres" id="5_ju7tp"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="6_nhhdc"]
+[ext_resource type="Script" path="res://scripts/player_input.gd" id="7_hfk16"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_syrpi"]
+size = Vector2(10, 6)
+
+[node name="Guest" type="CharacterBody2D" unique_id=1588559146]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_hacci")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=596845010]
+modulate = Color(1, 1, 1, 0.4)
+z_index = -1
+texture = ExtResource("2_hfk16")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 16)
+
+[node name="Doll" type="Node2D" parent="." unique_id=1824242655]
+
+[node name="Body" type="AnimatedSprite2D" parent="Doll" unique_id=949829587]
+sprite_frames = ExtResource("3_o0lx4")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Outfit" type="AnimatedSprite2D" parent="Doll" unique_id=957349677]
+sprite_frames = ExtResource("4_30hhe")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hair" type="AnimatedSprite2D" parent="Doll" unique_id=1976194091]
+sprite_frames = ExtResource("5_ju7tp")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hat" type="AnimatedSprite2D" parent="Doll" unique_id=2038313746]
+sprite_frames = ExtResource("6_nhhdc")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1298918783]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_syrpi")
+
+[node name="PlayerInput" type="Node" parent="." unique_id=1978577329]
+script = ExtResource("7_hfk16")

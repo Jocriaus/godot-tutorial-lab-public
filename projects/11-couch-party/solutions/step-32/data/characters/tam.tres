@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Character" format=3]
+
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_human_v02.tres" id="1_tnia8"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_4har_bob_v01.tres" id="2_sixaj"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="3_nge2b"]
+[ext_resource type="Script" path="res://scripts/character.gd" id="4_fy4tm"]
+
+[resource]
+script = ExtResource("4_fy4tm")
+id = "tam"
+display_name = "Tam"
+body = ExtResource("1_tnia8")
+hair = ExtResource("2_sixaj")
+hat = ExtResource("3_nge2b")

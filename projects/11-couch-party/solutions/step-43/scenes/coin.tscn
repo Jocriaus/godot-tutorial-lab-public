@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/coin.gd" id="1_11l1o"]
+[ext_resource type="Texture2D" path="res://assets/art/party_shadows.png" id="2_d14el"]
+[ext_resource type="SpriteFrames" path="res://assets/art/coin.tres" id="3_1ikuy"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wnlwo"]
+radius = 5.0
+
+[node name="Coin" type="Area2D" unique_id=2071214119]
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+script = ExtResource("1_11l1o")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=720014828]
+modulate = Color(1, 1, 1, 0.35)
+z_index = -1
+texture = ExtResource("2_d14el")
+region_enabled = true
+region_rect = Rect2(32, 0, 32, 16)
+
+[node name="Picture" type="AnimatedSprite2D" parent="." unique_id=1601150694]
+sprite_frames = ExtResource("3_1ikuy")
+animation = &"spin"
+autoplay = "spin"
+offset = Vector2(0, -8)
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1533417187]
+position = Vector2(0, -2)
+shape = SubResource("CircleShape2D_wnlwo")

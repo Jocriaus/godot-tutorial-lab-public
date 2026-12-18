@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/doll.gd" id="1_48b15"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_0bas_human_v01.tres" id="2_kpghy"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_1out_party_v01.tres" id="3_na3qk"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_4har_bob_v01.tres" id="4_3mwwm"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_5hat_party_v01.tres" id="5_78aqm"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_2clo_fox_v01.tres" id="6_tail0"]
+[ext_resource type="SpriteFrames" path="res://assets/art/char_guest_p4_6tla_bskt_v01.tres" id="9_bskt"]
+
+[node name="Doll" type="Node2D" unique_id=1824242655]
+script = ExtResource("1_48b15")
+
+[node name="Body" type="AnimatedSprite2D" parent="." unique_id=949829587]
+sprite_frames = ExtResource("2_kpghy")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Outfit" type="AnimatedSprite2D" parent="." unique_id=957349677]
+use_parent_material = true
+sprite_frames = ExtResource("3_na3qk")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Tail" type="AnimatedSprite2D" parent="." unique_id=1707394456]
+visible = false
+sprite_frames = ExtResource("6_tail0")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hair" type="AnimatedSprite2D" parent="." unique_id=1976194091]
+sprite_frames = ExtResource("4_3mwwm")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Hat" type="AnimatedSprite2D" parent="." unique_id=2038313746]
+use_parent_material = true
+sprite_frames = ExtResource("5_78aqm")
+animation = &"idle_down"
+offset = Vector2(0, -11)
+
+[node name="Tool" type="AnimatedSprite2D" parent="."]
+visible = false
+sprite_frames = ExtResource("9_bskt")
+offset = Vector2(0, -11)

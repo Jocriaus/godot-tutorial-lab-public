@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MinigameData" format=3]
+
+[ext_resource type="Script" path="res://scripts/minigame_data.gd" id="1_npch6"]
+
+[resource]
+script = ExtResource("1_npch6")
+id = "paint_the_plaza"
+display_name = "Paint the Plaza"
+kind = 2
+rules = "Walk to paint tiles. Shove a rival to splash your colour!"
+action = "Shove"
+scene = "res://scenes/minigames/paint_the_plaza.tscn"

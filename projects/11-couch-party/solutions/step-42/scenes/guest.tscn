@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guest.gd" id="1_hacci"]
+[ext_resource type="Texture2D" path="res://assets/art/party_shadows.png" id="2_hfk16"]
+[ext_resource type="PackedScene" path="res://scenes/doll.tscn" id="3_xgyym"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_shove.wav" id="5_hacci"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hit.wav" id="6_hfk16"]
+[ext_resource type="Script" path="res://scripts/player_input.gd" id="7_hfk16"]
+[ext_resource type="SpriteFrames" path="res://assets/art/party_effects.tres" id="7_o0lx4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_splash.wav" id="8_30hhe"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_syrpi"]
+size = Vector2(10, 6)
+
+[node name="Guest" type="CharacterBody2D" unique_id=1588559146]
+collision_layer = 2
+collision_mask = 3
+motion_mode = 1
+script = ExtResource("1_hacci")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=596845010]
+modulate = Color(1, 1, 1, 0.4)
+z_index = -1
+texture = ExtResource("2_hfk16")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 16)
+
+[node name="Doll" parent="." unique_id=1824242655 instance=ExtResource("3_xgyym")]
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1298918783]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_syrpi")
+
+[node name="PlayerInput" type="Node" parent="." unique_id=1978577329]
+script = ExtResource("7_hfk16")
+
+[node name="ShoveSound" type="AudioStreamPlayer2D" parent="." unique_id=1888275968]
+stream = ExtResource("5_hacci")
+bus = &"SFX"
+
+[node name="HitSound" type="AudioStreamPlayer2D" parent="." unique_id=1752184843]
+stream = ExtResource("6_hfk16")
+bus = &"SFX"
+
+[node name="Splash" type="AnimatedSprite2D" parent="." unique_id=1266990588]
+visible = false
+position = Vector2(0, -10)
+sprite_frames = ExtResource("7_o0lx4")
+animation = &"splash"
+
+[node name="SplashSound" type="AudioStreamPlayer2D" parent="." unique_id=1208340517]
+stream = ExtResource("8_30hhe")
+bus = &"SFX"
+
+[node name="Stars" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(0, -34)
+sprite_frames = ExtResource("7_o0lx4")
+animation = &"stars"
