@@ -166,11 +166,11 @@ func test_s26_the_crowd_test() -> Variant:
 		crowd.free()
 		return err
 	var camera := crowd.get_node("Camera") as Camera3D
-	if not camera.position.is_equal_approx(Vector3(0, 14.142, 12.142)) \
-			or not camera.rotation_degrees.is_equal_approx(Vector3(-45, 0, 0)) \
-			or not is_equal_approx(camera.fov, 40.0):
+	if not camera.position.is_equal_approx(Vector3(0, 15, 23.981)) \
+			or not camera.rotation_degrees.is_equal_approx(Vector3(-30, 0, 0)) \
+			or not is_equal_approx(camera.fov, 20.0):
 		crowd.free()
-		return "the Camera is at (0, 14.142, 12.142), turned (-45, 0, 0), with FOV 40"
+		return "the Camera is at (0, 15, 23.981), turned (-30, 0, 0), with FOV 20"
 	add_child(crowd)
 	await _wait_physics(2)
 	var villagers := get_tree().get_nodes_in_group(&"villagers")
@@ -363,7 +363,7 @@ const LIT_SCENES: Array[String] = ["res://scenes/lamp_post.tscn", "res://scenes/
 		"res://scenes/hall.tscn", "res://scenes/guard.tscn"]
 
 
-# The map passes its shadow_distance to the sun: 100 by default, 40 where
+# The map passes its shadow_distance to the sun: 100 by default, 55 where
 # the game's camera looks.
 func test_s28_shadow_distance() -> Variant:
 	var map := (load(MAP_SCENE) as PackedScene).instantiate()
@@ -384,8 +384,8 @@ func test_s28_shadow_distance() -> Variant:
 			var scene := (load(path) as PackedScene).instantiate()
 			var distance: float = scene.get_node("Map").get(&"shadow_distance")
 			scene.free()
-			if distance != 40.0:
-				err = "%s's Map has a Shadow Distance of 40, not %s" % [path.get_file(), distance]
+			if distance != 55.0:
+				err = "%s's Map has a Shadow Distance of 55, not %s" % [path.get_file(), distance]
 				break
 	if err == "":
 		var backdrop := (load(BACKDROP_SCENE) as PackedScene).instantiate()

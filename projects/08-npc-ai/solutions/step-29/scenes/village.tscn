@@ -253,7 +253,7 @@ entries = Array[ExtResource("21_entry")]([SubResource("Resource_innkeeper_1"), S
 script = ExtResource("1_village")
 
 [node name="Map" parent="." instance=ExtResource("2_map")]
-shadow_distance = 40.0
+shadow_distance = 55.0
 
 [node name="Messenger" parent="." instance=ExtResource("3_messenger")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
@@ -403,8 +403,8 @@ script = ExtResource("4_rig")
 target = NodePath("../Messenger")
 
 [node name="Camera" type="Camera3D" parent="CameraRig"]
-transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 14.142, 14.142)
-fov = 40.0
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 15, 25.981)
+fov = 20.0
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_music")

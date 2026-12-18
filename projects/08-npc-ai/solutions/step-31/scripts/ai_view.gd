@@ -12,7 +12,7 @@ extends CanvasLayer
 
 ## How high over someone's feet their label sits, in metres: above the
 ## emotes.
-const HEIGHT := 3.25
+const HEIGHT := 2.65
 ## How often the corner's numbers change, in seconds: often enough to follow
 ## and slowly enough to read.
 const STATS_TIME := 0.5

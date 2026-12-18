@@ -48,7 +48,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 32, 16)
 
 [node name="Doll" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.414, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("3_doll")
 
 [node name="Body" type="AnimatedSprite3D" parent="Doll"]
@@ -103,10 +103,10 @@ avoidance_enabled = true
 radius = 0.4
 
 [node name="Emote" type="AnimatedSprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
 visible = false
 cast_shadow = 0
-pixel_size = 0.003
+pixel_size = 0.002
 billboard = 1
 no_depth_test = true
 fixed_size = true

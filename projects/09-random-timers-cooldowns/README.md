@@ -140,16 +140,21 @@ music and focus hand.
    file, which makes Godot skip the folder it is in.
 2. Switch back to Godot. It imports the new files, which takes a few
    seconds. The FileSystem dock now shows `assets` and `shell`.
-3. Open **Project > Project Settings**. Set **Audio > Buses > Default Bus
+3. Make the song and the rain loop. In the FileSystem dock, select
+   `assets/audio/music_farm.wav`, then click the **Import** tab beside
+   the **Scene** tab. Set **Loop Mode** to **Forward** and click
+   **Reimport** at the bottom of the dock. Do the same for
+   `sfx_rain.wav`. Leave the other sounds as they are.
+4. Open **Project > Project Settings**. Set **Audio > Buses > Default Bus
    Layout** (`default_bus_layout`) to `res://shell/default_bus_layout.tres`:
    click the folder icon at the end of the field and pick the file. This
    gives the game the Music and SFX buses the shell's volume sliders use.
-4. Click the **Globals** tab, then **Autoload**. Add the shell's five
-   autoloads, in this order. For each, click the folder icon next to
-   **Path**, pick the file, check that **Node Name** reads as below, and
-   click **Add**:
+5. Click the **Globals** tab, then **Autoload**. Add the shell's five
+   autoloads, in this order. For each, click **Select Script/Scene**, pick
+   the file and click **Open**: it joins the bottom of the list, named
+   after its file. Check that the names read as below:
 
-   | Node Name | Path |
+   | Name | Path |
    | --- | --- |
    | `Settings` | `res://shell/settings.gd` |
    | `Prompts` | `res://shell/prompts.gd` |
@@ -158,7 +163,7 @@ music and focus hand.
    | `FocusCursor` | `res://shell/focus_cursor.tscn` |
 
    Leave **Enable** ticked on all five. Close Project Settings.
-5. Double-click `shell/title.tscn` to open it. Select the `Music` node.
+6. Double-click `shell/title.tscn` to open it. Select the `Music` node.
    Drag `assets/audio/music_farm.wav` from the FileSystem dock onto
    **Stream** in the Inspector. Press **Ctrl+S**.
 
@@ -169,11 +174,14 @@ save code with the game taken out, and step 7 builds on it.
 any other scene and keeps running between scenes, so every scene can reach
 it by its name, such as `Settings` or `Saves`. The shell's menus use the
 five of them, so they work as soon as the autoloads are registered. The
-song and the rain were imported with **Loop Mode** set to Forward, and the
-sounds without, so they are ready as they are. The `.tres` files in
-`assets/art` are SpriteFrames, one for each paper-doll picture (a body, a
-smock, a hat, a tool) and for the hens, the lamp, the church bell and the
-effects, holding every animation: step 5 stacks the farmer's.
+song and the rain are each cut to exactly one loop, so with **Loop Mode**
+Forward they start again with no gap. The import settings live in a
+`.import` file Godot writes beside each file, and `starter/` holds none,
+so the two come in with **Detect From WAV**, which plays them once: their
+files mark no loop. The sounds keep it, as they should. The `.tres` files
+in `assets/art` are SpriteFrames, one for each paper-doll picture (a
+body, a smock, a hat, a tool) and for the hens, the lamp, the church bell
+and the effects, holding every animation: step 5 stacks the farmer's.
 
 **Screenshot:** ![Project Settings on the Globals tab, Autoload section: Settings, Prompts, Toast, Saves and FocusCursor are listed in that order with their paths under res://shell and Enable ticked; the five rows are boxed](../../docs/img/09/step-02.png)
 
@@ -189,10 +197,13 @@ effects, holding every animation: step 5 stacks the farmer's.
 
 ![The title screen: the Random, Timers and Cooldowns logo over New Game (in focus, with a white hand pointing at it), Continue (greyed out), Options and Quit](../../docs/img/09/step-02-game.png)
 
-**If it goes wrong:** *Running the title screen stops on an error such as
-`Identifier "Saves" not declared`.* An autoload is missing or misnamed.
-Check the five names in **Globals > Autoload** against the table: they
-must match exactly.
+**If it goes wrong:**
+
+- *Running the title screen stops on an error such as `Identifier "Saves"
+  not declared`.* An autoload is missing or misnamed. Check the five names
+  in **Globals > Autoload** against the table: they must match exactly.
+- *The music plays once and stops.* Loop Mode isn't set: do item 3 again and
+  click **Reimport**. The rain needs it too, from step 25.
 
 **Solution:** [solutions/step-02/](solutions/step-02/)
 
@@ -856,8 +867,9 @@ the farmer back there on Continue.
 1. Make a script on its own at `res://scripts/game.gd` that inherits
    `Node` (in the FileSystem dock, right-click `scripts`, **Create New >
    Script...**).
-2. In **Project > Project Settings > Globals > Autoload**, add it with the
-   Node Name `Game`, below `FocusCursor`.
+2. In **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick it and click **Open**, as in step 2: it
+   joins the list as `Game`, below `FocusCursor`.
 
 **Code:** replace `scripts/game.gd` with this:
 
@@ -4076,9 +4088,11 @@ about it through a second autoload that only carries signals.
 
 1. Make a script on its own at `res://scripts/events.gd` and paste its
    code from below.
-2. In **Project Settings > Globals > Autoload**, add it as `Events`, and
-   drag it above `Game`, so the list reads in the order the game uses
-   them. Here the order is only tidiness: Godot makes every autoload
+2. In **Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick it and click **Open**: it joins the
+   bottom of the list as `Events`. Click its up arrow once, so it sits
+   above `Game` and the list reads in the order the game uses them.
+   Here the order is only tidiness: Godot makes every autoload
    before the first one's `_ready()` runs, so `Game` can connect to
    `Events` from either place. It matters when one autoload's `_ready()`
    needs another's to have run first.
@@ -20805,8 +20819,9 @@ extends Resource
    it. Add a **TextureRect** named `Icon` to `Line`, above `Message`:
    **Visible** off, **Container Sizing > Vertical** Shrink Center,
    **Mouse > Filter** Ignore.
-4. **The autoload.** In **Project Settings > Globals > Autoload**, add
-   `shell/achievements.gd` as `Achievements`, at the end of the list.
+4. **The autoload.** In **Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick `shell/achievements.gd` and click
+   **Open**: it joins the end of the list as `Achievements`.
 
 ![green_thumb.tres in the Inspector: Id green_thumb, Title Green Thumb, Description "Pick 20 crops.", the badge as Icon, and Stat crops_harvested and Goal 20 boxed](../../docs/img/09/step-35.png)
 

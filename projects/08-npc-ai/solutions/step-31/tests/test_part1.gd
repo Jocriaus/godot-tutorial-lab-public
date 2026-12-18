@@ -171,8 +171,8 @@ func test_s02_sounds_do_not_loop() -> Variant:
 
 func test_s02_shell_autoloads() -> Variant:
 	for autoload in AUTOLOADS:
-		var setting: String = ProjectSettings.get_setting("autoload/" + autoload, "")
-		if setting.trim_prefix("*") != AUTOLOADS[autoload]:
+		var setting := _autoload_path(autoload)
+		if setting != AUTOLOADS[autoload]:
 			return "autoload %s is '%s', expected %s (Project Settings > Globals)" % [
 					autoload, setting, AUTOLOADS[autoload]]
 		if get_tree().root.get_node_or_null(autoload) == null:
@@ -436,8 +436,8 @@ func test_s04_s04_a_camera_looks_down() -> Variant:
 	var village := (load(VILLAGE_SCENE) as PackedScene).instantiate()
 	var camera := village.get_node_or_null("Camera") as Camera3D
 	var err := ""
-	if camera == null or absf(camera.rotation_degrees.x + 45.0) > 0.5 or not is_equal_approx(camera.fov, 40.0):
-		err = "the Village needs a Camera3D named Camera, Rotation (−45, 0, 0) and FOV 40"
+	if camera == null or absf(camera.rotation_degrees.x + 30.0) > 0.5 or not is_equal_approx(camera.fov, 20.0):
+		err = "the Village needs a Camera3D named Camera, Rotation (−30, 0, 0) and FOV 20"
 	village.free()
 	return err
 
@@ -522,8 +522,8 @@ func _check_messenger(messenger: Node) -> String:
 	var doll := messenger.get_node_or_null("Doll") as Node3D
 	if doll == null or doll.get_script() == null or (doll.get_script() as Script).resource_path != "res://scripts/doll.gd":
 		return "Messenger needs a Node3D named Doll with scripts/doll.gd"
-	if absf(doll.scale.y - 1.414) > 0.01 or not is_equal_approx(doll.scale.x, 1.0):
-		return "the Doll's Scale should be (1, 1.414, 1), so the camera looking down sees the figure at its true height"
+	if absf(doll.scale.y - 1.155) > 0.01 or not is_equal_approx(doll.scale.x, 1.0):
+		return "the Doll's Scale should be (1, 1.155, 1), so the camera looking down sees the figure at its true height"
 	var last := -1.0
 	for layer_name in MESSENGER_LAYERS:
 		var layer := doll.get_node_or_null(layer_name) as AnimatedSprite3D
@@ -629,6 +629,40 @@ func test_s05_camera_turns_a_quarter() -> Variant:
 		return "with the camera turned, walking up moved the messenger %s; it should go toward −X" % walked
 	if walking[0] != "walk_up":
 		return "walking away from the turned camera, the doll plays %s, expected walk_up" % walking[0]
+	return ""
+
+
+# A house between the camera and the messenger fades, roof and all, with its
+# own copy of the shared plaster, and turns solid again once the messenger
+# walks out from behind it.
+func test_s05_a_house_in_the_way_fades() -> Variant:
+	var village := await _open_village()
+	var messenger := village.get_node("Messenger") as Node3D
+	var house := village.get_node("Map/Houses/HouseWest") as Node3D
+	var walls := house.get_node("Walls") as MeshInstance3D
+	var roof := house.get_node("Roof") as MeshInstance3D
+	var other := village.get_node("Map/Houses/HouseEast/Walls") as MeshInstance3D
+	var plaster := walls.material_override as BaseMaterial3D
+	# 1 m north of the west house: the camera looks north, so the house is
+	# between them.
+	messenger.global_position = house.global_position + Vector3(0, 0, -4)
+	await _wait_physics(90)
+	var behind_walls := walls.material_override as BaseMaterial3D
+	var walls_alpha := behind_walls.albedo_color.a
+	var roof_alpha := (roof.material_override as BaseMaterial3D).albedo_color.a
+	var behind_other := other.material_override
+	messenger.position = Vector3(0, 0, 16)
+	await _wait_physics(90)
+	var after := walls.material_override
+	_close(village)
+	if behind_walls == plaster or walls_alpha > 0.5:
+		return "with the messenger behind the west house its walls should fade to about 0.3 alpha"
+	if roof_alpha > 0.5:
+		return "the roof of the house in the way should fade with the walls"
+	if behind_other != plaster or plaster.albedo_color.a < 1.0:
+		return "only the house in the way should fade; the east house shares the plaster and must stay solid"
+	if after != plaster:
+		return "once the messenger walks out from behind it the house should get its own plaster back"
 	return ""
 
 
@@ -818,8 +852,8 @@ const TEST_SAVES := "user://test_saves"
 
 
 func test_s07_game_autoload_sets_the_save_format() -> Variant:
-	var setting: String = ProjectSettings.get_setting("autoload/Game", "")
-	if setting.trim_prefix("*") != "res://scripts/game.gd":
+	var setting := _autoload_path("Game")
+	if setting != "res://scripts/game.gd":
 		return "autoload Game is '%s', expected res://scripts/game.gd" % setting
 	var order: Array[String] = []
 	for property in ProjectSettings.get_property_list():
@@ -985,3 +1019,15 @@ func _write_json(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
+
+
+# An autoload's file, such as res://shell/saves.gd, or "" if there is no
+# such autoload. The Autoload list stores a script it adds as uid://, so a
+# uid is turned back into its path.
+func _autoload_path(autoload: String) -> String:
+	var setting := str(ProjectSettings.get_setting("autoload/" + autoload, "")).trim_prefix("*")
+	if setting.begins_with("uid://"):
+		var id := ResourceUID.text_to_id(setting)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return setting

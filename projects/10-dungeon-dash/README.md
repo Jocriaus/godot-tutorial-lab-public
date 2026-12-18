@@ -172,16 +172,21 @@ with this game's logo, music and focus hand.
    file, which makes Godot skip the folder it is in.
 2. Switch back to Godot. It imports the new files, which takes a few
    seconds. The FileSystem dock now shows `assets` and `shell`.
-3. Open **Project > Project Settings**. Set **Audio > Buses > Default Bus
+3. Make the two songs loop. In the FileSystem dock, select
+   `assets/audio/music_dungeon.wav`, then click the **Import** tab beside
+   the **Scene** tab. Set **Loop Mode** to **Forward** and click
+   **Reimport** at the bottom of the dock. Do the same for
+   `music_boss.wav`. Leave the sounds as they are.
+4. Open **Project > Project Settings**. Set **Audio > Buses > Default Bus
    Layout** (`default_bus_layout`) to `res://shell/default_bus_layout.tres`:
    click the folder icon at the end of the field and pick the file. This
    gives the game the Music and SFX buses the shell's volume sliders use.
-4. Click the **Globals** tab, then **Autoload**. Add the shell's six
-   autoloads, in this order. For each, click the folder icon next to
-   **Path**, pick the file, check that **Node Name** reads as below, and
-   click **Add**:
+5. Click the **Globals** tab, then **Autoload**. Add the shell's six
+   autoloads, in this order. For each, click **Select Script/Scene**, pick
+   the file and click **Open**: it joins the bottom of the list, named
+   after its file. Check that the names read as below:
 
-   | Node Name | Path |
+   | Name | Path |
    | --- | --- |
    | `Settings` | `res://shell/settings.gd` |
    | `Prompts` | `res://shell/prompts.gd` |
@@ -191,7 +196,7 @@ with this game's logo, music and focus hand.
    | `Achievements` | `res://shell/achievements.gd` |
 
    Leave **Enable** ticked on all six. Close Project Settings.
-5. Double-click `shell/title.tscn` to open it. Select the `Music` node.
+6. Double-click `shell/title.tscn` to open it. Select the `Music` node.
    Drag `assets/audio/music_dungeon.wav` from the FileSystem dock onto
    **Stream** in the Inspector. Press **Ctrl+S**.
 
@@ -204,13 +209,17 @@ it by its name, such as `Settings` or `Saves`. The shell's menus use the
 six of them, so they work as soon as the autoloads are registered.
 `Achievements` is game 09's: this shell's title has an Achievements button,
 which it hides while the game's list of achievements is empty, as it is
-until step 28. The songs were imported with **Loop Mode** set to Forward,
-and the sounds without, so they are ready as they are. In `assets/art`,
-each `block_<piece>_<floor>.tres` is a material for one block in one
-floor's colours, and the other `.tres` files are SpriteFrames, one for each
-paper-doll layer (a body, a tunic, a hair, a helm, a sword) and for the
-enemies, the torches and the effects, holding every animation: step 4
-builds blocks from the materials, and step 6 stacks the hero's layers.
+until step 28. Each song is cut to exactly one loop, so with **Loop Mode**
+Forward it starts again with no gap. The import settings live in a
+`.import` file Godot writes beside each file, and `starter/` holds none,
+so the songs come in with **Detect From WAV**, which plays them once:
+their files mark no loop. The sounds keep it, as they should. In
+`assets/art`, each `block_<piece>_<floor>.tres` is a material for one
+block in one floor's colours, and the other `.tres` files are
+SpriteFrames, one for each paper-doll layer (a body, a tunic, a hair, a
+helm, a sword) and for the enemies, the torches and the effects, holding
+every animation: step 4 builds blocks from the materials, and step 6
+stacks the hero's layers.
 
 **Screenshot:** ![Project Settings on the Globals tab, Autoload section: Settings, Prompts, Toast, Saves, FocusCursor and Achievements are listed in that order with their paths under res://shell and Enable ticked; the six rows are boxed](../../docs/img/10/step-02.png)
 
@@ -227,10 +236,14 @@ builds blocks from the materials, and step 6 stacks the hero's layers.
 
 ![The title screen: the Dungeon Dash logo, with a sword standing in place of the space, over New Game (in focus, with a white hand pointing at it), Continue (greyed out), Options and Quit](../../docs/img/10/step-02-game.png)
 
-**If it goes wrong:** *Running the title screen stops on an error such as
-`Identifier "Achievements" not declared`.* An autoload is missing or
-misnamed. Check the six names in **Globals > Autoload** against the table:
-they must match exactly.
+**If it goes wrong:**
+
+- *Running the title screen stops on an error such as
+  `Identifier "Achievements" not declared`.* An autoload is missing or
+  misnamed. Check the six names in **Globals > Autoload** against the
+  table: they must match exactly.
+- *The music plays once and stops.* Loop Mode isn't set: do item 3 again and
+  click **Reimport**.
 
 **Solution:** [solutions/step-02/](solutions/step-02/)
 
@@ -1043,8 +1056,9 @@ put the hero back there on Continue.
 1. Make a script on its own at `res://scripts/game.gd` that inherits
    `Node` (in the FileSystem dock, right-click `scripts`, **Create New >
    Script...**).
-2. In **Project > Project Settings > Globals > Autoload**, add it with the
-   Node Name `Game`, below `Achievements`.
+2. In **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick it and click **Open**, as in step 2: it
+   joins the list as `Game`, below `Achievements`.
 
 **Code:** replace `scripts/game.gd` with this:
 
@@ -3825,8 +3839,9 @@ when one does, the camera shakes, and whoever is hit is thrown back.
 
 1. Make a script on its own, `res://scripts/feel.gd`, inheriting `Node`,
    with the first block of code below. Open **Project > Project Settings >
-   Globals > Autoload**, pick `scripts/feel.gd` in **Path**, name it
-   `Feel` and click **Add**: it goes last, after `Game`.
+   Globals > Autoload**, click **Select Script/Scene**, pick
+   `scripts/feel.gd` and click **Open**: it joins the list last, as
+   `Feel`, after `Game`.
 
    ![The Autoload list with Feel boxed, last, after Game](../../docs/img/10/step-18.png)
 2. Replace `scripts/follow_camera.gd`, `scripts/hero.gd`,
@@ -5841,8 +5856,9 @@ tell the bars through an event bus, never directly.
 
 1. Make a script on its own, `res://scripts/events.gd`, inheriting `Node`,
    with the first block of code below. Open **Project > Project Settings >
-   Globals > Autoload**, pick `scripts/events.gd` in **Path**, name it
-   `Events` and click **Add**: it goes last, after `Feel`.
+   Globals > Autoload**, click **Select Script/Scene**, pick
+   `scripts/events.gd` and click **Open**: it joins the list last, as
+   `Events`, after `Feel`.
 
    ![The Autoload list with Events boxed, last, after Feel](../../docs/img/10/step-21-bus.png)
 2. Replace `scripts/foe.gd` with the second block. Make
@@ -22011,6 +22027,10 @@ gave it. Select `assets/audio/music_dungeon.wav`: the Import dock shows
   copy it from starter/ again`:* the file was cut short while copying (in
   a test, `fx_hit.tres` cut to half its length failed with that line, and
   no other test noticed). Copy it from `starter/assets/` again.
+- *The Import dock shows **Loop Mode** Detect From WAV for
+  `music_dungeon.wav`.* Step 2's item 3 was skipped. Set it to **Forward**
+  and click **Reimport**, and the same for `music_boss.wav`: without it
+  each song plays once and stops.
 
 **Solution:** [solutions/step-42/](solutions/step-42/)
 

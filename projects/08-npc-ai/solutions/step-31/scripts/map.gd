@@ -36,7 +36,7 @@ const SKY_COLORS: Dictionary[float, Color] = {
 }
 ## The quality presets, by Settings.Quality: Low, Medium and High. Measured on
 ## an integrated GPU at night, the window lights cost the most, then the
-## render size, then MSAA, then the sun's shadow map.
+## render size; MSAA and the sun's shadow map a millisecond or less each.
 const MSAA: Array[Viewport.MSAA] = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X]
 const RENDER_SCALES: Array[float] = [0.75, 1.0, 1.0]
 const SHADOW_SIZES: Array[int] = [1024, 2048, 4096]
@@ -50,7 +50,7 @@ const MEDIUM_BELOW := 5.0
 ## How far from the camera the sun and the moon cast shadows, in metres.
 ## Godot's default, 100, draws every building in the village into the
 ## shadow map, though the farthest ground the game's camera shows is about
-## 31 m ahead of it: the village sets 40. The title's backdrop looks right
+## 43 m ahead of it: the village sets 55. The title's backdrop looks right
 ## across the village and keeps 100.
 @export var shadow_distance := 100.0
 

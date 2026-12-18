@@ -10,7 +10,7 @@ extends CanvasLayer
 
 ## How high over someone's feet their label sits, in metres: above the
 ## emotes.
-const HEIGHT := 3.25
+const HEIGHT := 2.65
 
 # Each person's label, made the first time it is needed.
 var _labels: Dictionary[Node3D, Label] = {}

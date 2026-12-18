@@ -25,6 +25,12 @@ func _use_test_settings() -> Dictionary:
 			saved[property] = value.duplicate() if value is Dictionary else value
 	settings.set(&"path", TEST_SETTINGS)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
+	# Start with every effect on, as a new settings.cfg does, whatever the
+	# player's own settings.cfg switched off.
+	if settings.get(&"effects") is Dictionary:
+		var effects := settings.get(&"effects") as Dictionary
+		for effect: Variant in effects:
+			effects[effect] = true
 	return saved
 
 

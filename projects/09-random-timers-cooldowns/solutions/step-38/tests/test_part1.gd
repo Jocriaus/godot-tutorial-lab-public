@@ -146,11 +146,13 @@ func test_s02_doll_sprite_frames() -> Variant:
 
 
 func test_s02_music_loops_forward() -> Variant:
-	var music := load("res://assets/audio/music_farm.wav") as AudioStreamWAV
-	if music == null:
-		return "music_farm.wav is missing"
-	if music.loop_mode != AudioStreamWAV.LOOP_FORWARD:
-		return "music_farm.wav's Loop Mode is %d: set it to Forward in the Import dock and Reimport" % music.loop_mode
+	for song: String in ["music_farm", "sfx_rain"]:
+		var stream := load("res://assets/audio/%s.wav" % song) as AudioStreamWAV
+		if stream == null:
+			return "%s.wav is missing" % song
+		if stream.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+			return "%s.wav's Loop Mode is %d: set it to Forward in the Import dock and Reimport" % [
+					song, stream.loop_mode]
 	return ""
 
 
@@ -166,8 +168,8 @@ func test_s02_sounds_do_not_loop() -> Variant:
 
 func test_s02_shell_autoloads() -> Variant:
 	for autoload in AUTOLOADS:
-		var setting: String = ProjectSettings.get_setting("autoload/" + autoload, "")
-		if setting.trim_prefix("*") != AUTOLOADS[autoload]:
+		var setting := _autoload_path(autoload)
+		if setting != AUTOLOADS[autoload]:
 			return "autoload %s is '%s', expected %s (Project Settings > Globals)" % [
 					autoload, setting, AUTOLOADS[autoload]]
 		if get_tree().root.get_node_or_null(autoload) == null:
@@ -788,8 +790,8 @@ const TEST_SAVES := "user://test_saves"
 
 
 func test_s07_game_autoload_sets_the_save_format() -> Variant:
-	var setting: String = ProjectSettings.get_setting("autoload/Game", "")
-	if setting.trim_prefix("*") != "res://scripts/game.gd":
+	var setting := _autoload_path("Game")
+	if setting != "res://scripts/game.gd":
 		return "autoload Game is '%s', expected res://scripts/game.gd" % setting
 	var order: Array[String] = []
 	for property in ProjectSettings.get_property_list():
@@ -972,3 +974,15 @@ func _write_json(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
+
+
+# An autoload's file, such as res://shell/saves.gd, or "" if there is no
+# such autoload. The Autoload list stores a script it adds as uid://, so a
+# uid is turned back into its path.
+func _autoload_path(autoload: String) -> String:
+	var setting := str(ProjectSettings.get_setting("autoload/" + autoload, "")).trim_prefix("*")
+	if setting.begins_with("uid://"):
+		var id := ResourceUID.text_to_id(setting)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return setting

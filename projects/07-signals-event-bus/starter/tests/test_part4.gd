@@ -20,8 +20,8 @@ var _saved_state: Dictionary = {}
 # Step 25: a focus cursor ----------------------------------------------------
 
 func test_s25_focus_cursor_scene() -> Variant:
-	var setting: String = ProjectSettings.get_setting("autoload/FocusCursor", "")
-	if setting.trim_prefix("*") != CURSOR_SCENE:
+	var setting := _autoload_path("FocusCursor")
+	if setting != CURSOR_SCENE:
 		return "add the autoload FocusCursor, %s (Project Settings > Globals); found '%s'" % [CURSOR_SCENE, setting]
 	var cursor := get_tree().root.get_node_or_null("FocusCursor") as CanvasLayer
 	if cursor == null:
@@ -1291,3 +1291,15 @@ func _open_title_as_scene() -> Control:
 	(title.get_node("Menu/NewGame") as Control).grab_focus()
 	await get_tree().process_frame
 	return title
+
+
+# An autoload's file, such as res://shell/saves.gd, or "" if there is no
+# such autoload. The Autoload list stores a script it adds as uid://, so a
+# uid is turned back into its path.
+func _autoload_path(autoload: String) -> String:
+	var setting := str(ProjectSettings.get_setting("autoload/" + autoload, "")).trim_prefix("*")
+	if setting.begins_with("uid://"):
+		var id := ResourceUID.text_to_id(setting)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return setting

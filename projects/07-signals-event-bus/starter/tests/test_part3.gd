@@ -109,7 +109,8 @@ func test_s17_s17_the_path_breaks_alone() -> Variant:
 # Step 18: the event bus -----------------------------------------------------
 
 func test_s18_events_autoload() -> Variant:
-	if ProjectSettings.get_setting("autoload/Events", "") != "*res://scripts/events.gd":
+	var setting := str(ProjectSettings.get_setting("autoload/Events", ""))
+	if _autoload_path("Events") != "res://scripts/events.gd" or not setting.begins_with("*"):
 		return "Project Settings > Globals > Autoload needs scripts/events.gd as Events, Global Variable on"
 	var events := get_tree().root.get_node_or_null("Events")
 	if events == null:
@@ -1413,3 +1414,14 @@ func _scripts_in_scene(scene_path: String) -> PackedStringArray:
 			out.append_array(_scripts_in_scene(path))
 	return out
 
+
+# An autoload's file, such as res://shell/saves.gd, or "" if there is no
+# such autoload. The Autoload list stores a script it adds as uid://, so a
+# uid is turned back into its path.
+func _autoload_path(autoload: String) -> String:
+	var setting := str(ProjectSettings.get_setting("autoload/" + autoload, "")).trim_prefix("*")
+	if setting.begins_with("uid://"):
+		var id := ResourceUID.text_to_id(setting)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return setting

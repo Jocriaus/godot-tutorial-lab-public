@@ -37,7 +37,7 @@ const SKY_COLORS: Dictionary[float, Color] = {
 ## How far from the camera the sun and the moon cast shadows, in metres.
 ## Godot's default, 100, draws every building in the village into the
 ## shadow map, though the farthest ground the game's camera shows is about
-## 31 m ahead of it: the village sets 40. The title's backdrop looks right
+## 43 m ahead of it: the village sets 55. The title's backdrop looks right
 ## across the village and keeps 100.
 @export var shadow_distance := 100.0
 

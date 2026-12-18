@@ -38,7 +38,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 32, 16)
 
 [node name="Doll" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.414, 0, 0, 0, 1, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1.155, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("3_doll")
 
 [node name="Body" type="AnimatedSprite3D" parent="Doll"]

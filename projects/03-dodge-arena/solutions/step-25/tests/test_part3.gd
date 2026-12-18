@@ -96,8 +96,8 @@ func _hit_fighter(arena: Node) -> void:
 # Step 20: hit rumble -----------------------------------------------------
 
 func test_s20_rumble_autoload() -> Variant:
-	var setting: String = ProjectSettings.get_setting("autoload/Rumble", "")
-	if setting.trim_prefix("*") != "res://scripts/rumble.gd":
+	var setting := _autoload_path("Rumble")
+	if setting != "res://scripts/rumble.gd":
 		return "autoload Rumble is '%s', expected res://scripts/rumble.gd" % setting
 	return ""
 
@@ -365,3 +365,15 @@ func test_s22_no_pause_menu_over_the_end_screen() -> Variant:
 	_restore_saves(saved)
 	_calm()
 	return "" if not menu_open else "the pause menu opened over the end screen"
+
+
+# An autoload's file, such as res://shell/saves.gd, or "" if there is no
+# such autoload. The Autoload list stores a script it adds as uid://, so a
+# uid is turned back into its path.
+func _autoload_path(autoload: String) -> String:
+	var setting := str(ProjectSettings.get_setting("autoload/" + autoload, "")).trim_prefix("*")
+	if setting.begins_with("uid://"):
+		var id := ResourceUID.text_to_id(setting)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return setting

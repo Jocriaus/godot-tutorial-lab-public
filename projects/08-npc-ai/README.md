@@ -159,11 +159,11 @@ with this game's logo, music and focus hand.
    click the folder icon at the end of the field and pick the file. This
    gives the game the Music and SFX buses the shell's volume sliders use.
 5. Click the **Globals** tab, then **Autoload**. Add the shell's five
-   autoloads, in this order. For each, click the folder icon next to
-   **Path**, pick the file, check that **Node Name** reads as below, and
-   click **Add**:
+   autoloads, in this order. For each, click **Select Script/Scene**, pick
+   the file and click **Open**: it joins the bottom of the list, named
+   after its file. Check that the names read as below:
 
-   | Node Name | Path |
+   | Name | Path |
    | --- | --- |
    | `Settings` | `res://shell/settings.gd` |
    | `Prompts` | `res://shell/prompts.gd` |
@@ -618,8 +618,8 @@ material you make yourself.
    Turned like this, each house's door faces the road. Save.
 5. **The village shows the map.** Open `village.tscn`. Drag
    `scenes/map.tscn` onto `Village`. Add a child **Camera3D** named
-   `Camera` at **Position** (0, 14.14, 22.14), **Rotation** (−45, 0, 0),
-   **FOV** 40. Save.
+   `Camera` at **Position** (0, 15, 33.981), **Rotation** (−30, 0, 0),
+   **FOV** 20. Save.
 
 **Code:** none in this step.
 
@@ -643,7 +643,8 @@ The same material further down, at the UV1 and Sampling groups:
 
 **Checkpoint:** press **F5**. The camera looks down the road from the south:
 the two houses stand on the grass either side of it, their roofs catching
-the sun and their shadows falling north-east. Close the window.
+the sun, and the west house's shadow falls north-east toward the road (the
+east house's falls off the right of the screen). Close the window.
 
 ![The game window: a dirt road running up the middle of the grass between two plaster houses with thatched roofs, one shadow falling beside the west house](../../docs/img/08/step-04-game.png)
 
@@ -661,7 +662,8 @@ the sun and their shadows falling north-east. Close the window.
 
 **Goal:** make the messenger, a paper doll of four stacked sprites standing
 in 3D, who walks and runs the way the camera sees it; and a high camera
-that follows them and turns a quarter turn at a time.
+that follows them, turns a quarter turn at a time, and fades a house that
+hides them.
 
 **Nodes and settings:**
 
@@ -678,7 +680,8 @@ that follows them and turns a quarter turn at a time.
      **Region > Enabled** on with **Rect** (0, 0, 32, 16), **Pixel Size**
      0.05, **Texture Filter** Nearest, **Geometry > Cast Shadow** Off, and
      **Sorting > Offset** −1, so it is drawn before the doll.
-   - **Node3D** named `Doll` with **Scale** (1, 1.414, 1).
+   - **Node3D** named `Doll` with **Scale** (1, 1.155, 1). The Inspector
+     shows 1.15, rounded, but keeps the 1.155 you type.
 3. **The doll's four layers.** Give `Doll` an **AnimatedSprite3D** child
    named `Body` and set:
    - **Sprite Frames:** drag `assets/art/char_folk_0bas_body_v02.tres` onto it
@@ -711,8 +714,8 @@ that follows them and turns a quarter turn at a time.
    (0, 0, 12). Add a **Node3D** named `CameraRig` at (0, 0, 12), drag
    `scripts/camera_rig.gd` onto it, and in the Inspector click **Target**,
    pick `Messenger` and click **OK**. Give `CameraRig` a child **Camera3D**
-   named `Camera` at **Position** (0, 14.142, 14.142), **Rotation**
-   (−45, 0, 0), **FOV** 40: 20 m from the rig, looking down at 45°. Save.
+   named `Camera` at **Position** (0, 15, 25.981), **Rotation**
+   (−30, 0, 0), **FOV** 20: 30 m from the rig, looking down at 30°. Save.
 
 **Code:** replace `scripts/doll.gd` with this:
 
@@ -838,7 +841,8 @@ extends Node3D
 ## A high camera that follows a target, such as the messenger. The rig sits
 ## at the target's feet and the Camera3D child hangs above and behind it, so
 ## turning the rig swings the camera round the target. camera_left and
-## camera_right turn it a quarter turn at a time.
+## camera_right turn it a quarter turn at a time. A house that stands between
+## the camera and the target fades until the target is in view again.
 
 ## The node to follow.
 @export var target: Node3D
@@ -846,10 +850,21 @@ extends Node3D
 @export var catch_up := 6.0
 ## How long a quarter turn takes, in seconds.
 @export var turn_time := 0.35
+## How see-through a house in the way gets: 0 keeps it solid, 1 hides it.
+@export_range(0.0, 1.0) var see_through := 0.7
+## How long a house takes to fade out or back in, in seconds.
+@export var fade_time := 0.2
+## How high above the target's feet the camera must see: the top of its head.
+## Anything lower, such as a hedge, never hides the target, so never fades.
+@export var aim_height := 1.4
 
 # The turn the rig is heading for, in degrees about Y.
 var _yaw := 0.0
 var _turn: Tween
+# The bodies faded now, each with its fade.
+var _faded: Dictionary[CollisionObject3D, Fade] = {}
+
+@onready var _camera: Camera3D = $Camera
 
 
 func _ready() -> void:
@@ -859,8 +874,25 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_instance_valid(target):
-		global_position = global_position.lerp(target.global_position, minf(1.0, catch_up * delta))
+	if not is_instance_valid(target):
+		return
+	global_position = global_position.lerp(target.global_position, minf(1.0, catch_up * delta))
+	var in_the_way := _bodies_between(_camera.global_position,
+			target.global_position + Vector3.UP * aim_height)
+	for body in in_the_way:
+		if not _faded.has(body):
+			_faded[body] = Fade.new(body)
+	# Each fade moves toward 1 while its body is in the way, back toward 0
+	# once it is not, and ends at 0.
+	for body: CollisionObject3D in _faded.keys():
+		var fade := _faded[body]
+		fade.amount = move_toward(fade.amount, 1.0 if body in in_the_way else 0.0,
+				delta / fade_time)
+		if fade.amount == 0.0:
+			fade.restore()
+			_faded.erase(body)
+		else:
+			fade.set_alpha(1.0 - fade.amount * see_through)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -880,24 +912,95 @@ func turn(quarters: int) -> void:
 	_turn = create_tween()
 	_turn.tween_property(self, "rotation_degrees:y", _yaw, turn_time) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+# The bodies on layer 1 (world) that the line from one point to the other
+# passes through, nearest first. Each ray stops at the first body it hits, so
+# the next one leaves the bodies already found out.
+func _bodies_between(from: Vector3, to: Vector3) -> Array[CollisionObject3D]:
+	var found: Array[CollisionObject3D] = []
+	var skip: Array[RID] = []
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var space := get_world_3d().direct_space_state
+	for i in 4:
+		query.exclude = skip
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			break
+		found.append(hit["collider"] as CollisionObject3D)
+		skip.append(hit["rid"] as RID)
+	return found
+
+
+# A body fading out or back in. Every house shares its materials with the
+# other houses, so the fade gives each of the body's meshes its own
+# see-through copy and puts the shared material back at the end.
+class Fade:
+	## How far the fade has gone: 0 is solid, 1 as see-through as it gets.
+	var amount := 0.0
+	var _meshes: Array[MeshInstance3D] = []
+	var _solid: Array[BaseMaterial3D] = []
+	var _clear: Array[BaseMaterial3D] = []
+
+	func _init(body: Node) -> void:
+		for node in body.find_children("*", "MeshInstance3D", true, false):
+			var mesh := node as MeshInstance3D
+			var solid := mesh.material_override as BaseMaterial3D
+			if solid == null:
+				continue
+			var clear := solid.duplicate() as BaseMaterial3D
+			clear.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+			mesh.material_override = clear
+			_meshes.append(mesh)
+			_solid.append(solid)
+			_clear.append(clear)
+
+	## Shows every mesh with this share of its own alpha: 1 is solid.
+	func set_alpha(alpha: float) -> void:
+		for i in _clear.size():
+			_clear[i].albedo_color.a = _solid[i].albedo_color.a * alpha
+
+	## Puts every mesh's own material back.
+	func restore() -> void:
+		for i in _meshes.size():
+			_meshes[i].material_override = _solid[i]
 ```
 
 **Why it works:** each AnimatedSprite3D draws a SpriteFrames picture flat in
 3D, at Pixel Size metres per pixel, so the 29-pixel figure stands 1.45 m
 tall. A Y-Billboard turns the picture about Y to face the camera, but keeps
-it upright. Seen from 45° above, an upright picture looks only cos 45°, or
-0.71, as tall as it is: scaling the doll 1.414 times on Y puts that back.
+it upright. Seen from 30° above, an upright picture looks only cos 30°, or
+0.87, as tall as it is: scaling the doll 1.155 times on Y puts that back.
 The layers stand in the same place, so **Sorting Offset** decides which
 is drawn over which. The doll picks its facing row from where the messenger
 heads and where the camera looks, every frame, so turning the camera turns
 the picture too. The messenger reads the stick the same way: "up" is the
 camera's forward, flattened onto the ground.
 
+The camera stands far back with a narrow lens, **FOV** 20: from 30 m away,
+near and far things differ little in size, so the village looks almost
+flat, like a 2D game's, while the 30° tilt still shows the fronts of the
+houses and the dolls. Low as it is, the camera can lose the messenger
+behind a house, so the rig keeps them in view. Each physics frame,
+`_bodies_between()` casts a ray from the camera to the top of the
+messenger's head, on physics layer 1 (world) only. A ray stops at the
+first body it hits, so it casts again with that body left out, up to four
+times. Aiming at the head leaves low things, such as hedges, solid: they
+never hide it. The houses share their plaster and thatch materials, so
+making the material see-through would fade every house. Instead a `Fade`
+gives each mesh of the house in the way its own copy of the material, with
+**Transparency** set to Alpha, Depth Pre-Pass, and lowers the copy's alpha
+a little each frame. Once the house is out of the way, the alpha climbs
+back and the fade puts the shared material back. A plain Alpha copy would
+fade too, but the house would stop casting its shadow. A mesh's own
+**Geometry > Transparency**, which fades a whole mesh at once, draws
+nothing in Compatibility.
+
 **Screenshot:** ![The 3D editor with messenger.tscn open: Doll > Body is boxed in the Scene dock, and the Inspector shows its Sprite Frames, Offset (0, 12), Pixel Size 0.05 and Billboard Y-Billboard, each boxed](../../docs/img/08/step-05.png)
 
 The Doll's stretch, with the Doll selected:
 
-![The Inspector for Doll: Transform > Scale reads 1, 1.414, 1 and is boxed](../../docs/img/08/step-05-doll.png)
+![The Inspector for Doll: Transform > Scale reads 1.0, 1.15, 1.0 and is boxed](../../docs/img/08/step-05-doll.png)
 
 **Checkpoint:** press **F5**.
 
@@ -910,17 +1013,25 @@ The Doll's stretch, with the Doll selected:
    round the messenger. Now **W** walks the way the camera looks, and the
    doll shows the side or back that the camera sees. Press **Q** to turn
    back.
+4. Walk round a house and stand just north of it, behind it as the camera
+   sees it: its walls and roof fade, and the messenger shows through them.
+   Walk out again: the house turns solid.
 
 ![The game window: the messenger in a blue tunic and brown satchel walking down the road between the two houses, a small oval shadow under their feet](../../docs/img/08/step-05-game.png)
+
+![The game window: the west house faded to a see-through ghost of its walls and thatched roof, with the messenger standing behind it, seen through the roof](../../docs/img/08/step-05-game-fade.png)
 
 **If it goes wrong:**
 
 - *The messenger looks short and wide.* The Doll's **Scale** isn't
-  (1, 1.414, 1).
+  (1, 1.155, 1).
 - *The hair or the satchel disappears behind the body.* Each layer's
   **Sorting > Offset** must be higher than the one below it.
 - *The messenger sinks into the ground.* `Shape` must be at (0, 0.7, 0):
   the capsule's bottom then touches y = 0.
+- *The game stops with an error in `camera_rig.gd` about `Camera`.* The rig
+  finds its camera with `$Camera`: the Camera3D under `CameraRig` must be
+  named `Camera`.
 
 **Solution:** [solutions/step-05/](solutions/step-05/)
 
@@ -1015,7 +1126,8 @@ safe spot the save names.
    list. Save.
 2. **The Game autoload.** Make a script on its own at
    `res://scripts/game.gd` that inherits `Node`. In **Project > Project
-   Settings > Globals > Autoload**, add it with the Node Name `Game`, below
+   Settings > Globals > Autoload**, click **Select Script/Scene**, pick it
+   and click **Open**, as in step 2: it joins the list as `Game`, below
    `FocusCursor`.
 
 **Code:** replace `scripts/game.gd` with this:
@@ -1522,7 +1634,7 @@ The red line is the path the agent asked for,
 drawn because **Debug > Enabled** is on. The Output panel still says
 `NPC AI ready`.
 
-![The game on the market square: the guard walking north past the east side of the well, a thin red line from the square's south edge round the well to the baker's stall](../../docs/img/08/step-09-game.png)
+![The game on the market square: the guard walking north past the east side of the well, a thin red line running from the square's south-east part, through the guard and past the well's north-east side, to the baker's stall](../../docs/img/08/step-09-game.png)
 
 **If it goes wrong:**
 
@@ -2046,12 +2158,12 @@ sight, the meter drains.
 **Nodes and settings:** open `guard.tscn`.
 
 1. **Emote.** Add an **AnimatedSprite3D** to `Guard`, named `Emote`, at
-   (0, 2.75, 0), just above the helmet. Drag `assets/art/village_emotes.tres`
+   (0, 2.25, 0), just above the helmet. Drag `assets/art/village_emotes.tres`
    onto its **Sprite Frames** and set **Animation** to `question`. Then set:
 
    | Property | Value | Why |
    | --- | --- | --- |
-   | **Pixel Size** | 0.003 | with Fixed Size on, the size as if 1 m from the camera: the 16 px bubble is about 47 px tall on a 720 px screen |
+   | **Pixel Size** | 0.002 | with Fixed Size on, the size as if 1 m from the camera: the 16 px bubble is about 65 px tall on a 720 px screen |
    | **Flags > Billboard** | Enabled | a full billboard faces the camera from every side; the dolls' Y-billboard stays upright |
    | **Flags > No Depth Test** | On | drawn over roofs and walls: the player always sees a guard's alarm |
    | **Flags > Fixed Size** | On | the same size on screen however far the guard is from the camera |
@@ -2350,12 +2462,12 @@ seconds, then goes. The guard keeps patrolling all the while.
 
 ![The game, the camera between the guard and the messenger: the guard walks north up the east side of the square with a small "?" bubble over their helmet; the red cone reaches the messenger, standing by the fruit stall at its far end](../../docs/img/08/step-12-game.png)
 
-![The game: the guard walks north toward the messenger 4 m ahead of them, a red "!" bubble over their helmet and the cone red](../../docs/img/08/step-12-game-alert.png)
+![The game: the guard walks north toward the messenger, about 5 m ahead of them and a little to their right, a red "!" bubble over their helmet and the cone red](../../docs/img/08/step-12-game-alert.png)
 
 **If it goes wrong:**
 
-- *The bubble is a speck.* **Fixed Size** is off, so **Pixel Size** 0.003
-  makes it 5 cm across in the world. Turn **Fixed Size** on.
+- *The bubble is a speck.* **Fixed Size** is off, so **Pixel Size** 0.002
+  makes it 3 cm across in the world. Turn **Fixed Size** on.
 - *The bubble vanishes when the guard walks behind a house.* Turn **No
   Depth Test** on.
 
@@ -3066,7 +3178,7 @@ run behind a house when you see the "!": a second out of sight and the "?"
 returns, the guard creeps to where they last saw you, and once the "?" has
 gone they walk their route again.
 
-![The game: the guard running north toward the messenger with a red "!" over their helmet, the cone red, the messenger standing ahead of them by the fruit stall](../../docs/img/08/step-13-game.png)
+![The game: the guard running north toward the messenger with a red "!" over their helmet, the cone red, the messenger standing ahead of them just east of the fruit stall](../../docs/img/08/step-13-game.png)
 
 ![The game after the catch: the messenger on the road outside the inn, its tiled roof on the left, and the message "Caught! Back to the inn." at the bottom of the screen](../../docs/img/08/step-13-game-caught.png)
 
@@ -3415,7 +3527,7 @@ walks back to the nearest corner of the market and patrols on. Try again
 and peek out while they search: they turn to you at once, the "?" already
 half grown.
 
-![The game: the guard alone on the grass north-east of the market square, a "?" over their helmet and the cone pointing north, looking round where they last saw the messenger](../../docs/img/08/step-14-game.png)
+![The game: the guard alone on the grass north-east of the market square, a "?" over their helmet and the cone pointing north-east, looking round where they last saw the messenger](../../docs/img/08/step-14-game.png)
 
 ![The game ten seconds later: the guard, with no emote, walking back south-west toward the corner of the market square, the cone ahead of them](../../docs/img/08/step-14-game-return.png)
 
@@ -3442,9 +3554,9 @@ them.
 
 1. **The event bus.** Right-click `scripts/`, choose **Create New >
    Script...**, name it `events.gd` (Inherits Node) and paste its code from
-   below. In **Project > Project Settings > Globals > Autoload**, pick the
-   script with the folder button, set **Node Name** to `Events` and click
-   **Add**, as for `Game` in step 7.
+   below. In **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick the script and click **Open**, as for
+   `Game` in step 7: it joins the list as `Events`, below `Game`.
 2. **The hiding spot script.** Make `scripts/hiding_spot.gd` (Inherits
    StaticBody3D) and paste its code. It names `Messenger`, a class the new
    `messenger.gd` below brings, so the editor marks an error in it until
@@ -5204,7 +5316,7 @@ square, and stand by its door: the prompt says Deliver. Press interact
 (**Space**, or the bottom face button): the letter on the HUD gets its
 tick, the win jingle plays and the end screen says "Delivered".
 
-![The game by the baker's door: the messenger stands beside the house, the prompt "Space Deliver" at the bottom right, the clock at 08:01 and the status panel showing the letter and 0](../../docs/img/08/step-17-game.png)
+![The game at the baker's house, the camera turned a quarter to face its door: the messenger stands beside the door, the prompt "Space Deliver" at the bottom right, the clock at 08:01 and the status panel showing the letter and 0](../../docs/img/08/step-17-game.png)
 
 ![A catch, seen with the camera turned a quarter: the guard, with "!" over the helmet, stands beside the messenger as the village darkens; the clock already reads 09:09 and the count 1](../../docs/img/08/step-17-game-caught.png)
 
@@ -5711,7 +5823,7 @@ the HUD shows the moon. Set `START_HOUR` back to `8.0`.
 
 ![The village at one in the afternoon: the sun high in the south, short shadows, the HUD showing 13:01 and a sun](../../docs/img/08/step-18-game.png)
 
-![The village at half past seven in the evening: low orange light from the west on the roofs, long shadows, a darker sky, the HUD showing 19:31 and a sun](../../docs/img/08/step-18-game-dusk.png)
+![The village at half past seven in the evening: low orange light from the west on the roofs, long shadows, everything darker and bluer, the HUD showing 19:31 and a sun](../../docs/img/08/step-18-game-dusk.png)
 
 ![The village at half past nine at night: dim blue moonlight from the east, long shadows across the square, the HUD showing 21:31 and the moon](../../docs/img/08/step-18-game-night.png)
 
@@ -6919,8 +7031,10 @@ each of them in `_enter_tree()`, before their doll starts playing.
 **Checkpoint:** press **F5** and choose **New Game**. At 08:00 the baker
 and the fruit seller stand behind their stalls with a note over their
 heads, the cloth seller behind the cloth stall, and the housekeeper chats
-at the well, with dots. Walk south to the inn: the innkeeper works at its
-door. Now set `START_HOUR` in `game.gd` to `19.5` for a moment, press
+at the well, with dots. The awnings hide the sellers from the south: press
+**E** twice to look at the market from the north, then **Q** twice to turn
+back. Walk south to the inn: the innkeeper works at its door, which faces
+east, so press **E** once to see it. Now set `START_HOUR` in `game.gd` to `19.5` for a moment, press
 **F5** and choose **New Game**, and walk north up the road to the square.
 The baker's and the fruit seller's stalls are empty, as they are home, and
 the cloth seller chats at the well. When the bell rings 20:00, the cloth
@@ -6929,9 +7043,9 @@ save, return to the title and **Continue**: everyone is back where the
 clock puts them, and the cloth seller is still indoors. Set `START_HOUR`
 back to `8.0`.
 
-![Eight in the morning at the market: the baker and the fruit seller behind their stalls, the cloth seller at the cloth stall with a note over their head, and the housekeeper chatting at the well, with dots](../../docs/img/08/step-20-game.png)
+![Eight in the morning at the market, the camera turned half round to look south: the fruit seller and the baker at work behind their stalls and the cloth seller at the cloth stall, each with a note over their head, the housekeeper chatting at the well, with dots, and the guard walking north past the cloth stall](../../docs/img/08/step-20-game.png)
 
-![Noon by the inn: the innkeeper at the door with a note, and the miller and the farmer, both in straw hats, chatting in front of the inn](../../docs/img/08/step-20-game-noon.png)
+![Noon by the inn, the camera turned a quarter to face its door: the innkeeper at the door with a note, between the miller and the farmer, both in straw hats, chatting with dots](../../docs/img/08/step-20-game-noon.png)
 
 **If it goes wrong:**
 
@@ -8429,7 +8543,7 @@ to their places and carry on. Then set
 inn yard, standing a while at each spot, instead of working at the door.
 Set `START_HOUR` back to `8.0`.
 
-![Eight in the morning at the market: the guard, with a "!" and a red cone, chases the messenger past the well, and the housekeeper has stepped out of the way, south of the well; the fruit seller and the cloth seller have left their stalls too](../../docs/img/08/step-22-game.png)
+![Eight in the morning at the market: the guard, with a "!" and a red cone, comes west across the square at the messenger, who stands just east of the well, and the housekeeper has stepped out of the way, to the well's south-east side](../../docs/img/08/step-22-game.png)
 
 **If it goes wrong:**
 
@@ -9291,7 +9405,7 @@ Then go in again through the gap in the hedge on the
 grounds' east side: no villager can see you there, so only the manor
 watch's own eyes matter.
 
-![Ten in the morning: the messenger stands inside the manor gate; the baker runs in at the gate with "!" over their head to tell the manor watch, and the fruit seller, "!" too, sets off from the fruit stall for the market guard, whose cone lies across the square](../../docs/img/08/step-23-game.png)
+![Ten in the morning: the messenger stands inside the manor gate, at the manor's door; the baker, "!" over their head, hurries from their stall toward the gate to tell the manor watch, out of the picture beyond the wall, and the fruit seller, "!" too, sets off from the fruit stall for the market guard, whose cone lies across the square](../../docs/img/08/step-23-game.png)
 
 **If it goes wrong:**
 
@@ -11348,7 +11462,7 @@ extends CanvasLayer
 
 ## How high over someone's feet their label sits, in metres: above the
 ## emotes.
-const HEIGHT := 3.25
+const HEIGHT := 2.65
 
 # Each person's label, made the first time it is needed.
 var _labels: Dictionary[Node3D, Label] = {}
@@ -11620,7 +11734,7 @@ labels, lines and triangles all go. Pause, and in **Options >
 Controls**, at the bottom, *Show the AI* is bound to **F3** and
 **Back**. Untick **Visible Navigation** when you are done.
 
-![Ten in the morning at the market with the AI view on: the mesh's cyan triangles over the ground, FollowSchedule over DoActivity over the housekeeper chatting at the well and the cloth seller at work, Patrol over the guard beside the cloth seller, the two labels running into each other, and Report over TellGuard over the fruit seller, a red line running from her to the guard](../../docs/img/08/step-25-game.png)
+![Ten in the morning at the market with the AI view on, the camera turned a quarter to look west: the mesh's cyan triangles over the ground; FollowSchedule over DoActivity over the housekeeper chatting at the well, and again over the cloth seller's note, the cloth seller hidden behind the guard; Patrol over the guard, running into those labels; and Report over TellGuard over the fruit seller, a red line running from her to the guard](../../docs/img/08/step-25-game.png)
 
 ![Options, Controls, scrolled to the bottom: Show the AI is bound to F3 and Back, under Pause](../../docs/img/08/step-25-game-controls.png)
 
@@ -11655,9 +11769,10 @@ of forty villagers.
 
 1. **The measuring node.** Create `scripts/ai_stats.gd` with its code
    from below. Open **Project > Project Settings**, click the **Globals**
-   tab, then **Autoload**. Choose `scripts/ai_stats.gd` as the **Path**,
-   type `AiStats` as the **Node Name**, click **Add** and leave **Enable**
-   ticked. It goes in under `Events`. Close Project Settings.
+   tab, then **Autoload**. Click **Select Script/Scene**, pick
+   `scripts/ai_stats.gd` and click **Open**: it joins the list as
+   `AiStats`, under `Events`, with **Enable** ticked. Close Project
+   Settings.
 2. **The scripts.** Replace `scripts/guard.gd` and `scripts/villager.gd`
    with their code from below. Each tells `AiStats` how long it spent
    thinking and when it got a new path.
@@ -11669,7 +11784,7 @@ of forty villagers.
    | --- | --- | --- | --- |
    | `CrowdTest` | Node3D | (root) | **Script** `scripts/crowd_test.gd` |
    | `Map` | `map.tscn` (drag it in from the FileSystem dock) | `CrowdTest` | as it comes |
-   | `Camera` | Camera3D | `CrowdTest` | **Transform > Position** (0, 14.142, 12.142); **Rotation** (−45, 0, 0); **FOV** 40 |
+   | `Camera` | Camera3D | `CrowdTest` | **Transform > Position** (0, 15, 23.981); **Rotation** (−30, 0, 0); **FOV** 20 |
 
    Select `CrowdTest`: the Inspector shows the script's **Count** (40)
    and **Places**, the five places the crowd shares out. Save.
@@ -12580,10 +12695,10 @@ path only when it matters; then the monitors show the difference.
 **Nodes and settings:**
 
 1. **Turns.** Create `scripts/turns.gd` with its code from below. In
-   **Project > Project Settings > Globals > Autoload**, choose it as the
-   **Path**, type `Turns` as the **Node Name** and click **Add**: it goes
-   in under `AiStats`. Close Project Settings. Do this first: the new
-   `villager.gd` calls `Turns`.
+   **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick it and click **Open**: it joins the list
+   as `Turns`, under `AiStats`. Close Project Settings. Do this first: the
+   new `villager.gd` calls `Turns`.
 2. **The scripts.** Replace `scripts/villager.gd`, `scripts/ai_stats.gd`
    and `scripts/guard_states/chase.gd` with their code from below. No
    scene changes.
@@ -13160,7 +13275,7 @@ runs you down.
 ### Step 28: A shadow and light budget
 
 **Goal:** the sun draws its shadows only as far as the game's camera can
-see, which takes a sixth to a half of the draw calls off each frame,
+see, which takes a sixth to a third of the draw calls off each frame,
 depending on where you stand, and every other light stays without shadows and inside Compatibility's
 limit of lights per object.
 
@@ -13170,10 +13285,10 @@ limit of lights per object.
    adds one setting, **Shadow Distance**, and `_ready()` hands it to the
    Sun.
 2. **The village.** Open `scenes/village.tscn`, select `Map` and set
-   **Shadow Distance** to `40` in the Inspector (a narrow Inspector cuts
+   **Shadow Distance** to `55` in the Inspector (a narrow Inspector cuts
    the name short, to *Shadow Dist*). Save.
 3. **The crowd test.** Do the same in `scenes/crowd_test.tscn`: `Map`,
-   **Shadow Distance** `40`. Leave `map.tscn` itself, and so the title's
+   **Shadow Distance** `55`. Leave `map.tscn` itself, and so the title's
    backdrop, at `100`: the title's camera looks right across the village.
 4. **The other lights.** Nothing to change here, only to check. Open
    `scenes/lamp_post.tscn`, `scenes/house.tscn` and `scenes/hall.tscn` and
@@ -13227,7 +13342,7 @@ const SKY_COLORS: Dictionary[float, Color] = {
 ## How far from the camera the sun and the moon cast shadows, in metres.
 ## Godot's default, 100, draws every building in the village into the
 ## shadow map, though the farthest ground the game's camera shows is about
-## 31 m ahead of it: the village sets 40. The title's backdrop looks right
+## 43 m ahead of it: the village sets 55. The title's backdrop looks right
 ## across the village and keeps 100.
 @export var shadow_distance := 100.0
 
@@ -13298,15 +13413,16 @@ static func _gradient(colors: Dictionary[float, Color]) -> Gradient:
 **Why it works:** before each frame, a DirectionalLight3D draws its
 shadow map: every object that casts a shadow within its **Max Distance**
 of the camera is drawn again, as the sun sees it. Godot's default, 100 m,
-takes in the whole village. But the game's camera, 20 m out at 45
-degrees, shows no ground farther than about 31 m ahead of it (straight
-ahead, which is how the distance is measured), so most of that drawing
-was for shadows nobody could see. At 40 m the shadows only begin to fade
-at 32 m (**Fade Start** is 0.8 of the distance), past the top of the
-screen. Measured at the market: 409 draw calls at noon fall to 275, and
-369 at night, by moonlight, to 260; at the west edge, 317 at noon to 162.
+takes in the whole village. But the game's camera, 30 m out at 30
+degrees with its narrow lens, shows no ground farther than about 43 m
+ahead of it (straight ahead, which is how the distance is measured), so
+much of that drawing was for shadows nobody could see. At 55 m the
+shadows only begin to fade at 44 m (**Fade Start** is 0.8 of the
+distance), past the top of the screen. Measured at the market: 280 draw
+calls at noon fall to 223, and 281 at night, by moonlight, to 237; at the
+west edge, 191 at noon to 123.
 
-![The village scene with Map selected and boxed in the Scene dock, and its Shadow Distance, 40.0, boxed in the Inspector; the 3D view shows the market from above](../../docs/img/08/step-28.png)
+![The village scene with Map selected and boxed in the Scene dock, and its Shadow Distance, 55.0, boxed in the Inspector; the 3D view shows the market from above](../../docs/img/08/step-28.png)
 
 The setting belongs to the Map instance in each scene, not to
 `map.tscn`, because the title's backdrop uses the same map with a camera
@@ -13319,8 +13435,8 @@ Compatibility, a light without shadows adds no draw calls: each mesh is
 drawn once, with the lights that reach it worked out in its shader, up to
 **Max Lights Per Object**; past that, the extra lights are left off that
 mesh. A light with shadows draws a shadow map of its own: one lamp's
-shadows cost about 25 more draw calls at the market at night (260 to
-285), all four lamps' 120. The village never reaches the limit: at night,
+shadows cost about 30 more draw calls at the market at night (243 to
+271), all four lamps' 120. The village never reaches the limit: at night,
 a picture with the limit raised to 32 is the same as at 8, pixel for
 pixel.
 
@@ -13335,15 +13451,15 @@ draw calls either. Measure first: here, the shadow distance was the cost.
 **Checkpoint:** open `scenes/crowd_test.tscn`, set its Map's **Shadow
 Distance** back to `100` for a moment and press **F6**. In **Debugger >
 Monitors**, tick **Raster > Total Objects Drawn** and **Total Draw
-Calls**: about 545 each. Close the game, set **Shadow Distance** to `40`
-and press **F6** again: about 413, a quarter fewer. Save the scene at
-`40`. Then press **F5** and play into the afternoon: the shadows of the
+Calls**: about 399 each. Close the game, set **Shadow Distance** to `55`
+and press **F6** again: about 358, a tenth fewer. Save the scene at
+`55`. Then press **F5** and play into the afternoon: the shadows of the
 houses, the stalls and the lamp posts look as they did, right to the top
 of the screen.
 
-![The crowd test running, with the Debugger's Monitors tab open under the 3D view: Raster's Total Objects Drawn and Total Draw Calls ticked and boxed, both 413, and their graphs flat at 413; the Inspector shows the crowd test's Map with Shadow Distance 40.0](../../docs/img/08/step-28-monitors.png)
+![The crowd test running, with the Debugger's Monitors tab open under the 3D view: Raster's Total Objects Drawn and Total Draw Calls ticked and boxed, both 358, and their graphs flat at 358; the Inspector shows the crowd test's Map with Shadow Distance 55.0](../../docs/img/08/step-28-monitors.png)
 
-![The village at 16:31, the messenger on the road south of the market: the long afternoon shadows of the houses, the lamp posts and the well reach the top of the screen, as before](../../docs/img/08/step-28-game.png)
+![The village at 16:31, the messenger on the road south of the market: the long afternoon shadows of the houses and the lamp posts reach the top of the screen, where the market square begins, as before](../../docs/img/08/step-28-game.png)
 
 **If it goes wrong:**
 
@@ -13352,10 +13468,10 @@ of the screen.
 - *Total Draw Calls doesn't change.* The scene you ran still has its Map
   at `100`, or `map.gd` has no `_ready()`, so the Sun keeps its own 100.
 - *Shadows fade out partway up the screen.* Shadow Distance is too short:
-  `4` instead of `40`, say. Shadows fade from 0.8 of it.
+  `5` instead of `55`, say. Shadows fade from 0.8 of it.
 - *The title's backdrop loses its far shadows.* Shadow Distance was set
   in `map.tscn` itself, so every Map has it. Set it back to `100` there
-  (the arrow next to it resets it) and set `40` on the village's and the
+  (the arrow next to it resets it) and set `55` on the village's and the
   crowd test's Map.
 
 **Solution:** [solutions/step-28/](solutions/step-28/)
@@ -13814,7 +13930,7 @@ const SKY_COLORS: Dictionary[float, Color] = {
 }
 ## The quality presets, by Settings.Quality: Low, Medium and High. Measured on
 ## an integrated GPU at night, the window lights cost the most, then the
-## render size, then MSAA, then the sun's shadow map.
+## render size; MSAA and the sun's shadow map a millisecond or less each.
 const MSAA: Array[Viewport.MSAA] = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X]
 const RENDER_SCALES: Array[float] = [0.75, 1.0, 1.0]
 const SHADOW_SIZES: Array[int] = [1024, 2048, 4096]
@@ -13828,7 +13944,7 @@ const MEDIUM_BELOW := 5.0
 ## How far from the camera the sun and the moon cast shadows, in metres.
 ## Godot's default, 100, draws every building in the village into the
 ## shadow map, though the farthest ground the game's camera shows is about
-## 31 m ahead of it: the village sets 40. The title's backdrop looks right
+## 43 m ahead of it: the village sets 55. The title's backdrop looks right
 ## across the village and keeps 100.
 @export var shadow_distance := 100.0
 
@@ -14011,7 +14127,7 @@ extends CanvasLayer
 
 ## How high over someone's feet their label sits, in metres: above the
 ## emotes.
-const HEIGHT := 3.25
+const HEIGHT := 2.65
 ## How often the corner's numbers change, in seconds: often enough to follow
 ## and slowly enough to read.
 const STATS_TIME := 0.5
@@ -14117,14 +14233,14 @@ most a frame can take at 60 a second; 1080p is the picture drawn at
 
 | Preset | Night, 720p | Night, 1080p | Noon, 1080p |
 | --- | --- | --- | --- |
-| High: MSAA 2×, shadow map 4096, window lights | 10.0 | 22.8 | 9.7 |
-| Medium: no MSAA, shadow map 2048, no window lights | 3.8 | 8.2 | 6.9 |
-| Low: as Medium, shadow map 1024, drawn at 75 % | 3.1 | 5.0 | 4.1 |
+| High: MSAA 2×, shadow map 4096, window lights | 10.7 | 22.9 | 9.9 |
+| Medium: no MSAA, shadow map 2048, no window lights | 4.5 | 8.7 | 7.3 |
+| Low: as Medium, shadow map 1024, drawn at 75 % | 2.9 | 5.4 | 4.7 |
 
 The windows' AreaLight3Ds cost the most: each one is worked out for
 every pixel it reaches. Medium leaves them off; the windows still glow,
 and the `Lit` areas the guards go by are still there, so the game plays
-the same at every quality. On the laptop's discrete GPU, High takes 2.4
+the same at every quality. On the laptop's discrete GPU, High takes 2.8
 ms at most. `Settings` only keeps the number and sends `applied`; the
 `Map`, which every 3D scene has, does the rest: the screen's **MSAA 3D**
 and **Scaling 3D Scale**, the sun's shadow map with
@@ -14161,9 +14277,9 @@ it, Low looks a little softer, and the GPU's time drops. Set
 
 ![The title's Options screen over the village at dusk: the hand points at the Quality: High button, boxed in yellow, below Fullscreen and Large text](../../docs/img/08/step-29-game-options.png)
 
-![The village at 22:03 on High, on the road south of the market, with the AI view on: warm light from the windows lies across the road and the grass between the houses; the bottom-left corner reads NVIDIA GeForce RTX 3070 Laptop GPU, High, 166 fps, GPU 1.5 ms](../../docs/img/08/step-29-game.png)
+![The village at 22:03 on High, on the road south of the market, with the AI view on: warm light from the windows lies across the road and the grass between the houses; the bottom-left corner reads NVIDIA GeForce RTX 3070 Laptop GPU, High, 165 fps, GPU 1.2 ms](../../docs/img/08/step-29-game.png)
 
-![The same spot on Low: the windows still glow, but the road and the grass between the houses are dark except under the lamps, and the picture is a little softer; the corner reads Low, 165 fps, GPU 0.6 ms](../../docs/img/08/step-29-game-low.png)
+![The same spot on Low: the windows still glow, but the road and the grass between the houses are dark except under the lamps, and the picture is a little softer; the corner reads Low, 165 fps, GPU 0.5 ms](../../docs/img/08/step-29-game-low.png)
 
 **If it goes wrong:**
 
@@ -14293,9 +14409,9 @@ while with a controller: deliver a letter, hide from a guard. Then, in
 the graphics settings, click `NPC AI.exe` and **Remove**. A computer with
 one GPU shows the same one both times.
 
-![The exported game on the laptop's discrete GPU, at 22:08 on the road south of the market with the AI view on; the corner reads NVIDIA GeForce RTX 3070 Laptop GPU, High, 165 fps, GPU 1.5 ms](../../docs/img/08/step-30-discrete.png)
+![The exported game on the laptop's discrete GPU, at 22:08 on the road south of the market with the AI view on; the corner reads NVIDIA GeForce RTX 3070 Laptop GPU, High, 156 fps, GPU 1.6 ms](../../docs/img/08/step-30-discrete.png)
 
-![The same build and spot on the integrated GPU, set to Power saving in Windows; Medium turns the window lights off, so the grass beside the houses is darker, and the corner reads Intel(R) UHD Graphics, Medium, 148 fps, GPU 3.9 ms](../../docs/img/08/step-30-integrated.png)
+![The same build and spot on the integrated GPU, set to Power saving in Windows; Medium turns the window lights off, so the grass beside the houses is darker, and the corner reads Intel(R) UHD Graphics, Medium, 165 fps, GPU 4.4 ms](../../docs/img/08/step-30-integrated.png)
 
 **If it goes wrong:**
 
@@ -14455,12 +14571,12 @@ options.
 Scene).
 
 - PASS lines appear one after another for about half a minute.
-- At the end the top line reads **160 passed, 0 failed, 0 pending**, and
+- At the end the top line reads **161 passed, 0 failed, 0 pending**, and
   every line is a green PASS.
 - Press **Up** and **Down**, or the D-pad or the stick, to scroll. Press
   **Escape**, or **B**, to close the window.
 
-![The test screen after the run: "160 passed, 0 failed, 0 pending" at the top, then green PASS lines ending with test_s30_no_paths_out_of_a_scene, a scroll bar on the right, and the keys along the bottom](../../docs/img/08/step-31-game.png)
+![The test screen after the run: "161 passed, 0 failed, 0 pending" at the top, then green PASS lines ending with test_s30_no_paths_out_of_a_scene, a scroll bar on the right, and the keys along the bottom](../../docs/img/08/step-31-game.png)
 
 **If it goes wrong:** *a red line reads `FAIL test_s14_...` or another
 step's number.* The number after `test_s` is the step to look at again, and

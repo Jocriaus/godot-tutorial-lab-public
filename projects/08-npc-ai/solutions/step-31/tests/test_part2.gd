@@ -1125,7 +1125,8 @@ const HIDING_SCENES: Dictionary[String, String] = {
 
 
 func test_s15_event_bus() -> Variant:
-	if ProjectSettings.get_setting("autoload/Events", "") != "*res://scripts/events.gd":
+	var setting := str(ProjectSettings.get_setting("autoload/Events", ""))
+	if _autoload_path("Events") != "res://scripts/events.gd" or not setting.begins_with("*"):
 		return "add scripts/events.gd as an autoload named Events (Project Settings > Globals > Autoload)"
 	var events := get_tree().root.get_node_or_null("Events")
 	if events == null or not events.has_signal(&"noise_made"):
@@ -3790,9 +3791,21 @@ func test_s25_the_ai_view() -> Variant:
 func _check_label_over(village: Node, view: CanvasLayer) -> String:
 	var camera := village.get_viewport().get_camera_3d()
 	var guard := village.get_node("Guard") as Node3D
-	var head := camera.unproject_position(guard.global_position + Vector3.UP * 3.25) / AI_VIEW_SCALE
+	var head := camera.unproject_position(guard.global_position + Vector3.UP * 2.65) / AI_VIEW_SCALE
 	for label: Label in view.get_node("Labels").get_children():
 		var middle := label.position + Vector2(label.size.x / 2.0, label.size.y)
 		if label.visible and label.text == guard.call(&"thinking") and middle.distance_to(head) <= 1.0:
 			return ""
-	return "the guard's label sits centred over their head, its bottom 3.25 m above their feet, at %s on the layer" % head
+	return "the guard's label sits centred over their head, its bottom 2.65 m above their feet, at %s on the layer" % head
+
+
+# An autoload's file, such as res://shell/saves.gd, or "" if there is no
+# such autoload. The Autoload list stores a script it adds as uid://, so a
+# uid is turned back into its path.
+func _autoload_path(autoload: String) -> String:
+	var setting := str(ProjectSettings.get_setting("autoload/" + autoload, "")).trim_prefix("*")
+	if setting.begins_with("uid://"):
+		var id := ResourceUID.text_to_id(setting)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return setting

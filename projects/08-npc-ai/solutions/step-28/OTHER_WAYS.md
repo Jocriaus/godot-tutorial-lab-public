@@ -4,12 +4,12 @@ Other ways to build what step 28 of [08 NPC AI](../../README.md) builds, in code
 
 Marks: **(API checked)** every engine name in the snippet exists in Godot 4.7.2 and the snippet parses; **(run)** what it does was also measured in a small test script (a probe); **(not run)** an editor action, a command line or a sketch.
 
-Lesson's way: the sun's **Max Distance** cut to 40 m on the village's Map, every other light without
+Lesson's way: the sun's **Max Distance** cut to 55 m on the village's Map, every other light without
 shadows, and Max Lights Per Object left at 8.
 
 Other ways:
 - ★ **Fewer shadow splits.** The sun is on PSSM 4 Splits, so the shadow casters are drawn up to four
-  times. A camera that looks down over 31 m may do with **PSSM 2 Splits** or **Orthogonal**. Trade-off:
+  times. A camera that sees 43 m ahead may do with **PSSM 2 Splits** or **Orthogonal**. Trade-off:
   blurrier shadows close to the camera, and fewer draw calls; measure both, as the step does (not
   measured here). (API checked)
 

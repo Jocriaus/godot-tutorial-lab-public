@@ -153,11 +153,11 @@ music.
    click the folder icon at the end of the field and pick the file. This
    gives the game the Music and SFX buses the shell's volume sliders use.
 5. Click the **Globals** tab, then **Autoload**. Add the shell's four
-   autoloads, in this order. For each, click the folder icon next to
-   **Path**, pick the file, check that **Node Name** reads as below, and
-   click **Add**:
+   autoloads, in this order. For each, click **Select Script/Scene**, pick
+   the file and click **Open**: it joins the bottom of the list, named
+   after its file. Check that the names read as below:
 
-   | Node Name | Path |
+   | Name | Path |
    | --- | --- |
    | `Settings` | `res://shell/settings.gd` |
    | `Prompts` | `res://shell/prompts.gd` |
@@ -948,9 +948,10 @@ Continue puts them back there.
 
 1. Make a script on its own: right-click `scripts`, **Create New >
    Script...**, **Inherits** `Node`, **Path** `res://scripts/game.gd`.
-2. Open **Project > Project Settings > Globals > Autoload** and add
-   `res://scripts/game.gd` as `Game`, below `Saves`. Close Project
-   Settings.
+2. Open **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick `scripts/game.gd` and click **Open**, as
+   in step 2. It joins the bottom of the list as `Game`, below `Saves`.
+   Close Project Settings.
 
    ![Project Settings' Globals > Autoload list: Settings, Prompts, Toast, Saves and Game, all enabled, with Saves and Game boxed](../../docs/img/07/step-07.png)
 3. **A second way in.** Open `hall.tscn`. Select `Start` under `Entries`,
@@ -4119,10 +4120,11 @@ the HUD can show the total without knowing where coins come from.
    Script...**, **Inherits** `Node`, **Path** `res://scripts/events.gd`,
    and fill it with the code below.
 2. **Make it an autoload.** Open **Project > Project Settings > Globals >
-   Autoload** and add `res://scripts/events.gd` as `Events`. It goes below
-   `Game`, and that is fine: Godot makes every autoload before it adds any
-   of them to the game, so `Events` already exists when `Game`'s
-   `_ready()` connects to it. Close Project Settings.
+   Autoload**, click **Select Script/Scene**, pick `scripts/events.gd` and
+   click **Open**. It joins the list as `Events`, below `Game`, and that
+   is fine: Godot makes every autoload before it adds any of them to the
+   game, so `Events` already exists when `Game`'s `_ready()` connects to
+   it. Close Project Settings.
 
    ![Project Settings' Globals > Autoload list: Settings, Prompts, Toast, Saves, Game and Events, all enabled, with Game and Events boxed](../../docs/img/07/step-18.png)
 3. **Rewire the coin.** Replace `scripts/coin.gd`, `scripts/game.gd` and
@@ -6606,9 +6608,10 @@ while the keyboard or a controller is in use.
 
    ![The Hand selected: the Inspector boxes Sprite Frames and Centered unticked, and the SpriteFrames panel below shows the default animation at 3 FPS with Autoplay on Load boxed and its two frames, the gloved hand pointing right](../../docs/img/07/step-25-hand.png)
 3. **The autoload.** In **Project > Project Settings > Globals >
-   Autoload**, pick `res://shell/focus_cursor.tscn`, **Node Name**
-   `FocusCursor`, and click **Add**. A scene can be an autoload too: the
-   cursor then lives above every scene the game changes to.
+   Autoload**, click **Select Script/Scene**, pick
+   `shell/focus_cursor.tscn` and click **Open**. It joins the bottom of
+   the list as `FocusCursor`. A scene can be an autoload too: the cursor
+   then lives above every scene the game changes to.
 
    ![The Autoload list with FocusCursor, res://shell/focus_cursor.tscn, boxed under Settings, Prompts, Toast, Saves, Game and Events](../../docs/img/07/step-25-autoload.png)
 4. **One tick, not two.** Each menu played `ui_move` itself when its focus

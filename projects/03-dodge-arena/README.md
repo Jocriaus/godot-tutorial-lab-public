@@ -140,11 +140,11 @@ music.
    click the folder icon at the end of the field and pick the file. This
    gives the game the Music and SFX buses the shell's volume sliders use.
 5. Click the **Globals** tab, then **Autoload**. Add the shell's four
-   autoloads, in this order. For each, click the folder icon next to
-   **Path**, pick the file, check that **Node Name** reads as below, and
-   click **Add**:
+   autoloads, in this order. For each, click **Select Script/Scene**, pick
+   the file and click **Open**: it joins the bottom of the list, named
+   after its file. Check that the names read as below:
 
-   | Node Name | Path |
+   | Name | Path |
    | --- | --- |
    | `Settings` | `res://shell/settings.gd` |
    | `Prompts` | `res://shell/prompts.gd` |
@@ -753,9 +753,10 @@ check that a save round-trips through the shell's save slots.
 
 1. Make a script on its own: right-click `scripts`, **Create New >
    Script...**, **Inherits** `Node`, **Path** `res://scripts/game.gd`.
-2. Open **Project > Project Settings > Globals > Autoload** and add
-   `res://scripts/game.gd` as `Game`, below `Saves`. Close Project
-   Settings.
+2. Open **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick `scripts/game.gd` and click **Open**, as
+   in step 2. It joins the bottom of the list as `Game`, below `Saves`.
+   Close Project Settings.
 
 **Code:** replace `scripts/game.gd` with this:
 
@@ -4387,9 +4388,10 @@ the keyboard is in use.
 
 1. Make a script on its own: right-click `scripts`, **Create New >
    Script...**, **Inherits** `Node`, **Path** `res://scripts/rumble.gd`.
-2. Open **Project > Project Settings > Globals > Autoload** and add
-   `res://scripts/rumble.gd` as `Rumble`, below `Game`. Close Project
-   Settings.
+2. Open **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick `scripts/rumble.gd` and click **Open**.
+   It joins the bottom of the list as `Rumble`, below `Game`. Close
+   Project Settings.
 
 **Code:** replace everything in `scripts/rumble.gd` with this:
 
@@ -4863,8 +4865,8 @@ thumps. The pulses are about as long as the sounds they go with.
    strengths: Godot records them even when no controller is connected.
 
 **If it goes wrong:** *the game stops with `Identifier "Rumble" not
-declared`.* The autoload is missing or its **Node Name** isn't `Rumble`:
-add it in **Globals > Autoload** as in item 2.
+declared`.* The autoload is missing or its **Name** isn't `Rumble`: add
+it in **Globals > Autoload** as in item 2.
 
 **Solution:** [solutions/step-20/](solutions/step-20/)
 

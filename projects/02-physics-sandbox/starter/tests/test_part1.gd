@@ -140,8 +140,8 @@ func test_s02_sounds_do_not_loop() -> Variant:
 
 func test_s02_shell_autoloads() -> Variant:
 	for autoload in AUTOLOADS:
-		var setting: String = ProjectSettings.get_setting("autoload/" + autoload, "")
-		if setting.trim_prefix("*") != AUTOLOADS[autoload]:
+		var setting := _autoload_path(autoload)
+		if setting != AUTOLOADS[autoload]:
 			return "autoload %s is '%s', expected %s (Project Settings > Globals)" % [
 					autoload, setting, AUTOLOADS[autoload]]
 		if get_tree().root.get_node_or_null(autoload) == null:
@@ -658,8 +658,8 @@ func _close(node: Node) -> void:
 # Step 7: save data for this game -----------------------------------------
 
 func test_s07_game_autoload_sets_the_save_format() -> Variant:
-	var setting: String = ProjectSettings.get_setting("autoload/Game", "")
-	if setting.trim_prefix("*") != "res://scripts/game.gd":
+	var setting := _autoload_path("Game")
+	if setting != "res://scripts/game.gd":
 		return "autoload Game is '%s', expected res://scripts/game.gd" % setting
 	var saves := get_tree().root.get_node("Saves")
 	if saves.get(&"version") != 1:
@@ -782,3 +782,15 @@ func _write_json(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
+
+
+# An autoload's file, such as res://shell/saves.gd, or "" if there is no
+# such autoload. The Autoload list stores a script it adds as uid://, so a
+# uid is turned back into its path.
+func _autoload_path(autoload: String) -> String:
+	var setting := str(ProjectSettings.get_setting("autoload/" + autoload, "")).trim_prefix("*")
+	if setting.begins_with("uid://"):
+		var id := ResourceUID.text_to_id(setting)
+		if ResourceUID.has_id(id):
+			return ResourceUID.get_id_path(id)
+	return setting

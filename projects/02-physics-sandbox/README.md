@@ -145,11 +145,11 @@ music.
    click the folder icon at the end of the field and pick the file. This
    gives the game the Music and SFX buses the shell's volume sliders use.
 5. Click the **Globals** tab, then **Autoload**. Add the shell's four
-   autoloads, in this order. For each, click the folder icon next to
-   **Path**, pick the file, check that **Node Name** reads as below, and
-   click **Add**:
+   autoloads, in this order. For each, click **Select Script/Scene**, pick
+   the file and click **Open**: it joins the bottom of the list, named
+   after its file. Check that the names read as below:
 
-   | Node Name | Path |
+   | Name | Path |
    | --- | --- |
    | `Settings` | `res://shell/settings.gd` |
    | `Prompts` | `res://shell/prompts.gd` |
@@ -780,9 +780,10 @@ shell's save slots.
 
 1. Make a script on its own: right-click `scripts`, **Create New >
    Script...**, **Inherits** `Node`, **Path** `res://scripts/game.gd`.
-2. Open **Project > Project Settings > Globals > Autoload** and add
-   `res://scripts/game.gd` as `Game`, below `Saves`. Close Project
-   Settings.
+2. Open **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick `scripts/game.gd` and click **Open**, as
+   in step 2. It joins the bottom of the list as `Game`, below `Saves`.
+   Close Project Settings.
 
 **Code:** replace `scripts/game.gd` with this:
 
@@ -4299,8 +4300,10 @@ the window is on.
    **Horizontal Alignment** Right and **Theme** `assets/ui/ui_kit.tres`.
    Save it as `res://scenes/fps_counter.tscn` and attach a script at
    `res://scripts/fps_counter.gd`.
-3. Open **Project > Project Settings > Globals > Autoload** and add
-   `res://scenes/fps_counter.tscn` as `FpsCounter`, below `Game`.
+3. Open **Project > Project Settings > Globals > Autoload**, click
+   **Select Script/Scene**, pick `scenes/fps_counter.tscn` (the scene, not
+   its script) and click **Open**. It joins the bottom of the list as
+   `FpsCounter`, below `Game`.
 
 **Code:** `Settings` gets three values and a signal. In `shell/settings.gd`
 the new parts are the `applied` signal, the variables `vsync`, `max_fps` and

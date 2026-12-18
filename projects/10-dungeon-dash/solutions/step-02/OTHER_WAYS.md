@@ -4,8 +4,9 @@ Other ways to build what step 2 of [10 Dungeon Dash](../../README.md) builds, in
 
 Marks: **(API checked)** every engine name in the snippet exists in Godot 4.7.2 and the snippet parses; **(run)** what it does was also measured in a small test script (a probe); **(not run)** an editor action, a command line or a sketch.
 
-Lesson's way: copy `starter/assets` and `starter/shell` in Explorer, set the bus layout, add six
-autoloads in Project Settings, and drag the song onto the title's `Music`.
+Lesson's way: copy `starter/assets` and `starter/shell` in Explorer, set Loop Mode Forward for both
+songs in the Import dock, set the bus layout, add six autoloads in Project Settings, and drag the
+song onto the title's `Music`.
 
 Other ways:
 - ★ **Autoloads as text.** With the editor closed, the `[autoload]` section of

@@ -5,9 +5,10 @@ Other ways to build what step 5 of [08 NPC AI](../../README.md) builds, in code 
 Marks: **(API checked)** every engine name in the snippet exists in Godot 4.7.2 and the snippet parses; **(run)** what it does was also measured in a small test script (a probe); **(not run)** an editor action, a command line or a sketch.
 
 Lesson's way: a CharacterBody3D with a capsule and a flat shadow sprite, and a Doll of four
-AnimatedSprite3D Y-billboards scaled 1.414 on Y, which picks its facing row from the heading and the
-camera. Input is read as the camera sees it. A rig follows by `lerp` and turns in tweened quarter
-turns.
+AnimatedSprite3D Y-billboards scaled 1.155 on Y, which picks its facing row from the heading and the
+camera. Input is read as the camera sees it. A rig follows by `lerp`, turns in tweened quarter
+turns, and fades a house between the camera and the messenger with see-through copies of its
+materials.
 
 Other ways:
 - ★ **Turn the input by the camera's yaw.** One line instead of flattening two basis vectors.
@@ -66,7 +67,7 @@ func _sync_layers() -> void:
 		layer.frame = _body.frame
 ```
 
-- **A full billboard instead of the 1.414 stretch.** **Flags > Billboard: Enabled** turns the
+- **A full billboard instead of the 1.155 stretch.** **Flags > Billboard: Enabled** turns the
   picture to face the camera's plane, so it shows its full height at any camera pitch, with no Doll
   scale. Trade-off: the picture leans back with the camera, so its top can poke into a wall behind.
   (not run)
@@ -74,3 +75,7 @@ func _sync_layers() -> void:
   (`SHADOW_CASTING_SETTING_SHADOWS_ONLY`) casts a shadow that follows the sun, which step 18 moves.
   Trade-off: it costs shadow-map time, and the blob reads better from high above and at night.
   (API checked)
+- **A dithered fade.** A ShaderMaterial on the houses throws away pixels in a fixed pattern
+  (`discard`) where they cover the messenger, so the house stays opaque: no sorting, and its shadow
+  stays. Trade-off: one shader for every material that may fade, in place of StandardMaterial3D.
+  (not run)
